@@ -88,3 +88,12 @@
 .project-card-actions button:first-child{background:#2469d8;border-color:#2469d8;color:white}
 .project-card-actions button:hover{filter:brightness(1.15)}
 @media(max-width:620px){.project-card{align-items:flex-start;flex-wrap:wrap}.project-card-preview{width:58px;height:78px;flex-basis:58px}.project-card-info{width:calc(100% - 80px)}.project-card-actions{width:100%;padding-left:76px}}
+
+/* Voice picker */
+.voice-picker{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end;margin:2px 0 17px;padding:13px;border:1px solid rgba(105,151,220,.16);border-radius:14px;background:rgba(30,53,85,.16)}
+.voice-picker .create-label{margin:0;gap:7px}
+.voice-picker .create-label select{padding:11px 12px;font-size:11px}
+.voice-preview-button{min-height:40px;padding:0 13px;border:1px solid rgba(86,150,255,.32);border-radius:10px;background:rgba(42,94,174,.16);color:#dce9ff;font:700 10px Montserrat,Arial;white-space:nowrap;cursor:pointer;transition:.18s}
+.voice-preview-button:hover{background:rgba(42,94,174,.3);border-color:#438cff}
+.voice-preview-button:disabled{opacity:.45;cursor:wait}
+@media(max-width:560px){.voice-picker{grid-template-columns:1fr}.voice-preview-button{width:100%}}
