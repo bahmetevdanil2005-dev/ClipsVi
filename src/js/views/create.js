@@ -79,7 +79,9 @@ export function render(){
   if(preset===8){ctx.translate(0,-(1-progress)*fontSize*.38);ctx.scale(1,1.18-.18*progress);}
   ctx.shadowColor="rgba(10,29,59,.18)";ctx.shadowBlur=fontSize*.09;ctx.shadowOffsetY=fontSize*.035;
   ctx.fillStyle=navy;
-  if(accent===1){
+  if(wordIndex!==data.keyword){
+   ctx.fillText(word,0,0);
+  }else if(accent===1){
    ctx.fillText(word,0,0);
    ctx.shadowBlur=0;ctx.strokeStyle=navy;ctx.lineWidth=Math.max(2,fontSize*.055);
    ctx.beginPath();ctx.moveTo(-textWidth/2,y===0?0:fontSize*.58);ctx.lineTo(textWidth/2,fontSize*.58);ctx.stroke();
