@@ -609,5 +609,5 @@ export function render(){
     button.disabled=false;
   }
 });
- const observer=new MutationObserver(()=>{if(!root.isConnected){stop();if(audioUrl)URL.revokeObjectURL(audioUrl);if(voicePreviewUrl)URL.revokeObjectURL(voicePreviewUrl);if(previewAudio)previewAudio.pause();libraryFrame.remove();Object.values(assetFrames).forEach(frame=>frame.remove());scenes.forEach(scene=>scene._iconPlayer?.remove());observer.disconnect();}});observer.observe(root.parentNode||document.body,{childList:true,subtree:true});return root;
+ const observer=new MutationObserver(()=>{if(!root.isConnected){clearTimeout(saveTimer);if(!restoring)saveDraft(draftSnapshot()).catch(e=>console.warn("Draft flush failed",e));stop();if(audioUrl)URL.revokeObjectURL(audioUrl);if(voicePreviewUrl)URL.revokeObjectURL(voicePreviewUrl);if(previewAudio)previewAudio.pause();libraryFrame.remove();Object.values(assetFrames).forEach(frame=>frame.remove());scenes.forEach(scene=>scene._iconPlayer?.remove());observer.disconnect();}});observer.observe(root.parentNode||document.body,{childList:true,subtree:true});return root;
 }
