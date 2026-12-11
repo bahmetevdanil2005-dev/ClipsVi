@@ -159,6 +159,46 @@ body{overflow-x:hidden}
 }
 .brand-logo-card.logo-unavailable:before{background:#fff!important}
 
+
+/* Logo-only shelf: remove tile backgrounds and give every mark one consistent radius. */
+.brand-logo-grid{gap:22px 18px!important;align-items:center!important}
+.brand-logo-card,
+.brand-logo-card:hover,
+.brand-logo-card.selected,
+.brand-logo-card.brand-tiktok-card,
+.brand-logo-card.brand-tiktok-card:hover,
+.brand-logo-card.brand-tiktok-card.selected{
+ min-height:104px!important;padding:8px 4px!important;
+ border:1px solid transparent!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;
+ transform:none!important;
+}
+.brand-logo-card:hover .brand-logo-name,
+.brand-logo-card.selected .brand-logo-name{color:#f4f7fc!important}
+.brand-logo-card img,
+.brand-logo-card img.brand-google-mark,
+.brand-logo-card.user-brand-logo img,
+.brand-logo-card.brand-tiktok-card img{
+ width:68px!important;height:68px!important;max-width:100%!important;
+ padding:0!important;margin:0!important;
+ border:0!important;border-radius:14px!important;
+ background:transparent!important;object-fit:contain!important;
+}
+.brand-logo-card .brand-logo-symbol{
+ width:68px!important;height:68px!important;border-radius:14px!important;
+}
+.brand-logo-card .brand-logo-name,
+.brand-logo-card.logo-unavailable .brand-logo-name{
+ color:#aeb9ca!important;font-size:11px!important;font-weight:600!important;
+}
+.brand-logo-card.logo-unavailable:before{display:none!important;content:none!important}
+.brand-logo-remove{top:0!important;right:0!important}
+@media(max-width:600px){
+ .brand-logo-grid{gap:16px 8px!important}
+ .brand-logo-card,.brand-logo-card:hover,.brand-logo-card.selected{min-height:88px!important;padding:5px 2px!important}
+ .brand-logo-card img,.brand-logo-card img.brand-google-mark,.brand-logo-card.user-brand-logo img,.brand-logo-card.brand-tiktok-card img,.brand-logo-card .brand-logo-symbol{width:56px!important;height:56px!important;border-radius:12px!important}
+}
+
 </style></head><body>
 <main class="logo-library">
  <div class="logo-head"><div><h2>Логотипы</h2><p>Оригинальная подборка брендов ClipVi. Нажмите на знак, чтобы скопировать название.</p></div><span class="logo-count" id="brand-logo-count">Загрузка…</span></div>
