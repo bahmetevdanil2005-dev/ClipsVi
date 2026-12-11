@@ -55,8 +55,7 @@ function startLegacyBackgroundCanvases(canvasIndex){
    if(!backgroundRunning)return;
    if(now-lastFrame<33){canvas._raf=requestAnimationFrame(draw);return;}
    lastFrame=now;
-   const palette=(()=>{try{const p=JSON.parse(localStorage.getItem("clipvi-video-palette")||"[]");return p.length?p:["#2563eb","#60a5fa"]}catch(_){return ["#2563eb","#60a5fa"]}})()
-   const c1=palette[0]||"#5577ee",c2=palette[1]||c1;
+   const c1="#2563eb",c2="#2563eb";
    const rgb=hex=>{const h=hex.replace("#","");return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)].join(",")};
    if(effect===12||effect===13||effect===14||effect===11)ctx.clearRect(0,0,w,h);
    if(effect===11){
@@ -109,7 +108,7 @@ ClipViMotionBackgrounds.names.forEach((name,index)=>{
  stage.appendChild(label);card.appendChild(stage);grid.appendChild(card);motionLibraryCanvases.push(canvas);
 });
 function startMotionLibraryCanvases(activeIndex){
- stopMotionLibraryCanvases();
+ stopMotionLibraryCanvases();backgroundRunning=true;
  const palette=(()=>{try{return JSON.parse(localStorage.getItem("clipvi-video-palette")||"[]")}catch(_){return []}})();
  ClipViMotionBackgrounds.setPalette(palette);
  const canvas=motionLibraryCanvases[activeIndex];if(!canvas)return;
