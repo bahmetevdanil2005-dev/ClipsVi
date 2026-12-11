@@ -126,7 +126,7 @@ export function render(){
   const uiDescription=x=>(x.innerText||"").replace(uiLabel(x)," ").trim();
   const templateDescription=t=>t.name+" "+String(t.html||"").replace(/<[^>]*>/g," ").replace(/\s+/g," ").slice(0,1000);
   if(kind==="ui"){
-   const match=bestLibraryMatch(uiStages,[text],x=>uiLabel(x)+" "+uiDescription(x),1.5);
+   const match=bestLibraryMatch(uiStages,[text],x=>uiSearchLabel(x)+" "+uiDescription(x),1.5);
    if(match){const styles=[...(uiDoc?.querySelectorAll("style")||[])].map(n=>n.textContent).join("\n");const clean=match.cloneNode(true);clean.querySelector(".label")?.remove();scene.libraryHtml=clean.outerHTML;scene.libraryImage=htmlToImage(scene.libraryHtml,styles);scene.libraryName=uiLabel(match);scene.visualType="ui";scene.iconId=null;scene.logoSrc=null;return "ui";}
    kind="infographic";
   }
