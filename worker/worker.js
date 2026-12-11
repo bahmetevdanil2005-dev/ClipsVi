@@ -39,13 +39,30 @@ async function tts(body,env){
  if(!audio)throw new Error("Модель не вернула аудио");
  return {audio,mimeType:"audio/pcm;rate=24000",sampleRate:24000,model:result.model};
 }
-export default {async fetch(request,env){
+
+async function align(body,env){
+ const audio=String(body.audio||"").trim(),value=String(body.text||"").trim().slice(0,12000);
+ if(!audio||!value)throw new Error("Для синхронизации нужны текст и аудио");
+ const raw=Uint8Array.from(atob(audio),c=>c.charCodeAt(0));
+ const wav=new Uint8Array(44+raw.length),view=new DataView(wav.buffer);
+ const write=(o,s)=>{for(let i=0;i<s.length;i++)wav[o+i]=s.charCodeAt(i);};
+ write(0,"RIFF");view.setUint32(4,36+raw.length,true);write(8,"WAVE");write(12,"fmt ");view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,1,true);view.setUint32(24,24000,true);view.setUint32(28,48000,true);view.setUint16(32,2,true);view.setUint16(34,16,true);write(36,"data");view.setUint32(40,raw.length,true);
+ let binary="";for(let i=0;i<wav.length;i+=0x8000)binary+=String.fromCharCode(...wav.subarray(i,i+0x8000));
+ const audioWav=btoa(binary),audioDuration=raw.length/48000;
+ const prompt="Прослушай приложенное аудио и выполни forced alignment с данным точным текстом. Не переписывай и не исправляй текст. Верни каждое слово по порядку, включая короткие слова, отдельным элементом. Для каждого слова укажи start и end в секундах от начала аудио. Времена должны соответствовать реальному звучанию, не распределяй слова равномерно. Текст:\\n"+value+"\\nАудио длится примерно "+audioDuration.toFixed(2)+" секунды.";
+ const result=await requestGemini([env.ALIGN_MODEL,"gemini-3.8-flash","gemini-3.6-flash","gemini-3.5-flash-lite"],{contents:[{role:"user",parts:[{text:prompt},{inlineData:{mimeType:"audio/wav",data:audioWav}}]}],generationConfig:{responseMimeType:"application/json",responseSchema:{type:"OBJECT",properties:{words:{type:"ARRAY",items:{type:"OBJECT",properties:{text:{type:"STRING"},start:{type:"NUMBER"},end:{type:"NUMBER"}},required:["text","start","end"]}}},required:["words"]},temperature:0,maxOutputTokens:8192},env);
+ let out;try{out=JSON.parse(text(result.data));}catch{throw new Error("Не удалось разобрать временные метки аудио");}
+ const words=(out.words||[]).filter(w=>Number.isFinite(Number(w.start))&&Number.isFinite(Number(w.end))&&Number(w.end)>Number(w.start)).map(w=>({text:String(w.text||""),start:Math.max(0,Number(w.start)),end:Math.min(audioDuration,Number(w.end))}));
+ if(!words.length)throw new Error("Модель не вернула временные метки слов");
+ return {words,audioDuration,model:result.model};
+}
+\nexport default {async fetch(request,env){
  if(request.method==="OPTIONS")return new Response(null,{status:204,headers:cors(env)});
  const path=new URL(request.url).pathname;
- if(path==="/health"&&request.method==="GET")return json({ok:true,service:"ClipsVi Worker",configured:!!env.GEMINI_API_KEY,endpoints:["/script","/tts"]},200,env);
- if(!["/script","/tts"].includes(path))return json({error:"Маршрут не найден"},404,env);
+ if(path==="/health"&&request.method==="GET")return json({ok:true,service:"ClipsVi Worker",configured:!!env.GEMINI_API_KEY,endpoints:["/script","/tts","/align"]},200,env);
+ if(!["/script","/tts","/align"].includes(path))return json({error:"Маршрут не найден"},404,env);
  if(request.method!=="POST")return json({error:"Нужен POST"},405,env);
  if(!env.GEMINI_API_KEY)return json({error:"В Cloudflare не задан Secret GEMINI_API_KEY"},500,env);
- try{const body=await request.json();return json(path==="/script"?await script(body,env):await tts(body,env),200,env);}
+ try{const body=await request.json();return json(path==="/script"?await script(body,env):path==="/tts"?await tts(body,env):await align(body,env),200,env);}
  catch(e){return json({error:String(e.message||e).slice(0,1000)},502,env);}
 }};
