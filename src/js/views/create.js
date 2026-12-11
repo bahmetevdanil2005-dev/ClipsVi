@@ -31,7 +31,7 @@ export function render(){
  function readSubtitleLibraryCss(){
   const rules=[];
   for(const sheet of [...document.styleSheets]){try{for(const rule of [...sheet.cssRules])rules.push(rule.cssText);}catch{}}
-  subtitleLibraryCss=rules.filter(rule=>(/(^|[\\s,{])(:root|\\.subtitle-demo|\\.subtitle-line|\\.subtitle-word|\\.anim-|\\.accent-card|\\.kw-|\\.accent-rays)|@keyframes/.test(rule))).join("\\n");
+  subtitleLibraryCss=rules.filter(rule=>(/(^|[\s,{])(:root|\.subtitle-demo|\.subtitle-line|\.subtitle-word|\.anim-|\.accent-card|\.kw-|\.accent-rays)|@keyframes/.test(rule))).join("\n");
  }
  readSubtitleLibraryCss();
  function makeLibraryWordImage(word,preset,accent){
@@ -50,7 +50,7 @@ export function render(){
  }
  function drawSubtitle(text,scene,elapsed){
   if(!text)return;
-  const words=String(text).toLocaleUpperCase("ru-RU").replace(/[^\\p{L}\\p{N}\\s—-]/gu,"").trim().split(/\\s+/u).filter(Boolean);
+  const words=String(text).toLocaleUpperCase("ru-RU").replace(/[^\p{L}\p{N}\s—-]/gu,"").trim().split(/\s+/u).filter(Boolean);
   if(!words.length)return;
   const wordDuration=Math.max(.3,Math.min(.62,(duration/Math.max(1,scenes.length))/words.length));
   const idx=Math.min(words.length-1,Math.floor(Math.max(0,elapsed)/wordDuration));
