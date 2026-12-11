@@ -18,8 +18,18 @@ const islandRoot = document.getElementById('app-island');
 headerRoot.append(renderHeader());
 
 function paintIsland() {
-  islandRoot.replaceChildren(renderFloatingIsland(activeView, navigateTo));
-  refreshIcons(islandRoot);
+  const buttons = islandRoot.querySelectorAll('.island-button');
+  if (!buttons.length) {
+    islandRoot.append(renderFloatingIsland(activeView, navigateTo));
+    refreshIcons(islandRoot);
+    return;
+  }
+
+  buttons.forEach(button => {
+    const isActive = button.dataset.route === activeView;
+    button.classList.toggle('is-active', isActive);
+    button.setAttribute('aria-current', isActive ? 'page' : 'false');
+  });
 }
 
 function showInitialView() {
