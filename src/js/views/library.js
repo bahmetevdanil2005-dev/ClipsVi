@@ -1,5 +1,5 @@
 import '../components/motion-backgrounds.js';
-import { createSubtitleLibrary } from '../components/subtitles.js';
+import { createSubtitleLibrary, createAccentLibrary } from '../components/subtitles.js';
 const categories=[['backgrounds','Фоны','layers'],['subtitles','Субтитры','type'],['ui','UI','panels-top-left'],['infographics','Инфографика','chart-no-axes-combined'],['icons','Иконки','shapes'],['logos','Логотипы','badge'],['photos','Фото','image'],['videos','Видео','video'],['gifs','Гиф','film']];
 
 function attachOriginalBackgrounds(grid,section){
@@ -154,9 +154,10 @@ return {start:startBackgroundCanvases,stop:stopBackgroundCanvases,destroy(){stop
 
 export function render(){
  const section=document.createElement('section');section.className='view library-view';
- section.innerHTML='<div class="library-heading"><div><p class="view-eyebrow">02 / ASSETS</p><h1 class="view-title">Библиотека<span style="color:var(--accent)">.</span></h1><p class="view-description">Все элементы для твоих видео — в одном месте.</p></div><span class="library-total"><i data-lucide="layers"></i><b>39</b> фонов</span></div><nav class="library-categories" aria-label="Категории библиотеки">'+categories.map((c,i)=>'<button class="library-category'+(!i?' is-active':'')+'" type="button" data-category="'+c[0]+'" aria-pressed="'+(!i)+'"><i data-lucide="'+c[2]+'"></i><span>'+c[1]+'</span></button>').join('')+'</nav><div class="library-section-heading"><div><h2>Фоны</h2><p>Оригинальные фоны из ClipVi v0.5 без перерисовки</p></div><span class="library-count">39 элементов</span></div><div class="library-background-grid"></div><div class="library-subtitles" hidden></div><div class="library-empty-state" hidden><span class="library-empty-icon"><i data-lucide="sparkles"></i></span><h2 class="library-empty-title"></h2><p>Эта категория появится здесь на следующих этапах разработки.</p></div>';
+ section.innerHTML='<div class="library-heading"><div><p class="view-eyebrow">02 / ASSETS</p><h1 class="view-title">Библиотека<span style="color:var(--accent)">.</span></h1><p class="view-description">Все элементы для твоих видео — в одном месте.</p></div><span class="library-total"><i data-lucide="layers"></i><b>39</b> фонов</span></div><nav class="library-categories" aria-label="Категории библиотеки">'+categories.map((c,i)=>'<button class="library-category'+(!i?' is-active':'')+'" type="button" data-category="'+c[0]+'" aria-pressed="'+(!i)+'"><i data-lucide="'+c[2]+'"></i><span>'+c[1]+'</span></button>').join('')+'</nav><div class="library-section-heading"><div><h2>Фоны</h2><p>Оригинальные фоны из ClipVi v0.5 без перерисовки</p></div><span class="library-count">39 элементов</span></div><div class="library-background-grid"></div><div class="library-subtitles" hidden><div class="subtitle-presets"></div><div class="accent-presets"></div></div><div class="library-empty-state" hidden><span class="library-empty-icon"><i data-lucide="sparkles"></i></span><h2 class="library-empty-title"></h2><p>Эта категория появится здесь на следующих этапах разработки.</p></div>';
  const grid=section.querySelector('.library-background-grid'),heading=section.querySelector('.library-section-heading'),empty=section.querySelector('.library-empty-state'),total=section.querySelector('.library-total'),subtitles=section.querySelector('.library-subtitles');
- const subtitleControls=createSubtitleLibrary(subtitles);
+ const subtitleControls=createSubtitleLibrary(subtitles.querySelector('.subtitle-presets'));
+ const accentControls=createAccentLibrary(subtitles.querySelector('.accent-presets'));
  const backgroundControls=attachOriginalBackgrounds(grid,section);
 
  let selectedCard=null;
@@ -175,10 +176,10 @@ export function render(){
   const isBackgrounds=btn.dataset.category==='backgrounds';
   const isSubtitles=btn.dataset.category==='subtitles';
   grid.hidden=heading.hidden=total.hidden=!isBackgrounds;subtitles.hidden=!isSubtitles;empty.hidden=isBackgrounds||isSubtitles;
-  if(!isSubtitles)subtitleControls.stop();
+  if(!isSubtitles){subtitleControls.stop();accentControls.stop();}
   if(!isBackgrounds){empty.querySelector('h2').textContent=categories.find(c=>c[0]===btn.dataset.category)[1];backgroundControls.stop();selectedCard=null;grid.querySelectorAll('.s4 svg').forEach(svg=>{if(svg.pauseAnimations)svg.pauseAnimations();});grid.querySelectorAll('.background-card').forEach(card=>{card.classList.remove('is-selected');card.setAttribute('aria-pressed','false');});}
  }));
- const observer=new MutationObserver(()=>{if(!section.isConnected){backgroundControls.destroy();subtitleControls.stop();observer.disconnect();}});
+ const observer=new MutationObserver(()=>{if(!section.isConnected){backgroundControls.destroy();subtitleControls.stop();accentControls.stop();observer.disconnect();}});
  observer.observe(section.parentNode||document.body,{childList:true,subtree:true});
  return section;
 }
