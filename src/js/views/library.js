@@ -98,19 +98,6 @@ window.addEventListener("resize",()=>{if(backgroundRunning)backgroundCanvases.fo
 
 
 
-const backgroundNames=[...legacyBackgroundNames,...ClipViMotionBackgrounds.names];
-const motionLibraryCanvases=[];
-legacyBackgroundNames.length;
-ClipViMotionBackgrounds.names.forEach((name,index)=>{
- const card=document.createElement("article");card.className="background-card";
- const stage=document.createElement("div");stage.className="background-stage motion-background-stage";
- const canvas=document.createElement("canvas");canvas.className="motion-background-canvas";canvas.dataset.effect=String(index);
- stage.appendChild(canvas);
- const label=document.createElement("span");label.className="background-card-label";label.textContent=String(legacyBackgroundNames.length+index+1).padStart(2,"0")+" · "+name;
- stage.appendChild(label);card.appendChild(stage);backgroundGrid.appendChild(card);motionLibraryCanvases.push(canvas);
-});
-window.addEventListener("resize",()=>{if(backgroundRunning)backgroundCanvases.forEach(canvas=>{if(canvas._raf&&canvas._resize)canvas._resize();});});
-
 const ClipViMotionBackgrounds=window.ClipViMotionBackgrounds;
 const backgroundNames=[...legacyBackgroundNames,...ClipViMotionBackgrounds.names];
 const motionLibraryCanvases=[];
