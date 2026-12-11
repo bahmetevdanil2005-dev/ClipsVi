@@ -490,12 +490,15 @@ export function render(){
    const scene=scenes[i];
    if(!scene.visualType&&!scene.logoSrc&&!scene.iconSrc)selectKeywordLibraryAsset(scene,i,uiStages,templates,lib,doc);
    if((scene.visualType==="ui"||scene.visualType==="infographic")&&!scene._renderStage)await mountOriginalLibraryScene(scene,i,lib,frame);
-   if(scene.iconSrc&&!scene._iconPlayer){
-    await customElements.whenDefined("dotlottie-wc");
-    const player=document.createElement("dotlottie-wc");player.setAttribute("src",scene.iconSrc);player.setAttribute("autoplay","");player.setAttribute("loop","");
-    player.style.cssText="position:fixed;left:-10000px;top:0;width:180px;height:180px;opacity:.01;pointer-events:none";
-    document.body.appendChild(player);scene._iconPlayer=player;
-    await new Promise(resolve=>{if(player.dotLottie?.canvas||player.shadowRoot?.querySelector("canvas"))resolve();else{player.addEventListener("load",resolve,{once:true});setTimeout(resolve,4000);}});
+   if(scene.iconSrc){
+    if(!scene._iconPlayer){
+     await customElements.whenDefined("dotlottie-wc");
+     const player=document.createElement("dotlottie-wc");player.setAttribute("src",scene.iconSrc);player.setAttribute("autoplay","");player.setAttribute("loop","");
+     player.style.cssText="position:fixed;left:-10000px;top:0;width:180px;height:180px;opacity:.01;pointer-events:none";
+     document.body.appendChild(player);scene._iconPlayer=player;
+    }
+    const player=scene._iconPlayer;
+    if(!player.dotLottie?.canvas&&!player.shadowRoot?.querySelector("canvas"))await new Promise(resolve=>{player.addEventListener("load",resolve,{once:true});setTimeout(resolve,4000);});
    }
   }
   for(const scene of scenes){
