@@ -168,6 +168,7 @@ export function render(){
   const next=selectedCard===card?null:card;
   grid.querySelectorAll('.background-card').forEach(item=>{const on=item===next;item.classList.toggle('is-selected',on);item.setAttribute('aria-pressed',String(on));});
   selectedCard=next;
+  if(next)localStorage.setItem('clipsvi-selected-background',String(Number(next.dataset.backgroundIndex)));
   grid.querySelectorAll('.s4 svg').forEach(svg=>{if(svg.pauseAnimations)svg.pauseAnimations();});
   if(next){const svg=next.querySelector('.s4 svg');if(svg&&svg.unpauseAnimations)svg.unpauseAnimations();backgroundControls.start(Number(next.dataset.backgroundIndex));}
   else backgroundControls.stop();
