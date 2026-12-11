@@ -70,3 +70,19 @@
 .motion-background-stage{background:#d2dbe8!important}
 .motion-background-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1}
 .motion-background-stage .background-card-label{z-index:8}
+
+/* Monochrome library previews; animations are paused until a card is selected. */
+.library-background-grid{content-visibility:auto;contain-intrinsic-size:1px 900px}
+.background-card{contain:layout paint style}
+.background-stage,.background-stage.s2,.background-stage.s4,.background-stage.s5,.background-stage.s6,.background-stage.s7,.background-stage.s8,.background-stage.s9,.background-stage.s10,.motion-background-stage{background:#edf3fc!important}
+.background-stage:before,.background-stage:after{background:none!important;opacity:0!important;mix-blend-mode:normal!important}
+.background-card:not(.is-selected) .background-stage,
+.background-card:not(.is-selected) .background-stage *{animation-play-state:paused!important}
+.background-card.is-selected .background-stage,
+.background-card.is-selected .background-stage *{animation-play-state:running!important}
+.s2 .layer:before{background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(37,99,235,.22) 0deg 1.6deg,transparent 1.6deg 8deg)!important}
+.s5 .layer:before{background:repeating-linear-gradient(45deg,transparent 0 22px,rgba(37,99,235,.20) 22px 25px,transparent 25px 48px)!important}
+.s6 .layer{background:conic-gradient(from 0deg at 50% 50%,rgba(37,99,235,.03),rgba(37,99,235,.18),rgba(37,99,235,.06),rgba(37,99,235,.16),rgba(37,99,235,.03))!important}
+.s10 .layer{background:radial-gradient(ellipse 60% 50% at 30% 40%,rgba(37,99,235,.24),transparent 60%),radial-gradient(ellipse 60% 50% at 70% 60%,rgba(37,99,235,.20),transparent 60%)!important}
+.background-card.is-selected{border-color:#438cff;box-shadow:0 0 0 1px rgba(67,140,255,.35),0 10px 28px rgba(37,99,235,.12)}
+@media(prefers-reduced-motion:reduce){.background-card.is-selected .background-stage *{animation:none!important}}
