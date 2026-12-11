@@ -178,7 +178,7 @@ export function render(){
   if(!isSubtitles)subtitleControls.stop();
   if(!isBackgrounds){empty.querySelector('h2').textContent=categories.find(c=>c[0]===btn.dataset.category)[1];backgroundControls.stop();selectedCard=null;grid.querySelectorAll('.s4 svg').forEach(svg=>{if(svg.pauseAnimations)svg.pauseAnimations();});grid.querySelectorAll('.background-card').forEach(card=>{card.classList.remove('is-selected');card.setAttribute('aria-pressed','false');});}
  }));
- const observer=new MutationObserver(()=>{if(!section.isConnected){backgroundControls.destroy();observer.disconnect();}});
+ const observer=new MutationObserver(()=>{if(!section.isConnected){backgroundControls.destroy();subtitleControls.stop();observer.disconnect();}});
  observer.observe(section.parentNode||document.body,{childList:true,subtree:true});
  return section;
 }
