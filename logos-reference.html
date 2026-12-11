@@ -60,6 +60,38 @@
 .brand-logo-card:hover,.brand-logo-card.selected{border-color:rgba(67,140,255,.65);background:rgba(37,99,235,.12);transform:translateY(-2px)}
 .brand-logo-name-input{font:600 10px/1.3 Montserrat,system-ui}
 @media(max-width:600px){.brand-logo-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.brand-logo-card{min-height:96px}}
+
+/* ClipsVi dark library treatment: keep logo artwork transparent and consistent with other shelves. */
+.logo-library{padding:4px 0 28px;color:#f4f7fc}
+.logo-head h2{color:#f4f7fc;font-size:18px;font-weight:700}
+.logo-head p{color:#8793a5}
+.logo-count{color:#aab5c5}
+.logo-upload{padding:13px 15px;border:1px dashed rgba(67,140,255,.25);border-radius:14px;background:rgba(17,22,31,.45)}
+.logo-upload button{border:1px solid rgba(67,140,255,.35);border-radius:10px;background:rgba(37,99,235,.12);color:#dbeafe;transition:background .2s,border-color .2s}
+.logo-upload button:hover{background:rgba(37,99,235,.22);border-color:rgba(67,140,255,.65)}
+.brand-logo-grid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px}
+.brand-logo-card{min-height:112px;padding:14px 10px 12px;border:1px solid rgba(148,163,184,.13);border-radius:15px;background:linear-gradient(155deg,#11151d,#090c11);box-shadow:0 4px 16px rgba(0,0,0,.16);color:#f4f7fc}
+.brand-logo-card:hover{border-color:rgba(67,140,255,.42);background:linear-gradient(155deg,#151d2b,#0b111c);box-shadow:0 10px 26px rgba(0,0,0,.24),0 0 18px rgba(37,99,235,.08)}
+.brand-logo-card.selected{border-color:rgba(67,140,255,.7);background:rgba(37,99,235,.12);box-shadow:0 0 0 1px rgba(67,140,255,.22)}
+.brand-logo-card img,.brand-logo-card img.brand-google-mark,.brand-logo-card.user-brand-logo img{
+ width:66px;height:66px;max-width:100%;padding:0!important;margin:0;
+ background:transparent!important;border:0;border-radius:0!important;
+ object-fit:contain;filter:none!important;opacity:1!important;mix-blend-mode:normal!important;
+}
+.brand-logo-card.brand-tiktok-card img{background:transparent!important;padding:0!important}
+.brand-logo-card .brand-logo-symbol{width:66px;height:66px}
+.brand-logo-card .brand-logo-name{color:#aeb9ca;font-size:11px;font-weight:600;opacity:1}
+.brand-logo-card.logo-unavailable:before{display:none!important;content:none!important}
+.brand-logo-card.logo-unavailable .brand-logo-name{color:#aeb9ca}
+.brand-logo-name-input{border:1px solid rgba(148,163,184,.16);border-radius:8px;background:rgba(0,0,0,.22);color:#f4f7fc}
+.brand-logo-name-input:focus{border-color:rgba(67,140,255,.65);background:rgba(0,0,0,.32)}
+.brand-logo-remove{border-color:rgba(148,163,184,.2);background:#111824}
+@media(max-width:600px){
+ .brand-logo-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+ .brand-logo-card{min-height:100px;padding:11px 6px}
+ .brand-logo-card img,.brand-logo-card img.brand-google-mark,.brand-logo-card.user-brand-logo img{width:54px;height:54px}
+}
+
 </style></head><body>
 <main class="logo-library">
  <div class="logo-head"><div><h2>Логотипы</h2><p>Оригинальная подборка брендов ClipVi. Нажмите на знак, чтобы скопировать название.</p></div><span class="logo-count" id="brand-logo-count">Загрузка…</span></div>
