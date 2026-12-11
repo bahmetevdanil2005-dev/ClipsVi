@@ -113,3 +113,34 @@
   gap: 3px;
   padding: 6px;
 }
+
+/* Subtitle presets transferred unchanged from ClipVi v0.5. */
+.library-subtitles{margin:8px 2px 30px}
+.library-subtitles[hidden]{display:none}
+.subtitle-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.subtitle-card{position:relative;min-width:0;height:130px;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid rgba(255,255,255,.13);border-radius:16px;background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.025));box-shadow:0 4px 16px rgba(0,0,0,.12);transition:box-shadow .35s ease,border-color .35s ease,transform .35s cubic-bezier(.22,1,.36,1);cursor:pointer}
+.subtitle-card:hover{box-shadow:0 9px 26px rgba(255,255,255,.09);border-color:rgba(255,255,255,.3);transform:translateY(-2px)}
+.subtitle-card.is-selected{border-color:#438cff;box-shadow:0 0 0 1px rgba(67,140,255,.35),0 10px 28px rgba(37,99,235,.16)}
+.subtitle-card:focus-visible{outline:2px solid #438cff;outline-offset:3px}
+.subtitle-card-number{position:absolute;left:12px;top:11px;font-size:10px;font-weight:800;color:rgba(255,255,255,.48);background:rgba(255,255,255,.08);padding:4px 7px;border-radius:5px;z-index:3;letter-spacing:.05em}
+.subtitle-demo{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:0 18px}
+.subtitle-line{position:absolute;width:100%;padding:0 12px;text-align:center;display:flex;flex-wrap:wrap;justify-content:center;gap:.28em;color:#fff;font-size:clamp(13px,1.7vw,19px);font-weight:800;line-height:1.3}
+.subtitle-word{display:inline-block;opacity:0}
+.anim-1 .subtitle-word{transform:translateY(20px);animation:subtitle-fade-up .5s cubic-bezier(.25,1,.5,1) forwards}
+@keyframes subtitle-fade-up{to{opacity:1;transform:translateY(0)}}
+.anim-2 .subtitle-word{transform:scale(.5);animation:subtitle-spring .6s cubic-bezier(.34,1.56,.64,1) forwards}
+@keyframes subtitle-spring{to{opacity:1;transform:scale(1)}}
+.anim-3 .subtitle-word{filter:blur(10px);transform:scale(1.1);animation:subtitle-blur-in .6s ease forwards}
+@keyframes subtitle-blur-in{to{opacity:1;filter:blur(0);transform:scale(1)}}
+.anim-4 .subtitle-word{transform:rotateX(90deg);transform-origin:top;animation:subtitle-flip-x .5s ease forwards}
+@keyframes subtitle-flip-x{to{opacity:1;transform:rotateX(0)}}
+.anim-5 .subtitle-word{transform:translateY(-30px);animation:subtitle-drop-in .5s cubic-bezier(.25,1,.5,1) forwards}
+@keyframes subtitle-drop-in{to{opacity:1;transform:translateY(0)}}
+.anim-6 .subtitle-word{transform:rotateY(90deg);animation:subtitle-flip-y .5s ease forwards}
+@keyframes subtitle-flip-y{to{opacity:1;transform:rotateY(0)}}
+.anim-7 .subtitle-word{transform:scale(1.5);filter:blur(5px);animation:subtitle-zoom-blur .5s ease forwards}
+@keyframes subtitle-zoom-blur{to{opacity:1;transform:scale(1);filter:blur(0)}}
+.anim-8 .subtitle-word{transform:translateY(-50px) scaleY(1.5);animation:subtitle-hard-drop .4s ease forwards}
+@keyframes subtitle-hard-drop{to{opacity:1;transform:translateY(0) scaleY(1)}}
+@media(max-width:600px){.subtitle-grid{grid-template-columns:1fr}.subtitle-card{height:118px}}
+@media(prefers-reduced-motion:reduce){.subtitle-card,.subtitle-word{animation:none!important;transition:none!important}}
