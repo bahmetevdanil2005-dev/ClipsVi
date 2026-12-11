@@ -68,7 +68,7 @@
 </main><div class="logo-toast" id="logo-toast" role="status"></div>
 <script>
 const brandGrid=document.getElementById("brand-logo-grid");
-const brandObjectUrls=[];
+let brandObjectUrls=[];
 let mediaDbPromise=null,toastTimer=0;
 function toast(message){const node=document.getElementById("logo-toast");node.textContent=message;node.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>node.classList.remove("show"),2200);}
 function openMediaDb(){
