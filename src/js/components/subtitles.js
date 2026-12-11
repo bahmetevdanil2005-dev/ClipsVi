@@ -111,6 +111,7 @@ export function createAccentLibrary(root){
    for(let i=0;i<12;i++){const line=document.createElementNS(ns,'line');line.setAttribute('x1','70');line.setAttribute('y1','0');line.setAttribute('x2','105');line.setAttribute('y2','0');line.setAttribute('transform','rotate('+(i*30)+')');line.setAttribute('stroke','#fff');line.setAttribute('stroke-width',mode===10?'2.2':'1.5');line.setAttribute('stroke-linecap','round');if(mode===10){line.setAttribute('filter','drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px rgba(255,255,255,.9))');line.setAttribute('opacity','1');}group.appendChild(line);}
   }
   card.appendChild(svg);
+  if(svg.pauseAnimations)svg.pauseAnimations();
  }
  [9,10,11].forEach(mode=>createRays(grid.children[mode-1],mode));
  let active=null;
