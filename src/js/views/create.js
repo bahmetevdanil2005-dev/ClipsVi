@@ -49,13 +49,13 @@ export function render(){
  const easeOut=t=>1-Math.pow(1-Math.max(0,Math.min(1,t)),3);
  function makeSceneSubtitle(scene,index){
   const raw=String(scene.text);
-  const marked=[...raw.matchAll(/\[([^\]]+)\]/g)].map(m=>m[1].trim()).filter(Boolean);
+  const marked=[...raw.matchAll(/\[([^\]]+)\]/g)].flatMap(m=>m[1].trim().toLocaleUpperCase("ru-RU").replace(/[^\p{L}\p{N}\s—-]/gu,"").split(/\s+/u)).filter(Boolean);
   const clean=raw.replace(/\[([^\]]+)\]/g,"$1");
   const words=clean.toLocaleUpperCase("ru-RU").replace(/[^\p{L}\p{N}\s—-]/gu,"").trim().split(/\s+/u).filter(Boolean);
-  let keyword=-1;
-  if(marked.length){const target=marked[0].toLocaleUpperCase("ru-RU");keyword=words.findIndex(w=>w===target);}
-  if(keyword<0){const candidates=words.map((word,i)=>({word,i})).filter(x=>x.word.length>3&&!subtitleStop.has(x.word.toLowerCase())&&!/^\d/.test(x.word));keyword=(candidates.sort((a,b)=>b.word.length-a.word.length)[0]||{i:0}).i;}
-  scene.subtitle={words,keyword,preset:scene.subtitle?.preset||index%8+1,accent:scene.subtitle?.accent||index%11+1};
+  const keywords=[];
+  if(marked.length){let cursor=0;for(const target of marked){const found=words.findIndex((w,i)=>i>=cursor&&w===target);if(found>=0){keywords.push(found);cursor=found+1;}}}
+  if(!keywords.length){const candidates=words.map((word,i)=>({word,i})).filter(x=>x.word.length>3&&!subtitleStop.has(x.word.toLowerCase())&&!/^\d/.test(x.word));keywords.push((candidates.sort((a,b)=>b.word.length-a.word.length)[0]||{i:0}).i);}
+  scene.subtitle={words,keywords,preset:scene.subtitle?.preset||index%8+1,accent:scene.subtitle?.accent||index%11+1};
  }
  function drawSubtitle(scene,localSeconds){
   const data=scene.subtitle;if(!data?.words?.length)return;
@@ -84,7 +84,7 @@ export function render(){
   if(preset===8){ctx.translate(0,-(1-progress)*fontSize*.38);ctx.scale(1,1.18-.18*progress);}
   ctx.shadowColor="rgba(10,29,59,.18)";ctx.shadowBlur=fontSize*.09;ctx.shadowOffsetY=fontSize*.035;
   ctx.fillStyle=navy;
-  if(wordIndex!==data.keyword){
+  if(!data.keywords?.includes(wordIndex)){
    ctx.fillText(word,0,0);
   }else if(accent===1){
    ctx.fillText(word,0,0);
