@@ -147,8 +147,12 @@ export function render(){
  }
  async function rasterizeOriginalUi(stage){
   const doc=stage?.ownerDocument;if(!stage||!doc)throw Error("Не найден исходный UI-элемент.");
-  const width=Math.max(1,Math.ceil(stage.getBoundingClientRect().width)),height=Math.max(1,Math.ceil(stage.getBoundingClientRect().height));
-  const clone=stage.cloneNode(true),sourceNodes=[stage,...stage.querySelectorAll("*")],targetNodes=[clone,...clone.querySelectorAll("*")];let rules="";
+  const rect=stage.getBoundingClientRect(),width=Math.max(1,Math.ceil(rect.width)),height=Math.max(1,Math.ceil(rect.height));
+  const grid=stage.parentElement,gridStyle=grid?doc.defaultView.getComputedStyle(grid):null;
+  const wrapper=doc.createElement("div");wrapper.className=grid?.className||"grid";
+  wrapper.style.cssText="width:"+width+"px;height:"+height+"px;min-width:0;display:grid;grid-template-columns:"+width+"px;grid-template-rows:"+height+"px;gap:0;align-items:center;justify-content:center;overflow:visible;perspective:"+(gridStyle?.perspective||"none")+";";
+  const clone=stage.cloneNode(true);wrapper.appendChild(clone);
+  const sourceNodes=[stage,...stage.querySelectorAll("*")],targetNodes=[clone,...clone.querySelectorAll("*")];let rules="";
   sourceNodes.forEach((source,index)=>{
    const target=targetNodes[index];if(!target)return;target.setAttribute("data-cv-snap",String(index));
    const read=pseudo=>{
@@ -163,7 +167,7 @@ export function render(){
    }
   });
   const css=[...doc.querySelectorAll("style")].map(node=>node.textContent).join("\\n").replace(/:root/g,".clipsvi-ui-snapshot");
-  const html='<div xmlns="http://www.w3.org/1999/xhtml" class="clipsvi-ui-snapshot" style="width:'+width+'px;height:'+height+'px;overflow:hidden"><style>'+css+rules+'</style>'+new XMLSerializer().serializeToString(clone)+'</div>';
+  const html='<div xmlns="http://www.w3.org/1999/xhtml" class="clipsvi-ui-snapshot" style="width:'+width+'px;height:'+height+'px;overflow:hidden"><style>'+css+rules+'</style>'+new XMLSerializer().serializeToString(wrapper)+'</div>';
   const svg='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xhtml="http://www.w3.org/1999/xhtml" width="'+(width*2)+'" height="'+(height*2)+'" viewBox="0 0 '+width+' '+height+'"><foreignObject x="0" y="0" width="'+width+'" height="'+height+'">'+html+'</foreignObject></svg>';
   const image=new Image();image.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);await image.decode();return image;
  }
@@ -180,6 +184,7 @@ export function render(){
  function selectKeywordLibraryAsset(scene,index,uiStages,templates,lib,uiDoc,forceAlternate=false){
   const text=scene.text||result?.segments?.[index]?.text||"";
   let kind=forceAlternate?(index%2===0?"ui":"infographic"):keywordCategory(text,index);
+  const preferredKind=kind;
   const uiLabel=x=>(x.querySelector(".label")?.textContent||"").trim();
   const uiSearchLabel=x=>uiLabel(x)+" "+libraryAliases(uiLabel(x));
   const uiDescription=x=>(x.innerText||"").replace(uiLabel(x)," ").trim();
@@ -198,6 +203,10 @@ export function render(){
    const match=bestLibraryMatch(uiStages,[text],x=>uiSearchLabel(x)+" "+uiDescription(x),1.5);
    if(match)return setUi(match);
   }
+  if(preferredKind==="ui"&&uiStages.length)return setUi(uiStages[index%uiStages.length]);
+  if(preferredKind==="infographic"&&templates.length)return setInfo(templates[index%templates.length]);
+  if(uiStages.length)return setUi(uiStages[index%uiStages.length]);
+  if(templates.length)return setInfo(templates[index%templates.length]);
   return false;
  }
  async function selectAiLibraryAsset(scene,index,lib){
@@ -453,9 +462,10 @@ export function render(){
    cx.clearRect(0,0,w,h);cx.fillStyle="#edf3fc";cx.fillRect(0,0,w,h);
    try{if(api&&bg>=14)api.draw(bg-14,cx,w,h,(now-started)/1000,.016,bgState);}catch(e){}
    const lib=window.__clipsviVisualLibrary;
-   if(visualImage?.complete&&visualImage.naturalWidth)cx.drawImage(visualImage,12,70,w-24,180);
-   else if(scene.libraryImage?.complete&&scene.libraryImage.naturalWidth){cx.drawImage(scene.libraryImage,12,70,w-24,180);}
-   if(editorUiShot)cx.drawImage(editorUiShot,12,70,w-24,180);
+   const drawContained=(image,x,y,maxWidth,maxHeight)=>{const ratio=Math.min(maxWidth/image.width,maxHeight/image.height);const dw=image.width*ratio,dh=image.height*ratio;cx.drawImage(image,x+(maxWidth-dw)/2,y+(maxHeight-dh)/2,dw,dh);};
+   if(visualImage?.complete&&visualImage.naturalWidth)drawContained(visualImage,12,70,w-24,180);
+   else if(scene.libraryImage?.complete&&scene.libraryImage.naturalWidth)drawContained(scene.libraryImage,12,70,w-24,180);
+   if(editorUiShot)drawContained(editorUiShot,12,70,w-24,180);
    if(uiSource&&now-lastEditorUiCapture>=50&&!editorUiCaptureBusy&&window.html2canvas){
     lastEditorUiCapture=now;editorUiCaptureBusy=true;
     rasterizeOriginalUi(uiSource)
