@@ -25,10 +25,10 @@ async function script(body,env){
  const seconds=Math.max(10,Math.min(180,Number(body.seconds)||30));
  const tone=String(body.tone||"живой и уверенный").slice(0,80);
  const background=String(body.background||"Синий градиент");
- const system="Ты сценарист коротких вертикальных видео. Напиши содержательный, естественный сценарий на русском. Без приветствия, воды и выдуманных фактов. Разбей на короткие реплики, подходящие для показа субтитрами. Верни только JSON с полями title и segments, где segments — массив объектов {text}.";
+ const system="Ты сценарист коротких вертикальных видео. Напиши содержательный, естественный сценарий на русском. Без приветствия, воды и выдуманных фактов. Разбей на короткие реплики, подходящие для показа субтитрами. Не используй дефисы, тире, длинные тире, маркированные символы и отдельные знаки вместо слов. Не начинай реплики с символов. Используй обычные предложения с запятыми и точками. Верни только JSON с полями title и segments, где segments — массив объектов {text}.";
  const result=await requestGemini([env.SCRIPT_MODEL,...SCRIPT_MODELS],{systemInstruction:{parts:[{text:system}]},contents:[{role:"user",parts:[{text:"Тема: "+prompt+"\nТон: "+tone+"\nДлительность: "+seconds+" секунд. Ориентир — "+Math.round(seconds*2.4)+" слов. Фон библиотеки: "+background}]}],generationConfig:{responseMimeType:"application/json",responseSchema:{type:"OBJECT",properties:{title:{type:"STRING"},segments:{type:"ARRAY",items:{type:"OBJECT",properties:{text:{type:"STRING"}},required:["text"]}}},required:["title","segments"]},temperature:.8,maxOutputTokens:4096}},env);
  let out;try{out=JSON.parse(text(result.data));}catch{throw new Error("ИИ вернул некорректный сценарий");}
- const segments=(out.segments||[]).map(s=>String(s.text||"").trim()).filter(Boolean).slice(0,80);
+ const segments=(out.segments||[]).map(s=>String(s.text||"").replace(/[—–−-]/g," ").replace(/\s+/g," ").trim()).filter(Boolean).slice(0,80);
  if(!segments.length)throw new Error("ИИ не вернул реплики сценария");
  return {title:String(out.title||prompt).slice(0,120),segments,model:result.model};
 }
