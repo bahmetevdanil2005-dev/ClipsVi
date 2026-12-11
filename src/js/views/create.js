@@ -1,4 +1,5 @@
 import '../components/motion-backgrounds.js';
+import '../../styles/library.css';
 const WORKER_URL="https://video-radar-api.bahmetevdanil2005.workers.dev";
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function wav(b64){const s=atob(b64),d=new Uint8Array(s.length);for(let i=0;i<s.length;i++)d[i]=s.charCodeAt(i);const b=new ArrayBuffer(44+d.length),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i));};w(0,"RIFF");v.setUint32(4,36+d.length,true);w(8,"WAVE");w(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,24000,true);v.setUint32(28,48000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,d.length,true);new Uint8Array(b,44).set(d);return new Blob([b],{type:"audio/wav"});}
@@ -82,9 +83,9 @@ export function render(){
   if(preset===1)ctx.translate(0,(1-progress)*fontSize*.24);
   if(preset===2)ctx.scale(.72+.28*progress,.72+.28*progress);
   if(preset===3){ctx.scale(1.08-.08*progress,1.08-.08*progress);if("filter"in ctx)ctx.filter="blur("+(1-progress)*fontSize*.07+"px)";}
-  if(preset===4)ctx.scale(1,.12+.88*progress);
+  if(preset===4)ctx.scale(1,Math.max(.015,Math.abs(Math.cos((1-progress)*Math.PI/2))));
   if(preset===5)ctx.translate(0,-(1-progress)*fontSize*.3);
-  if(preset===6)ctx.scale(.12+.88*progress,1);
+  if(preset===6)ctx.scale(Math.max(.015,Math.abs(Math.cos((1-progress)*Math.PI/2))),1);
   if(preset===7){ctx.scale(1.22-.22*progress,1.22-.22*progress);if("filter"in ctx)ctx.filter="blur("+(1-progress)*fontSize*.05+"px)";}
   if(preset===8){ctx.translate(0,-(1-progress)*fontSize*.38);ctx.scale(1,1.18-.18*progress);}
   ctx.shadowColor="rgba(10,29,59,.18)";ctx.shadowBlur=fontSize*.09;ctx.shadowOffsetY=fontSize*.035;
@@ -174,7 +175,7 @@ export function render(){
   if(editorTab==="background"){
    (api?.names||[]).forEach((name,i)=>add(assetCard(name,"background",i+14,makeBackgroundThumb(i))));
   }else if(editorTab==="subtitle"){
-   for(let i=1;i<=8;i++){const card=document.createElement("div");card.className="scene-editor-option";card.innerHTML='<span class="subtitle-demo anim-'+i+'"><span class="subtitle-line"><span class="subtitle-word">ПРИМЕР</span></span></span><b>Стиль '+i+'</b>';card.addEventListener("click",()=>{grid.querySelectorAll(".is-picked").forEach(n=>n.classList.remove("is-picked"));card.classList.add("is-picked");editorChoice={kind:"subtitle",value:i,label:"Стиль "+i};$("[data-editor-status]").textContent="Выбрано: стиль "+i;drawEditorPreview();});add(card);}
+   for(let i=1;i<=8;i++){const card=document.createElement("button");card.type="button";card.className="scene-editor-option subtitle-card";card.innerHTML='<span class="subtitle-card-number">'+String(i).padStart(2,"0")+'</span><span class="subtitle-demo anim-'+i+'"><span class="subtitle-line"><span class="subtitle-word" style="animation-delay:0s">ПРИМЕР</span></span></span><b>Стиль '+i+'</b>';card.addEventListener("click",()=>{grid.querySelectorAll(".is-picked").forEach(n=>n.classList.remove("is-picked"));card.classList.add("is-picked");editorChoice={kind:"subtitle",value:i,label:"Стиль "+i};$("[data-editor-status]").textContent="Выбрано: стиль "+i;drawEditorPreview();});add(card);}
   }else if(editorTab==="accent"){
    const names=["Линия со свечением","Градиентный текст","Неоновое свечение","Маркер сбоку","Объёмный Pop","Мягкие скобки","Кольцо","Заливка цветом","Классические лучи","Лучи со свечением","Вращающиеся лучи"];
    names.forEach((name,i)=>{const card=document.createElement("div");card.className="accent-card kw-"+(i+1)+" scene-editor-option";card.innerHTML='<span class="kw-text">КЛЮЧЕВОЕ</span><b>'+esc(name)+'</b>';card.addEventListener("click",()=>{grid.querySelectorAll(".is-picked").forEach(n=>n.classList.remove("is-picked"));card.classList.add("is-picked");card.classList.add("is-selected");editorChoice={kind:"accent",value:i+1,label:name};$("[data-editor-status]").textContent="Выбрано: "+name;drawEditorPreview();});add(card);});
