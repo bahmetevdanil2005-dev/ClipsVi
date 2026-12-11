@@ -117,8 +117,11 @@ export function render(){
    frame=uiFrame;doc=frame?.contentDocument;
    const source=[...(doc?.querySelectorAll(".stage")||[])].find(x=>(x.querySelector(".label")?.textContent||"").trim()===scene.libraryName);
    if(!source)throw Error("Не найден оригинальный UI-компонент: "+(scene.libraryName||"без названия"));
-   stage=source.cloneNode(true);stage.querySelector(".label")?.remove();
-   // Оставляем исходную карточку библиотеки без переопределения размеров, фона, рамки и теней.
+   // Берём живую карточку прямо из библиотеки, не клонируем её.
+   stage=source;
+   const label=stage.querySelector(".label");if(label)label.style.display="none";
+   scene._renderFrame=frame;scene._renderStage=stage;scene._renderDoc=doc;scene._renderCanvas=null;scene._renderedAt=0;scene._rendering=false;scene._active=false;
+   return;
   }else{
    frame=libraryFrame;doc=frame?.contentDocument;
    const templateIndex=(lib.templates||[]).findIndex(x=>x.name===scene.libraryName);
@@ -136,18 +139,17 @@ export function render(){
   stage.style.animationPlayState="paused";
  }
  function setOriginalStagePlayback(scene,active){
-  const stage=scene?._renderStage;if(!stage)return;
-  if(scene._active===active)return;scene._active=active;
-  [stage,...stage.querySelectorAll("*")].forEach(el=>{el.style.animationPlayState=active?"running":"paused";});
-  if(active&&scene.visualType==="infographic"){
-   const lib=window.__clipsviVisualLibrary;lib?.replay?.(stage,scene._libraryTemplateIndex);
+  const stage=scene?._renderStage;if(!stage)return;scene._active=active;
+  if(scene.visualType==="infographic"){
+   [stage,...stage.querySelectorAll("*")].forEach(el=>{el.style.animationPlayState=active?"running":"paused";});
+   if(active){const lib=window.__clipsviVisualLibrary;lib?.replay?.(stage,scene._libraryTemplateIndex);}
   }
  }
  async function refreshOriginalLibraryFrame(scene,redraw=true){
   if(!scene?._renderStage||scene._rendering||!window.html2canvas)return;
   scene._rendering=true;
   try{
-   const shot=await window.html2canvas(scene._renderStage,{backgroundColor:null,scale:1,logging:false,useCORS:true,allowTaint:false,removeContainer:true});
+   const shot=await window.html2canvas(scene._renderStage,{backgroundColor:null,scale:2,logging:false,useCORS:true,allowTaint:false,removeContainer:true,windowWidth:scene._renderDoc?.documentElement?.clientWidth||1200,windowHeight:scene._renderDoc?.documentElement?.clientHeight||900});
    scene._renderCanvas=shot;scene._renderedAt=Date.now();
   }catch(error){scene._renderError=error;console.warn("ClipsVi: не удалось снять кадр оригинального элемента библиотеки",scene.libraryName,error);}
   finally{scene._rendering=false;}
@@ -310,23 +312,25 @@ export function render(){
   if(!clean)return false;
   ctx.drawImage(source,...args);return true;
  }
- function drawVisualElement(scene){
+ function drawVisualElement(scene,localSeconds=0){
   const kind=scene.visualType;
   if(kind==="ui"||kind==="infographic"){
    const shot=scene._renderCanvas;
    if(shot){
     const maxW=canvas.width*.94,maxH=canvas.height*.56,ratio=Math.min(maxW/shot.width,maxH/shot.height);
     const w=shot.width*ratio,h=shot.height*ratio;
-    ctx.drawImage(shot,(canvas.width-w)/2,canvas.height*.045,w,h);
+    const sceneDuration=scene.subtitle?.sceneStart!=null?Math.max(.1,(scene.subtitle.sceneEnd||duration)-(scene.subtitle.sceneStart||0)):duration/Math.max(1,scenes.length);
+    const alpha=Math.min(1,Math.max(0,localSeconds/.32),Math.max(0,(sceneDuration-localSeconds)/.32));
+    ctx.save();ctx.globalAlpha=alpha;ctx.translate(canvas.width/2,canvas.height*.045+h/2);const scale=.985+.015*alpha;ctx.scale(scale,scale);ctx.drawImage(shot,-w/2,-h/2,w,h);ctx.restore();
    }
   }
   if(scene.logoSrc){if(!scene._logoImage){const logo=new Image();logo.crossOrigin="anonymous";scene._logoImage=logo;logo.onload=()=>{cleanImageCache.delete(logo);drawAt(position);};logo.src=scene.logoSrc;}if(scene._logoImage.complete&&scene._logoImage.naturalWidth){const size=canvas.width*.16;drawCleanImage(scene._logoImage,(canvas.width-size)/2,canvas.height*.13,size,size);}}
   if(scene.iconId){const player=scene._iconPlayer,iconCanvas=player?.shadowRoot?.querySelector("canvas")||player?.dotLottie?.canvas;const size=canvas.width*.24;if(iconCanvas)drawCleanImage(iconCanvas,(canvas.width-size)/2,canvas.height*.13,size,size);}
  }
- function drawAt(seconds){if(!result||!scenes.length)return;let idx,local;if(scenes[0].subtitle?.sceneStart!=null){idx=scenes.findIndex(scene=>seconds<(scene.subtitle.sceneEnd??duration));if(idx<0)idx=scenes.length-1;local=seconds-(scenes[idx].subtitle.sceneStart||0);}else{const per=duration/scenes.length;idx=Math.min(scenes.length-1,Math.floor(seconds/per));local=seconds-idx*per;}const scene=scenes[idx];scenes.forEach((item,n)=>setOriginalStagePlayback(item,n===idx));background(scene,seconds);if(idx>0){const fade=Math.min(1,local/.45);if(fade<1){ctx.fillStyle="rgba(237,243,252,"+(1-fade)+")";ctx.fillRect(0,0,canvas.width,canvas.height);}}drawVisualElement(scene);drawSubtitle(scene,local);position=seconds;$("[data-seek]").value=String(Math.round(seconds/duration*1000));$("[data-time]").textContent=time(seconds)+" / "+time(duration);}
+ function drawAt(seconds){if(!result||!scenes.length)return;let idx,local;if(scenes[0].subtitle?.sceneStart!=null){idx=scenes.findIndex(scene=>seconds<(scene.subtitle.sceneEnd??duration));if(idx<0)idx=scenes.length-1;local=seconds-(scenes[idx].subtitle.sceneStart||0);}else{const per=duration/scenes.length;idx=Math.min(scenes.length-1,Math.floor(seconds/per));local=seconds-idx*per;}const scene=scenes[idx];scenes.forEach((item,n)=>setOriginalStagePlayback(item,n===idx));background(scene,seconds);if(idx>0){const fade=Math.min(1,local/.45);if(fade<1){ctx.fillStyle="rgba(237,243,252,"+(1-fade)+")";ctx.fillRect(0,0,canvas.width,canvas.height);}}drawVisualElement(scene,local);drawSubtitle(scene,local);position=seconds;$("[data-seek]").value=String(Math.round(seconds/duration*1000));$("[data-time]").textContent=time(seconds)+" / "+time(duration);}
  const time=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(Math.floor(s%60)).padStart(2,"0");
  function stop(){playing=false;cancelAnimationFrame(playTimer);if(previewAudio)previewAudio.pause();$("[data-play]").textContent="▶";}
- function tick(now){if(!playing)return;if(previewAudio&&Number.isFinite(previewAudio.duration)&&previewAudio.duration>0){position=Math.min(duration,previewAudio.currentTime/previewAudio.duration*duration);}else{if(!lastFrame)lastFrame=now;const delta=Math.min(.05,(now-lastFrame)/1000);lastFrame=now;position=Math.min(duration,position+delta);}if(!tick.lastDraw||now-tick.lastDraw>=33){tick.lastDraw=now;drawAt(position);}const liveUi=scenes.find(item=>item._active&&item.visualType==="ui");if(liveUi&&!liveUi._rendering&&now-(liveUi._previewCaptureAt||0)>=100){liveUi._previewCaptureAt=now;refreshOriginalLibraryFrame(liveUi,true);}if(position>=duration-.02){drawAt(duration);stop();return;}playTimer=requestAnimationFrame(tick);}
+ function tick(now){if(!playing)return;if(previewAudio&&Number.isFinite(previewAudio.duration)&&previewAudio.duration>0){position=Math.min(duration,previewAudio.currentTime/previewAudio.duration*duration);}else{if(!lastFrame)lastFrame=now;const delta=Math.min(.05,(now-lastFrame)/1000);lastFrame=now;position=Math.min(duration,position+delta);}if(!tick.lastDraw||now-tick.lastDraw>=33){tick.lastDraw=now;drawAt(position);}const liveUi=scenes.find(item=>item._active&&item.visualType==="ui");if(liveUi&&!liveUi._rendering&&now-(liveUi._previewCaptureAt||0)>=50){liveUi._previewCaptureAt=now;refreshOriginalLibraryFrame(liveUi,true);}if(position>=duration-.02){drawAt(duration);stop();return;}playTimer=requestAnimationFrame(tick);}
  function play(){if(!result)return;if(position>=duration)position=0;playing=true;lastFrame=0;if(voiceBlob&&audioUrl){if(!previewAudio){previewAudio=new Audio(audioUrl);previewAudio.addEventListener("ended",()=>{position=duration;drawAt(duration);stop();});}previewAudio.currentTime=previewAudio.duration>0?position/duration*previewAudio.duration:0;previewAudio.playbackRate=previewAudio.duration>0?previewAudio.duration/duration:1;previewAudio.play().catch(e=>say("Не удалось запустить предпрослушивание озвучки: "+e.message,true));}$("[data-play]").textContent="Ⅱ";playTimer=requestAnimationFrame(tick);}
  $("[data-play]").addEventListener("click",()=>playing?stop():play());
  $("[data-seek]").addEventListener("input",e=>{position=Number(e.target.value)/1000*duration;if(previewAudio&&Number.isFinite(previewAudio.duration))previewAudio.currentTime=position/duration*previewAudio.duration;drawAt(position);});
@@ -416,7 +420,11 @@ export function render(){
   const selectedIcon=choice?.kind==="icon"?choice.src:scene.iconSrc;
   const started=performance.now();
   const lib=window.__clipsviVisualLibrary;const visualImage=visual&&lib?makeLibraryThumbnail(visual,lib):null;
-  const uiImage=selectedUi?htmlToImage(selectedUi,[...(assetFrames.ui?.contentDocument?.querySelectorAll("style")||[])].map(n=>n.textContent).join("\\n")):null;
+  const uiDoc=assetFrames.ui?.contentDocument;
+  const uiLabel=choice?.kind==="ui"?choice.label:null;
+  const uiSource=uiLabel?[...(uiDoc?.querySelectorAll(".stage")||[])].find(el=>(el.querySelector(".label")?.textContent||"").trim()===uiLabel):null;
+  if(uiSource){const label=uiSource.querySelector(".label");if(label)label.style.display="none";}
+  let editorUiShot=null,editorUiCaptureBusy=false,lastEditorUiCapture=0;
   const bgState=api&&bg>=14?api.init(bg-14,w,h):null;
   function frame(now){
    if($("[data-editor]").hidden||!root.isConnected)return;
@@ -425,7 +433,14 @@ export function render(){
    const lib=window.__clipsviVisualLibrary;
    if(visualImage?.complete&&visualImage.naturalWidth)cx.drawImage(visualImage,12,70,w-24,180);
    else if(scene.libraryImage?.complete&&scene.libraryImage.naturalWidth){cx.drawImage(scene.libraryImage,12,70,w-24,180);}
-   if(uiImage?.complete&&uiImage.naturalWidth)cx.drawImage(uiImage,12,70,w-24,180);
+   if(editorUiShot)cx.drawImage(editorUiShot,12,70,w-24,180);
+   if(uiSource&&now-lastEditorUiCapture>=50&&!editorUiCaptureBusy&&window.html2canvas){
+    lastEditorUiCapture=now;editorUiCaptureBusy=true;
+    window.html2canvas(uiSource,{backgroundColor:null,scale:1.5,logging:false,useCORS:true,allowTaint:false,removeContainer:true})
+     .then(shot=>{editorUiShot=shot;})
+     .catch(error=>console.warn("ClipsVi: не удалось обновить анимированный предпросмотр UI",error))
+     .finally(()=>{editorUiCaptureBusy=false;});
+   }
    const logo=selectedLogo;
    if(logo){const img=scene._editorLogoImage||(scene._editorLogoImage=new Image());if(img.src!==logo){img.src=logo;img.onload=()=>drawEditorPreview();}if(img.complete&&img.naturalWidth)cx.drawImage(img,w/2-34,h*.16,68,68);}
    const iconPlayer=choice?.kind==="icon"?null:scene._iconPlayer;
