@@ -518,12 +518,13 @@ export function render(){
     const stageSegments=result.segments.map((segment,index)=>{
       const scene=scenes[index]||{};
       const el=(scene.visualType==="ui"||scene.visualType==="infographic")
-        ?{name:scene.libraryName,slots:[]}
-        :scene.visualType==="icon"?{kind:"icon",icon:"lightbulb"}
+        ?{name:scene.libraryName,slots:[],html:scene.libraryHtml||undefined}
+        :scene.visualType==="icon"?{kind:"icon",player:scene._iconPlayer}
+        :scene.logoSrc?{kind:"none"}
         :null;
       const words=scene.subtitle?.words||[];
       const accents=(scene.subtitle?.keywords||[]).map(i=>words[i]).filter(Boolean);
-      return {...segment,...(el?{el}:{}),accents:[...(segment.accents||[]),...accents]};
+      return {...segment,...(el?{el}:{}),...(scene.logoSrc&&scene.logoName?{brands:[{name:scene.logoName,src:scene.logoSrc}]}:{}),accents:[...(segment.accents||[]),...accents]};
     });
     const formatValue=$("[data-format]").value;
     const stageProject={
