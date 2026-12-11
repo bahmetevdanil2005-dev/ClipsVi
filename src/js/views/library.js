@@ -109,6 +109,20 @@ ClipViMotionBackgrounds.names.forEach((name,index)=>{
  const label=document.createElement("span");label.className="background-card-label";label.textContent=String(legacyBackgroundNames.length+index+1).padStart(2,"0")+" · "+name;
  stage.appendChild(label);card.appendChild(stage);grid.appendChild(card);motionLibraryCanvases.push(canvas);
 });
+/* Paint one still frame into every motion preview; animation starts only on click. */
+requestAnimationFrame(()=>{
+ motionLibraryCanvases.forEach((canvas,index)=>{
+  const rect=canvas.getBoundingClientRect();
+  if(!rect.width||!rect.height)return;
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  canvas.width=Math.round(rect.width*dpr);
+  canvas.height=Math.round(rect.height*dpr);
+  const ctx=canvas.getContext("2d");
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const state=ClipViMotionBackgrounds.init(index,rect.width,rect.height);
+  ClipViMotionBackgrounds.draw(index,ctx,rect.width,rect.height,.65,0,state);
+ });
+});
 function startMotionLibraryCanvases(activeIndex){
  stopMotionLibraryCanvases();
  const palette=(()=>{try{return JSON.parse(localStorage.getItem("clipvi-video-palette")||"[]")}catch(_){return []}})();
