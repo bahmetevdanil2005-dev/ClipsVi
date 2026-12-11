@@ -56,7 +56,8 @@ async function align(body,env){
  if(!words.length)throw new Error("Модель не вернула временные метки слов");
  return {words,audioDuration,model:result.model};
 }
-\nexport default {async fetch(request,env){
+
+export default {async fetch(request,env){
  if(request.method==="OPTIONS")return new Response(null,{status:204,headers:cors(env)});
  const path=new URL(request.url).pathname;
  if(path==="/health"&&request.method==="GET")return json({ok:true,service:"ClipsVi Worker",configured:!!env.GEMINI_API_KEY,endpoints:["/script","/tts","/align"]},200,env);
