@@ -177,3 +177,10 @@
 .accent-card.is-selected .accent-rays{opacity:1;transform:translate(-50%,-50%) scale(1)}
 @media(max-width:600px){.accent-grid{grid-template-columns:1fr}.accent-card{height:118px}}
 @media(prefers-reduced-motion:reduce){.accent-card,.accent-card *,.accent-rays{animation:none!important;transition:none!important}}
+
+/* Full original UI, logo and infographic collections are embedded as isolated reference pages. */
+.library-ui-panel,.library-logo-panel,.library-infographic-panel{width:100%;margin-top:8px;overflow:visible}
+.library-reference-frame{display:block;width:100%;min-height:500px;border:0;background:transparent;overflow:hidden}
+.ui-reference-frame{height:1800px}
+.logo-reference-frame{height:2400px}
+.infographic-reference-frame{height:7000px}
