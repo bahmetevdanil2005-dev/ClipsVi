@@ -43,8 +43,9 @@ export function render(){
  }
  function bestLibraryMatch(items,queries,getLabel,minScore=3){
   let best=null,bestScore=0;
-  for(const item of items){const label=getLabel(item);const score=Math.max(...queries.map(query=>assetScore(query,label)));if(score>bestScore){best=item;bestScore=score;}}
-  return bestScore>=minScore?best:null;
+  for(const item of items){const label=getLabel(item);const score=queries.length?Math.max(...queries.map(query=>assetScore(query,label))):0;if(score>bestScore){best=item;bestScore=score;}}
+  // Библиотека должна дать ресурс даже при несовпадении названий: берём ближайший доступный.
+  return bestScore>=minScore?best:(best||items[0]||null);
  }
  async function waitForLibraryCards(frame,selector,timeout=5000){
   const started=Date.now();
@@ -58,7 +59,12 @@ export function render(){
   scene.libraryImage=makeLibraryImage(template,lib);scene.libraryName=template.name;scene.visualType="infographic";return true;
  }
  async function selectAiLibraryAsset(scene,index,lib){
-  const type=scene.aiVisualType;if(!["ui","infographic","icon","logo"].includes(type))return false;
+  const requested=scene.aiVisualType;
+  const text=String(scene.text||"").toLowerCase();
+  // Если модель не назначила ресурс, выбираем тип по смыслу реплики.
+  const type=["ui","infographic","icon","logo"].includes(requested)?requested:
+   /(процент|статист|рост|сниз|увелич|доля|выруч|доход|миллион|тысяч|сравнен|этап|шаг)/i.test(text)?"infographic":
+   /(приложен|сервис|сайт|интерфейс|кнопк|экран|настройк|смартфон|телефон|платформ|аккаунт)/i.test(text)?"ui":"icon";
   const queries=[scene.visualKeyword,scene.text].filter(Boolean);
   try{
    if(type==="infographic")return selectLibraryVisual(scene,index,lib);
@@ -83,7 +89,7 @@ export function render(){
     if(!icon)return false;
     scene.iconId=icon.id;scene.iconSrc="https://generativeicons.com/assets/"+icon.id+".lottie";scene.iconName=icon.label||icon.name||icon.id;
     await customElements.whenDefined("dotlottie-wc");
-    const player=document.createElement("dotlottie-wc");player.setAttribute("src",scene.iconSrc);player.setAttribute("autoplay","");player.setAttribute("loop","");player.setAttribute("mode","forward");player.style.cssText="position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none";document.body.appendChild(player);scene._iconPlayer=player;scene.visualType="icon";
+    const player=document.createElement("dotlottie-wc");player.setAttribute("src",scene.iconSrc);player.setAttribute("autoplay","");player.setAttribute("loop","");player.setAttribute("mode","forward");player.style.cssText="position:fixed;left:-10000px;top:0;width:180px;height:180px;opacity:.01;pointer-events:none";document.body.appendChild(player);scene._iconPlayer=player;scene.visualType="icon";
     await new Promise(resolve=>{if(player.dotLottie?.canvas||player.shadowRoot?.querySelector("canvas"))resolve();else{player.addEventListener("load",resolve,{once:true});setTimeout(resolve,2500);}});
     return true;
    }
