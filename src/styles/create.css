@@ -73,3 +73,18 @@
 .scene-icon-preview{font-size:32px;color:#8ab7ff}
 .scene-editor-live canvas{background:#edf3fc}
 @media(max-width:700px){.scene-editor-library{grid-template-columns:repeat(2,minmax(0,1fr))}.scene-asset-actions button{flex:1 0 auto}}
+
+
+/* Saved video projects */
+.projects-view .projects-list{display:grid;gap:14px;margin-top:30px}
+.project-card{display:flex;align-items:center;gap:18px;padding:16px;border:1px solid rgba(126,165,220,.16);border-radius:18px;background:rgba(15,22,34,.72);min-width:0}
+.project-card-preview{width:76px;height:104px;flex:0 0 76px;border-radius:11px;background:linear-gradient(145deg,#10264a,#080d16 65%,#1d3c6b);display:grid;place-items:center;color:#8ab7ff;font-size:25px}
+.project-card-info{flex:1;min-width:0}
+.project-card-info h2{margin:0 0 7px;font:700 15px Montserrat,Arial;color:#f2f6ff;overflow-wrap:anywhere}
+.project-card-info p{margin:0 0 6px;color:#91a4bf;font:500 11px Montserrat,Arial}
+.project-card-info small{color:#6f86a6;font:500 10px Montserrat,Arial}
+.project-card-actions{display:flex;gap:8px;flex-wrap:wrap}
+.project-card-actions button{border:1px solid rgba(105,151,220,.25);border-radius:9px;background:rgba(42,94,174,.14);color:#d9e7ff;padding:9px 12px;font:600 10px Montserrat,Arial;cursor:pointer}
+.project-card-actions button:first-child{background:#2469d8;border-color:#2469d8;color:white}
+.project-card-actions button:hover{filter:brightness(1.15)}
+@media(max-width:620px){.project-card{align-items:flex-start;flex-wrap:wrap}.project-card-preview{width:58px;height:78px;flex-basis:58px}.project-card-info{width:calc(100% - 80px)}.project-card-actions{width:100%;padding-left:76px}}
