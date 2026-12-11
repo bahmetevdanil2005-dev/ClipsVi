@@ -92,6 +92,26 @@
  .brand-logo-card img,.brand-logo-card img.brand-google-mark,.brand-logo-card.user-brand-logo img{width:54px;height:54px}
 }
 
+
+/* Match the host library surface; the iframe must never fall back to a white document canvas. */
+:root{color-scheme:dark;background:#070a0f!important}
+html,body{min-height:100%;background:#070a0f!important;color:#f4f7fc!important}
+body{overflow-x:hidden}
+.logo-library{width:100%;min-height:100vh;padding:8px 0 34px;background:#070a0f!important}
+.logo-head{margin-bottom:18px}
+.logo-head h2{color:#f4f7fc}
+.logo-head p{color:#8793a5}
+.logo-upload{background:rgba(17,22,31,.72)!important;border-color:rgba(67,140,255,.25)}
+.brand-logo-grid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px}
+.brand-logo-card{min-height:120px;padding:14px 10px 12px;border:1px solid rgba(148,163,184,.14);border-radius:16px;background:linear-gradient(155deg,#11151d,#090c11)!important;box-shadow:0 4px 16px rgba(0,0,0,.16)}
+.brand-logo-card:hover,.brand-logo-card.selected{border-color:rgba(67,140,255,.58);background:linear-gradient(155deg,#131d2d,#0b111c)!important;box-shadow:0 0 0 1px rgba(67,140,255,.12),0 10px 26px rgba(0,0,0,.22)}
+.brand-logo-card img,.brand-logo-card img.brand-google-mark,.brand-logo-card.user-brand-logo img{display:block;width:66px;height:66px;max-width:100%;padding:0!important;background:transparent!important;border:0!important;border-radius:0!important;object-fit:contain;filter:none!important;opacity:1!important;mix-blend-mode:normal!important}
+.brand-logo-card.brand-tiktok-card img{background:transparent!important;padding:0!important}
+.brand-logo-card .brand-logo-name,.brand-logo-card.logo-unavailable .brand-logo-name{color:#aeb9ca;font-size:11px;font-weight:600;opacity:1}
+.brand-logo-card.logo-unavailable:before{display:none!important;content:none!important}
+.brand-logo-name-input{background:#0b1019;color:#f4f7fc}
+@media(max-width:600px){.brand-logo-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.brand-logo-card{min-height:104px;padding:11px 6px}.brand-logo-card img,.brand-logo-card img.brand-google-mark,.brand-logo-card.user-brand-logo img{width:54px;height:54px}}
+
 </style></head><body>
 <main class="logo-library">
  <div class="logo-head"><div><h2>Логотипы</h2><p>Оригинальная подборка брендов ClipVi. Нажмите на знак, чтобы скопировать название.</p></div><span class="logo-count" id="brand-logo-count">Загрузка…</span></div>
