@@ -576,7 +576,7 @@ const g=document.getElementById('grid');
 window.clipviInfographicLibrary={
  templates:T.map(([name,h,html])=>({name,h,html:ic(html)})),
  css:[...document.querySelectorAll("style")].map(node=>node.textContent).join("\n"),
- mount(stage,index){const item=T[index];if(!stage||!item)return false;stage.innerHTML=ic(item[2]);stage.style.setProperty("--h",item[1]);count(stage);typer(stage);return true;},
+ mount(stage,index,htmlOverride){const item=T[index];if(!stage||!item)return false;stage.innerHTML=ic(htmlOverride||item[2]);stage.style.setProperty("--h",item[1]);count(stage);typer(stage);return true;},
  replay(stage,index){const item=T[index];if(!stage||!item)return false;count(stage);typer(stage);return true;}
 };
 const cards=T.map(([name,h,html],i)=>{
