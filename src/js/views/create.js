@@ -85,6 +85,32 @@ export function render(){
   const tw=doc.createTreeWalker(doc.body,NodeFilter.SHOW_TEXT),nodes=[];while((n=tw.nextNode()))nodes.push(n);nodes.forEach(node=>{const t=node.nodeValue.trim(),v=map.get("x"+t);if(v&&!node.parentElement.closest("style,script"))node.nodeValue=node.nodeValue.replace(t,v.slice(0,Math.max(26,Math.round(t.length*1.7))));});
   return doc.body.innerHTML;
  }
+ function libraryAliases(label){
+  const value=String(label||"").toLowerCase();
+  const rules=[
+   [/watch activity ring|кольцо активности/,"активность фитнес тренировка здоровье кольцо прогресс часы шаги"],
+   [/magsafe battery|батарея/,"заряд аккумулятор батарея питание энергия процент"],
+   [/face id|faceid/,"распознавание лица биометрия безопасность сканирование"],
+   [/3d toggle|toggle/,"переключатель включить выключить настройка режим"],
+   [/siri|ai orb/,"ии нейросеть искусственный интеллект голосовой помощник siri"],
+   [/windows cursor|cursor/,"курсор мышь клик указатель"],
+   [/windows folder|folder/,"папка файл документы хранилище"],
+   [/windows 11 window|windows window/,"окно компьютер система интерфейс приложение"],
+   [/macbook/,"ноутбук макбук компьютер"],
+   [/macos dock|dock/,"панель приложений док значки macos"],
+   [/traffic lights|traffic/,"светофор статус сигнал состояние"],
+   [/airdrop/,"передача файлов обмен отправка airdrop"],
+   [/telegram send/,"телеграм telegram отправка сообщение"],
+   [/telegram chat/,"телеграм telegram чат переписка мессенджер"],
+   [/voice message/,"голосовое аудио запись микрофон сообщение"],
+   [/reactions/,"реакция лайк эмоция"],
+   [/clock/,"время часы таймер будильник"],
+   [/windows monitor|monitor/,"монитор дисплей экран windows"],
+   [/iphone/,"айфон iphone смартфон телефон ios"]
+  ];
+  for(const [pattern,words] of rules)if(pattern.test(value))return words;
+  return "";
+ }
  function keywordCategory(text,index){
   const t=String(text||"").toLowerCase().replace(/ё/g,"е");
   const uiWords=["приложен","интерфейс","сервис","сайт","платформ","аккаунт","экран","настройк","кнопк","телефон","смартфон","компьютер","windows","ios","android","мессенджер","сообщен","чат","пользоват","вход","регистрац","профил","подписк","оплат","магазин","нейросет","искусственн","ии","программ","браузер","систем","операцион"];
@@ -96,7 +122,7 @@ export function render(){
   const text=scene.text||result?.segments?.[index]?.text||"";
   let kind=forceAlternate?(index%2===0?"ui":"infographic"):keywordCategory(text,index);
   // Стараемся не допускать длинных серий одного типа: чередуем при равном семантическом результате.
-  const uiLabel=x=>(x.querySelector(".label")?.textContent||"").trim();
+  const uiLabel=x=>{const label=(x.querySelector(".label")?.textContent||"").trim();return label+" "+libraryAliases(label);};
   const uiDescription=x=>(x.innerText||"").replace(uiLabel(x)," ").trim();
   const templateDescription=t=>t.name+" "+String(t.html||"").replace(/<[^>]*>/g," ").replace(/\s+/g," ").slice(0,1000);
   if(kind==="ui"){
