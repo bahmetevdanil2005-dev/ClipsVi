@@ -1,6 +1,6 @@
 const categories=[['backgrounds','Фоны','layers'],['subtitles','Субтитры','type'],['ui','UI','panels-top-left'],['infographics','Инфографика','chart-no-axes-combined'],['icons','Иконки','shapes'],['logos','Логотипы','badge'],['photos','Фото','image'],['videos','Видео','video'],['gifs','Гиф','film']];
 
-function attachOriginalBackgrounds(grid){
+function attachOriginalBackgrounds(grid,section){
 const legacyBackgroundNames=["Сетка вниз","Лучи из центра","Точки вниз","Пульс из центра","Диагональные полосы","Плавный градиент","Матрица-лава","Точечная лава","Волновая матрица","Аврора-поток","Волновой перелив","Гиперпрыжок","Бинарный дождь","Линейный дождь"];
 const backgroundCanvases=[];
 let backgroundRunning=false;
@@ -102,7 +102,8 @@ export function render(){
  const section=document.createElement('section');section.className='view library-view';
  section.innerHTML='<div class="library-heading"><div><p class="view-eyebrow">02 / ASSETS</p><h1 class="view-title">Библиотека<span style="color:var(--accent)">.</span></h1><p class="view-description">Все элементы для твоих видео — в одном месте.</p></div><span class="library-total"><i data-lucide="layers"></i><b>14</b> фонов</span></div><nav class="library-categories" aria-label="Категории библиотеки">'+categories.map((c,i)=>'<button class="library-category'+(!i?' is-active':'')+'" type="button" data-category="'+c[0]+'" aria-pressed="'+(!i)+'"><i data-lucide="'+c[2]+'"></i><span>'+c[1]+'</span></button>').join('')+'</nav><div class="library-section-heading"><div><h2>Фоны</h2><p>Оригинальные фоны из ClipVi v0.5 без перерисовки</p></div><span class="library-count">14 элементов</span></div><div class="library-background-grid"></div><div class="library-empty-state" hidden><span class="library-empty-icon"><i data-lucide="sparkles"></i></span><h2 class="library-empty-title"></h2><p>Эта категория появится здесь на следующих этапах разработки.</p></div>';
  const grid=section.querySelector('.library-background-grid'),heading=section.querySelector('.library-section-heading'),empty=section.querySelector('.library-empty-state'),total=section.querySelector('.library-total');
- const backgroundControls=attachOriginalBackgrounds(grid);
+ const backgroundControls=attachOriginalBackgrounds(grid,section);
+ backgroundControls.start();
  const selectCard=card=>{grid.querySelectorAll('.background-card').forEach(item=>{const on=item===card;item.classList.toggle('is-selected',on);item.setAttribute('aria-pressed',String(on));});};
  grid.addEventListener('click',e=>{const card=e.target.closest('.background-card');if(card)selectCard(card);});
  grid.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.background-card')){e.preventDefault();selectCard(e.target);}});
