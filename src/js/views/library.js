@@ -159,7 +159,7 @@ export function render(){
   section.querySelectorAll('.library-category').forEach(b=>{const on=b===btn;b.classList.toggle('is-active',on);b.setAttribute('aria-pressed',String(on));});
   const isBackgrounds=btn.dataset.category==='backgrounds';
   grid.hidden=heading.hidden=total.hidden=!isBackgrounds;empty.hidden=isBackgrounds;
-  if(!isBackgrounds){empty.querySelector('h2').textContent=categories.find(c=>c[0]===btn.dataset.category)[1];backgroundControls.stop();selectedCard=null;grid.querySelectorAll('.background-card').forEach(card=>{card.classList.remove('is-selected');card.setAttribute('aria-pressed','false');});}
+  if(!isBackgrounds){empty.querySelector('h2').textContent=categories.find(c=>c[0]===btn.dataset.category)[1];backgroundControls.stop();selectedCard=null;grid.querySelectorAll('.s4 svg').forEach(svg=>{if(svg.pauseAnimations)svg.pauseAnimations();});grid.querySelectorAll('.background-card').forEach(card=>{card.classList.remove('is-selected');card.setAttribute('aria-pressed','false');});}
  }));
  const observer=new MutationObserver(()=>{if(!section.isConnected){backgroundControls.destroy();observer.disconnect();}});
  observer.observe(section.parentNode||document.body,{childList:true,subtree:true});
