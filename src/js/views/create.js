@@ -21,7 +21,7 @@ export function render(){
  const $=s=>root.querySelector(s),canvas=$("[data-canvas]"),ctx=canvas.getContext("2d",{alpha:true});
  let result=null,audioUrl=null,voiceBlob=null,previewAudio=null,voicePreviewUrl=null,playTimer=0,playing=false,position=0,duration=30,scenes=[],bgStates=new Map(),lastFrame=0,editingScene=-1,editorChoice=null,editorTab="background",assetFrames={},iconCatalog=[],restoring=false,editingProjectId=null,editingProjectCreatedAt=null;
  const say=(t,err=false)=>{$("[data-msg]").textContent=t;$("[data-msg]").classList.toggle("is-error",err);};
- function draftSnapshot(){return {title:result?.title||"",prompt:$("[data-prompt]").value,seconds:Number($("[data-seconds]").value),format:$("[data-format]").value,tone:$("[data-tone]").value,voice:$("[data-voice-select]").value,duration,segments:result?.segments||null,voiceBlob,scenes:scenes.map(scene=>({bg:scene.bg,preset:scene.subtitle?.preset,accent:scene.subtitle?.accent,logoSrc:scene.logoSrc,logoName:scene.logoName,iconId:scene.iconId,iconSrc:scene.iconSrc,iconName:scene.iconName,libraryName:scene.libraryName,libraryHtml:scene.libraryHtml,visualType:scene.visualType}))};}
+ function draftSnapshot(){return {title:result?.title||"",prompt:$("[data-prompt]").value,seconds:Number($("[data-seconds]").value),format:$("[data-format]").value,tone:$("[data-tone]").value,voice:$("[data-voice-select]").value,duration,segments:result?.segments||null,voiceBlob,scenes:scenes.map(scene=>({bg:scene.bg,preset:scene.subtitle?.preset,accent:scene.subtitle?.accent,logoSrc:scene.logoSrc,logoName:scene.logoName,iconId:scene.iconId,iconSrc:scene.iconSrc,iconName:scene.iconName,libraryName:scene.libraryName,libraryHtml:scene.libraryHtml,visualType:scene.visualType,aiVisualType:scene.aiVisualType,visualKeyword:scene.visualKeyword}))};}
  let saveTimer=0;
  function persistDraft(){if(restoring)return;clearTimeout(saveTimer);saveTimer=setTimeout(()=>saveDraft(draftSnapshot()).catch(e=>console.warn("Draft save failed",e)),180);}
  async function restoreDraft(){try{const draft=await loadDraft();if(!draft)return;restoring=true;editingProjectId=draft.projectId||null;editingProjectCreatedAt=draft.projectCreatedAt||null;$("[data-prompt]").value=draft.prompt||"";$("[data-seconds]").value=String(draft.seconds||30);$("[data-format]").value=draft.format||"9:16";$("[data-tone]").value=draft.tone||"Живой и уверенный";$("[data-voice-select]").value=draft.voice||"Kore";if(draft.segments?.length){result={title:draft.title||draft.prompt||"Мой проект",segments:draft.segments.map(x=>({text:x.text}))};duration=Number(draft.duration||draft.seconds||30);const lib=await libraryReady;scenes=buildScenes();for(let i=0;i<scenes.length;i++){const scene=scenes[i],saved=draft.scenes?.[i]||{};Object.assign(scene,{bg:saved.bg??scene.bg,logoSrc:saved.logoSrc||null,logoName:saved.logoName||"",iconId:saved.iconId||null,iconSrc:saved.iconSrc||null,iconName:saved.iconName||"",visualType:saved.visualType||""});if(saved.libraryHtml){const frame=await uiReady,doc=frame?.contentDocument,styles=[...(doc?.querySelectorAll("style")||[])].map(n=>n.textContent).join("\\n");scene.libraryHtml=saved.libraryHtml;scene.libraryImage=htmlToImage(saved.libraryHtml,styles);}else if(saved.libraryName){const t=lib.templates.find(x=>x.name===saved.libraryName);if(t){scene.libraryImage=makeLibraryImage(t,lib);scene.libraryName=t.name;}}makeSceneSubtitle(scene,i);scene.subtitle.preset=saved.preset||scene.subtitle.preset;scene.subtitle.accent=saved.accent||scene.subtitle.accent;if(scene.iconSrc){const player=document.createElement("dotlottie-wc");player.setAttribute("src",scene.iconSrc);player.setAttribute("autoplay","");player.setAttribute("loop","");player.style.cssText="position:fixed;left:-10000px;top:0;width:180px;height:180px";document.body.appendChild(player);scene._iconPlayer=player;}}voiceBlob=draft.voiceBlob||null;if(voiceBlob){if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=URL.createObjectURL(voiceBlob);}renderSegments();$("[data-voice]").disabled=$("[data-video]").disabled=false;drawAt(0);say("Черновик восстановлен. Продолжай с того же места.");}}catch(e){console.warn("Draft restore failed",e);}finally{restoring=false;}}
@@ -32,7 +32,7 @@ export function render(){
  function addAssetFrame(key,url){const frame=document.createElement("iframe");frame.title=key;frame.tabIndex=-1;frame.style.cssText="position:fixed;left:-12000px;top:0;width:1200px;height:1200px;opacity:0;pointer-events:none;border:0";frame.src=new URL(url,import.meta.url).href;document.body.appendChild(frame);assetFrames[key]=frame;return new Promise(resolve=>{frame.addEventListener("load",()=>resolve(frame),{once:true});setTimeout(()=>resolve(frame),10000);});}
  const uiReady=addAssetFrame("ui","../../../ui-reference.html");
  const logoReady=addAssetFrame("logos","../../../logos-reference.html");
- function makeLibraryImage(template,lib){const width=720,height=450;const safeCss=(lib.css+"\n.stage{background:transparent!important;border:0!important;box-shadow:none!important}.c{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");const markup='<div xmlns="http://www.w3.org/1999/xhtml" class="stage" style="--h:'+template.h+';width:'+width+'px;height:'+height+'px;aspect-ratio:16/10;display:grid;place-items:center;overflow:hidden;background:transparent"><style>'+safeCss+'</style>'+template.html+'</div>';const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'" viewBox="0 0 '+width+' '+height+'"><foreignObject width="100%" height="100%">'+markup+'</foreignObject></svg>';const img=new Image();const objectUrl=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml;charset=utf-8"}));img.onload=()=>{URL.revokeObjectURL(objectUrl);if(root.isConnected&&result&&scenes.length)drawAt(position);};img.onerror=()=>URL.revokeObjectURL(objectUrl);img.src=objectUrl;return img;}
+ function makeLibraryImage(template,lib){const width=720,height=450;const safeCss=(lib.css+"\n.stage{background:transparent!important;border:0!important;box-shadow:none!important}.c{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;") + "\\n.chroma .stage{background:transparent!important}";const markup='<div xmlns="http://www.w3.org/1999/xhtml" class="stage" style="--h:'+template.h+';width:'+width+'px;height:'+height+'px;aspect-ratio:16/10;display:grid;place-items:center;overflow:hidden;background:transparent"><style>'+safeCss+'</style>'+template.html+'</div>';const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'" viewBox="0 0 '+width+' '+height+'"><foreignObject width="100%" height="100%">'+markup+'</foreignObject></svg>';const img=new Image();const objectUrl=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml;charset=utf-8"}));img.onload=()=>{URL.revokeObjectURL(objectUrl);if(root.isConnected&&result&&scenes.length)drawAt(position);};img.onerror=()=>URL.revokeObjectURL(objectUrl);img.src=objectUrl;return img;}
  function assetWords(value){
   return String(value||"").toLowerCase().replace(/ё/g,"е").replace(/[^a-zа-я0-9]+/gi," ").split(/\s+/).filter(x=>x.length>2&&!/^(это|как|для|или|при|что|его|они|она|этот|этой|также|когда|если|уже|все|всех|the|and|for|with|from)$/.test(x)).map(x=>x.replace(/(иями|ями|ами|ого|ему|ому|ыми|ими|ая|яя|ое|ее|ые|ие|ый|ий|ой|ам|ям|ах|ях|ов|ев|ей|ом|ем|а|я|ы|и|у|ю|е)$/,""));
  }
@@ -41,55 +41,60 @@ export function render(){
   let score=0;for(const word of q){if(a.some(x=>x===word))score+=3;else if(a.some(x=>x.startsWith(word)||word.startsWith(x)))score+=1.5;}
   return score;
  }
- function bestLibraryMatch(items,query,getLabel,minScore=3){
+ function bestLibraryMatch(items,queries,getLabel,minScore=3){
   let best=null,bestScore=0;
-  for(const item of items){const score=assetScore(query,getLabel(item));if(score>bestScore){best=item;bestScore=score;}}
+  for(const item of items){const label=getLabel(item);const score=Math.max(...queries.map(query=>assetScore(query,label)));if(score>bestScore){best=item;bestScore=score;}}
   return bestScore>=minScore?best:null;
  }
+ async function waitForLibraryCards(frame,selector,timeout=5000){
+  const started=Date.now();
+  while(Date.now()-started<timeout){const cards=[...(frame?.contentDocument?.querySelectorAll(selector)||[])];if(cards.length)return cards;await new Promise(resolve=>setTimeout(resolve,100));}
+  return [];
+ }
  function selectLibraryVisual(scene,index,lib){
-  const query=scene.visualKeyword||scene.text;
-  const templates=lib.templates||[];
-  const template=bestLibraryMatch(templates,query,t=>t.name,3);
+  const queries=[scene.visualKeyword,scene.text].filter(Boolean);
+  const template=bestLibraryMatch(lib.templates||[],queries,t=>t.name,3);
   if(!template)return false;
   scene.libraryImage=makeLibraryImage(template,lib);scene.libraryName=template.name;scene.visualType="infographic";return true;
  }
  async function selectAiLibraryAsset(scene,index,lib){
   const type=scene.aiVisualType;if(!["ui","infographic","icon","logo"].includes(type))return false;
-  const query=scene.visualKeyword||scene.text;
+  const queries=[scene.visualKeyword,scene.text].filter(Boolean);
   try{
    if(type==="infographic")return selectLibraryVisual(scene,index,lib);
    if(type==="ui"){
     const frame=await uiReady,doc=frame?.contentDocument,stages=[...(doc?.querySelectorAll(".stage")||[])];
-    const stage=bestLibraryMatch(stages,query,x=>[x.querySelector(".label")?.textContent,x.innerText,x.getAttribute("aria-label")].filter(Boolean).join(" "),3);
+    const stage=bestLibraryMatch(stages,queries,x=>[x.querySelector(".label")?.textContent,x.innerText,x.getAttribute("aria-label")].filter(Boolean).join(" "),3);
     if(!stage)return false;
-    const styles=[...(doc.querySelectorAll("style")||[])].map(n=>n.textContent).join("\\n");
+    const styles=[...(doc.querySelectorAll("style")||[])].map(n=>n.textContent).join("\n");
     scene.libraryHtml=stage.outerHTML;scene.libraryImage=htmlToImage(scene.libraryHtml,styles);
     scene.libraryName=stage.querySelector(".label")?.textContent?.trim()||"UI";scene.visualType="ui";return true;
    }
    if(type==="logo"){
-    const frame=await logoReady,doc=frame?.contentDocument;await new Promise(resolve=>setTimeout(resolve,250));
-    const cards=[...(doc?.querySelectorAll(".brand-logo-card")||[])];
-    const card=bestLibraryMatch(cards,query,x=>[x.querySelector(".brand-logo-name")?.textContent,x.querySelector("img")?.alt,x.innerText].filter(Boolean).join(" "),3);
+    const frame=await logoReady,doc=frame?.contentDocument,cards=await waitForLibraryCards(frame,".brand-logo-card");
+    const card=bestLibraryMatch(cards,queries,x=>[x.querySelector(".brand-logo-name")?.textContent,x.querySelector("img")?.alt,x.innerText].filter(Boolean).join(" "),2.5);
     if(!card)return false;
     const img=card.querySelector("img");if(!img?.src)return false;
     scene.logoSrc=img.src;scene.logoName=card.querySelector(".brand-logo-name")?.textContent?.trim()||img.alt||"Логотип";scene.visualType="logo";return true;
    }
    if(type==="icon"){
     if(!iconCatalog.length){const response=await fetch("https://generativeicons.com/catalog.json");if(!response.ok)throw Error("Каталог иконок недоступен");const data=await response.json();iconCatalog=data.icons||[];}
-    const icon=bestLibraryMatch(iconCatalog,query,x=>[x.id,x.name,x.label,x.intent,...(x.aliases||[])].filter(Boolean).join(" "),3);
+    const icon=bestLibraryMatch(iconCatalog,queries,x=>[x.id,x.name,x.label,x.intent,...(x.aliases||[])].filter(Boolean).join(" "),3);
     if(!icon)return false;
     scene.iconId=icon.id;scene.iconSrc="https://generativeicons.com/assets/"+icon.id+".lottie";scene.iconName=icon.label||icon.name||icon.id;
     await customElements.whenDefined("dotlottie-wc");
-    const player=document.createElement("dotlottie-wc");player.setAttribute("src",scene.iconSrc);player.setAttribute("autoplay","");player.setAttribute("loop","");player.style.cssText="position:fixed;left:-10000px;top:0;width:180px;height:180px";document.body.appendChild(player);scene._iconPlayer=player;scene.visualType="icon";return true;
+    const player=document.createElement("dotlottie-wc");player.setAttribute("src",scene.iconSrc);player.setAttribute("autoplay","");player.setAttribute("loop","");player.setAttribute("mode","forward");player.style.cssText="position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none";document.body.appendChild(player);scene._iconPlayer=player;scene.visualType="icon";
+    await new Promise(resolve=>{if(player.dotLottie?.canvas||player.shadowRoot?.querySelector("canvas"))resolve();else{player.addEventListener("load",resolve,{once:true});setTimeout(resolve,2500);}});
+    return true;
    }
-  }catch(error){console.warn("Не удалось подобрать элемент библиотеки:",error);}
+  }catch(error){console.warn("Не удалось подобрать ресурс из библиотеки:",error);}
   return false;
  }
  const subtitleCssReady=fetch(new URL("../../styles/library.css",import.meta.url)).then(r=>{if(!r.ok)throw Error("Не удалось загрузить стили библиотеки субтитров");return r.text();});
  const selectedBg=()=>localStorage.getItem("clipsvi-selected-background");
  const selectedSub=()=>Math.max(1,Math.min(8,Number(localStorage.getItem("clipsvi-selected-subtitle")||choose(8)+1)));
  function resize(){const fmt=$("[data-format]").value.split(":").map(Number);canvas.width=fmt[0]>fmt[1]?1280:fmt[0]===fmt[1]?900:720;canvas.height=fmt[0]>fmt[1]?720:fmt[0]===fmt[1]?900:1280;bgStates.clear();}
- function buildScenes(){const api=window.ClipViMotionBackgrounds;const count=api?.count||25;const saved=selectedBg();const chosen=saved===null?null:Number(saved);const pool=Array.from({length:count},(_,i)=>i+14);for(let i=pool.length-1;i>0;i--){const j=choose(i+1);[pool[i],pool[j]]=[pool[j],pool[i]];}return result.segments.map((seg,i)=>{const text=seg.text.toLowerCase();let visual="icon",glyph="✦",title="КЛЮЧЕВАЯ МЫСЛЬ",value="",detail="";if(/(процент|%|рост|сниз|увелич|доля|выруч|доход|миллион|тысяч|числ|статист|в\s*\d)/i.test(text)){visual="infographic";glyph="↗";title="ЦИФРЫ И ФАКТЫ";const m=text.match(/\d+[.,]?\d*\s*%?/);value=m?m[0]:"+24%";detail="показатель из сценария";}else if(/(приложен|сервис|сайт|интерфейс|нажми|кнопк|экран|настройк|смартфон|телефон|платформ|аккаунт)/i.test(text)){visual="ui";glyph="▣";title="ЦИФРОВОЙ ИНТЕРФЕЙС";}else if(/(время|год|месяц|день|час|секунд)/i.test(text)){glyph="◷";}else if(/(деньги|рубл|цена|стоим|оплат|бюджет)/i.test(text)){glyph="₽";}else if(/(идея|создал|изобрел|инновац|нейросет|искусственн)/i.test(text)){glyph="✦";}else if(/(безопас|защит|парол|данн)/i.test(text)){glyph="⌑";}else if(/(видео|ролик|съемк|монтаж)/i.test(text)){glyph="▶";}return({text:seg.text,visual,glyph,title,value,detail,bg:i===0&&chosen!==null&&chosen>=14&&chosen<39?chosen:pool[(i+(chosen!==null&&chosen>=14?1:0))%pool.length],sub:selectedSub()});});}
+ function buildScenes(){const api=window.ClipViMotionBackgrounds;const count=api?.count||25;const saved=selectedBg();const chosen=saved===null?null:Number(saved);const pool=Array.from({length:count},(_,i)=>i+14);for(let i=pool.length-1;i>0;i--){const j=choose(i+1);[pool[i],pool[j]]=[pool[j],pool[i]];}return result.segments.map((seg,i)=>{const text=seg.text.toLowerCase();let visual="none",glyph="",title="",value="",detail="";if(/(процент|%|рост|сниз|увелич|доля|выруч|доход|миллион|тысяч|числ|статист|в\s*\d)/i.test(text)){visual="infographic";glyph="↗";title="ЦИФРЫ И ФАКТЫ";const m=text.match(/\d+[.,]?\d*\s*%?/);value=m?m[0]:"+24%";detail="показатель из сценария";}else if(/(приложен|сервис|сайт|интерфейс|нажми|кнопк|экран|настройк|смартфон|телефон|платформ|аккаунт)/i.test(text)){visual="ui";glyph="▣";title="ЦИФРОВОЙ ИНТЕРФЕЙС";}else if(/(время|год|месяц|день|час|секунд)/i.test(text)){glyph="◷";}else if(/(деньги|рубл|цена|стоим|оплат|бюджет)/i.test(text)){glyph="₽";}else if(/(идея|создал|изобрел|инновац|нейросет|искусственн)/i.test(text)){glyph="✦";}else if(/(безопас|защит|парол|данн)/i.test(text)){glyph="⌑";}else if(/(видео|ролик|съемк|монтаж)/i.test(text)){glyph="▶";}return({text:seg.text,visual,glyph,title,value,detail,bg:i===0&&chosen!==null&&chosen>=14&&chosen<39?chosen:pool[(i+(chosen!==null&&chosen>=14?1:0))%pool.length],sub:selectedSub()});});}
  function background(scene,t){const api=window.ClipViMotionBackgrounds,w=canvas.width,h=canvas.height;ctx.fillStyle="#edf3fc";ctx.fillRect(0,0,w,h);if(api&&scene.bg>=14){const idx=scene.bg-14,key=idx+":"+w+":"+h;let state=bgStates.get(key);try{if(!state){state=api.init(idx,w,h);bgStates.set(key,state);}ctx.save();ctx.translate(w/2,h/2);ctx.scale(1.55,1.55);ctx.translate(-w/2,-h/2);api.draw(idx,ctx,w,h,t,.033,state);ctx.restore();}catch(err){ctx.restore?.();bgStates.delete(key);ctx.save();ctx.fillStyle="#edf3fc";ctx.fillRect(0,0,w,h);ctx.restore();const fallback=(t*.45+idx*.7);ctx.save();ctx.strokeStyle="rgba(37,99,235,.24)";ctx.lineWidth=2;for(let n=0;n<18;n++){const a=n*.7+fallback,r=(n%9)/9*Math.max(w,h)*.55;ctx.beginPath();ctx.arc(w/2+Math.cos(a)*r,h/2+Math.sin(a)*r,3+n%3,0,Math.PI*2);ctx.stroke();}ctx.restore();}}else{ctx.save();ctx.strokeStyle="rgba(37,99,235,.3)";ctx.lineWidth=2;for(let n=0;n<30;n++){const a=n*2.399+t*.2,r=(n%9)/9*Math.max(w,h)*.65;ctx.beginPath();ctx.arc(w/2+Math.cos(a)*r,h/2+Math.sin(a)*r,3+n%4,0,Math.PI*2);ctx.stroke();}ctx.restore();}}
  const subtitleStop=new Set("это этот эта эти того что чтобы если когда также очень один одна одно они она оно его её их для при как или но уже еще ещё где всех всего быть был была были есть нет можно нужно такой такая такие потому после перед между через будет будут".split(" "));
  const easeOut=t=>1-Math.pow(1-Math.max(0,Math.min(1,t)),3);
