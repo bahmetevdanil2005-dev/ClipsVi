@@ -37,6 +37,7 @@ export function createSubtitleLibrary(root){
   if(activeCard===card){stop(card);activeCard=null;return;}
   if(activeCard)stop(activeCard);
   activeCard=card;
+  localStorage.setItem('clipsvi-selected-subtitle',String(Array.from(grid.children).indexOf(card)+1));
   card.classList.add('is-selected');
   card.setAttribute('aria-pressed','true');
   const demo=card.querySelector('.subtitle-demo');
