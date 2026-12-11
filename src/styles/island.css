@@ -1,0 +1,21 @@
+.island-wrap { position: fixed; z-index: 20; left: 50%; bottom: 26px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 28px); }
+.floating-island { display: flex; align-items: center; gap: 5px; padding: 7px; border: 1px solid rgba(255,255,255,.11); border-radius: 23px; background: rgba(22,22,27,.84); box-shadow: 0 18px 70px rgba(0,0,0,.48), inset 0 1px rgba(255,255,255,.07); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
+.island-button { position: relative; min-width: 104px; height: 54px; padding: 0 14px; display: flex; align-items: center; justify-content: center; gap: 9px; border: 0; border-radius: 17px; color: #92929c; background: transparent; cursor: pointer; transition: color .28s var(--ease), background .28s var(--ease), transform .28s var(--ease); }
+.island-button:hover { color: #fff; background: rgba(255,255,255,.055); }
+.island-button:active { transform: scale(.96); }
+.island-button.is-active { color: #fff; background: rgba(255,255,255,.09); }
+.island-button.is-active::after { content: ''; position: absolute; width: 15px; height: 2px; bottom: 5px; left: 50%; transform: translateX(-50%); border-radius: 2px; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+.island-button svg { width: 18px; height: 18px; flex: 0 0 auto; stroke: currentColor; }
+.island-label { font-size: 11px; font-weight: 600; white-space: nowrap; }
+.island-button.create-button { min-width: 112px; color: #17131f; background: #f3efff; }
+.island-button.create-button:hover { color: #17131f; background: #fff; }
+.island-button.create-button.is-active { color: #17131f; background: #dcd0ff; }
+.island-button.create-button svg { stroke-width: 2.4; }
+@media (max-width: 700px) {
+  .island-wrap { bottom: max(14px, env(safe-area-inset-bottom)); max-width: calc(100% - 20px); }
+  .floating-island { width: 100%; justify-content: space-around; gap: 0; padding: 6px 4px; border-radius: 21px; }
+  .island-button, .island-button.create-button { min-width: 0; width: 20%; height: 53px; padding: 0 3px; flex-direction: column; gap: 5px; border-radius: 15px; }
+  .island-button svg { width: 19px; height: 19px; }
+  .island-label { font-size: 9px; letter-spacing: -.03em; }
+}
+@media (max-width: 370px) { .island-label { font-size: 8px; } }
