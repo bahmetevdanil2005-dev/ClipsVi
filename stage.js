@@ -115,14 +115,14 @@ const GENERIC=["Счётчик","Кольцо прогресса","Рост %","
 const NEEDNUM=new Set(["Счётчик","Кольцо прогресса","Рост %","Линия тренда","Таймер"]);
 function planEl(seg,i,used,A){
   const s=seg.text,low=s.toLowerCase(),e=seg.el||{},num=s.match(/\d[\d\s.,]*\d|\d/),pct=/%|процент/i.test(s),pd=(s.match(/\d+(?:[.,]\d+)?/g)||[]).map(x=>x.replace(",","."));
-  const brands=findBrands(s);(seg.brands||[]).forEach(b=>{if(b&&b.name&&!brands.some(x=>x.name.toLowerCase()===b.name.toLowerCase()))brands.push({name:b.name,at:0})});
+  const brands=findBrands(s);(seg.brands||[]).forEach(b=>{if(b&&b.name&&!brands.some(x=>x.name.toLowerCase()===b.name.toLowerCase()))brands.push({name:b.name,src:b.src||"",at:0})});
   const iN=A.info?A.info.templates.map(t=>t.name):[],uN=A.ui.names;
   let key=null,vals=null;const nm=String(e.name||"").split(" — ")[0].trim();
   if(e.kind==="none")key="none";else if(e.kind==="icon")key="icon";
   else if(nm){const ui=uN.findIndex(n=>n===nm||n.replace(/^\d+\.\s*/,"")===nm);
     if(ui>=0){key="u"+(ui+1);if(Array.isArray(e.slots)&&e.slots.length)vals=e.slots}
     else if(iN.includes(nm)&&!EXCLUDE.has(nm)){const tpl=A.info.templates.find(t=>t.name===nm);
-      if(slotsValid(nm,tpl.html,e.slots,pd)){key="i:"+nm;vals=e.slots}else if(GENERIC.includes(nm)&&(!NEEDNUM.has(nm)||num))key="i:"+nm}}
+      if(e.html!=null||slotsValid(nm,tpl.html,e.slots,pd)){key="i:"+nm;vals=e.slots}}}
   if((key==="none"||!key)&&brands.length)key="logo";
   if(!key){
     const has=c=>c[0]==="u"?uN[+c.slice(1)-1]!=null:c[0]==="i"?(iN.includes(c.slice(2))&&GENERIC.includes(c.slice(2))&&(!NEEDNUM.has(c.slice(2))||!!num)):true;
@@ -133,7 +133,7 @@ function planEl(seg,i,used,A){
   }
   used.add(key);
   const kw=ICONKW.find(r=>r[0].test(low)),ws=s.replace(/[.!?…]+$/,"").split(/\s+/);
-  return{key,vals,brands,mainLogo:key==="logo",phrase:s.replace(/[.!?…]+$/,""),pct,title:(e.title||(seg.accents&&seg.accents[0])||ws.slice(0,3).join(" ")).slice(0,28),num:num?num[0].replace(/\s/g,"").replace(",","."):"",icon:(typeof iconItems!=="undefined"&&e.icon&&iconItems.some(x=>x.name===e.icon))?e.icon:(kw?kw[1]:"star-pulsating-loop")};
+  return{key,vals,brands,html:e.html,player:e.player,mainLogo:key==="logo",phrase:s.replace(/[.!?…]+$/,""),pct,title:(e.title||(seg.accents&&seg.accents[0])||ws.slice(0,3).join(" ")).slice(0,28),num:num?num[0].replace(/\s/g,"").replace(",","."):"",icon:(typeof iconItems!=="undefined"&&e.icon&&iconItems.some(x=>x.name===e.icon))?e.icon:(kw?kw[1]:"star-pulsating-loop")};
 }
 // ---------- картинки: иконки и логотипы как data-URL (внутри SVG внешние ссылки не грузятся) ----------
 const IMG={};
@@ -215,11 +215,11 @@ function makeSub(words,spec,A,accSet){
   const it=makeItem(A.subCss+"\n"+"",demo);it.acc=acc;it.local=true;return it;
 }
 function makeInfo(tpl,A,plan){
-  const stage=document.createElement("div");stage.className="stage";stage.style.cssText="width:360px;height:225px;aspect-ratio:16/10;display:grid;place-items:center;overflow:visible;background:transparent;--e:cubic-bezier(.22,1.35,.36,1)";stage.innerHTML=tpl.html;
+  const stage=document.createElement("div");stage.className="stage";stage.style.cssText="width:360px;height:225px;aspect-ratio:16/10;display:grid;place-items:center;overflow:visible;background:transparent;--e:cubic-bezier(.22,1.35,.36,1)";stage.innerHTML=plan.html||tpl.html;
   const slots=extractSlots(tpl.name,tpl.html);applySlots(stage,slots,plan.vals||autoVals(tpl.name,slots,plan));
   const it=makeItem(A.info.css,stage);it.local=true;it.dyn=true;return it;
 }
-function makeUi(idx,A,plan){const w=document.createElement("div");w.className="grid";w.style.cssText="display:block;width:250px;perspective:1500px";w.innerHTML=A.ui.html[idx];
+function makeUi(idx,A,plan){const w=document.createElement("div");w.className="grid";w.style.cssText="display:block;width:250px;perspective:1500px";w.innerHTML=plan.html||A.ui.html[idx];
   if(plan&&plan.vals)applySlots(w,extractSlots(A.ui.names[idx],A.ui.html[idx]),plan.vals);const it=makeItem(A.ui.css,w);it.local=true;return it}
 function makeIcon(name,redraw){
   const d=document.createElement("div");d.className="ic";
@@ -228,14 +228,22 @@ function makeIcon(name,redraw){
   const t0=iconSvg(name,()=>{put();redraw&&redraw()});if(t0)put();
   return it;
 }
-function logoTile(name,size,redraw){
+function makeCanvasIcon(player){
+  const d=document.createElement("div");d.className="ic";
+  const c=document.createElement("canvas");c.width=230;c.height=230;c.style.cssText="display:block;width:200px;height:200px";
+  d.appendChild(c);
+  const it=makeItem(".ic{width:230px;height:230px;display:grid;place-items:center}.ic canvas{width:200px;height:200px;display:block}",d);it.local=true;
+  it.paint=()=>{const source=player?.shadowRoot?.querySelector("canvas")||player?.dotLottie?.canvas;if(!source||!source.width||!source.height)return;const x=c.getContext("2d");x.clearRect(0,0,c.width,c.height);x.drawImage(source,0,0,c.width,c.height);};
+  return it;
+}
+function logoTile(name,size,redraw,source){
   const t=document.createElement("div");t.className="lg";t.style.cssText="width:"+size+"px;height:"+size+"px";const img=document.createElement("img");img.alt="";
   const stub=()=>{img.remove();t.innerHTML='<div class="dot">'+esc(name.charAt(0).toUpperCase())+'</div><div class="nm">'+esc(name)+'</div>'};
   const apply=()=>{const u=IMG["b:"+name.toLowerCase()];if(u)img.src=u;else if(u===false)stub()};
-  const u0=logoUrl(name,()=>{apply();redraw&&redraw()});t.appendChild(img);if(u0)img.src=u0;else if(u0===false)stub();return t;
+  const u0=source?getImg("custom:"+source,async()=>{if(String(source).startsWith("data:"))return source;const r=await fetch(source);if(!r.ok)return null;return await toDataUrl(await r.blob())},()=>{apply();redraw&&redraw()}):logoUrl(name,()=>{apply();redraw&&redraw()});t.appendChild(img);if(u0)img.src=u0;else if(u0===false)stub();return t;
 }
 const LOGO_CSS=".row{display:flex;gap:26px;align-items:center;justify-content:center}.lg{border-radius:22%;background:transparent;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:cvpop .6s cubic-bezier(.34,1.56,.64,1) both}.lg img{width:62%;height:62%;object-fit:contain;border-radius:14%}.dot{width:42%;aspect-ratio:1;border-radius:50%;background:#e0e7ff;color:#2563eb;font:900 40px/1 Montserrat,sans-serif;display:grid;place-items:center}.nm{margin-top:8px;font:800 15px/1.1 Montserrat,sans-serif;color:#64748b;max-width:86%;text-align:center}"+POP;
-function makeLogos(brands,size,redraw){const r=document.createElement("div");r.className="row";brands.forEach((b,i)=>{const t=logoTile(b.name,size,redraw);t.style.animationDelay=(i*.12)+"s";r.appendChild(t)});const it=makeItem(LOGO_CSS,r);it.local=true;return it}
+function makeLogos(brands,size,redraw){const r=document.createElement("div");r.className="row";brands.forEach((b,i)=>{const t=logoTile(b.name,size,redraw,b.src);t.style.animationDelay=(i*.12)+"s";r.appendChild(t)});const it=makeItem(LOGO_CSS,r);it.local=true;return it}
 
 // ---------- детерминированные «JS»-части шаблонов (копия логики библиотеки) ----------
 function applyDyn(it,lt){
@@ -270,7 +278,7 @@ async function mount(view,project,audio,playBtn,exportBtn,status){
     if(key==="none"||key==="logo")return null;
     if(key[0]==="u")it=makeUi(+key.slice(1)-1,A,p);
     else if(key.slice(0,2)==="i:"&&A.info){const tpl=A.info.templates.find(t=>t.name===key.slice(2));it=tpl?makeInfo(tpl,A,p):makeIcon(p.icon,redraw)}
-    else it=makeIcon(p.icon,redraw);
+    else it=p.player?makeCanvasIcon(p.player):makeIcon(p.icon,redraw);
     return it}
   function makePhoto(k){
     const data=project.script.segments[k]&&project.script.segments[k].photo&&project.script.segments[k].photo.dataUrl;
@@ -311,6 +319,7 @@ function drive(it,lt,playing){
     }else if(it.running||it.lastLt!==lt){setAll(it,lt,false);it.running=false}
     driveSmil(it,lt,playing,false);it.lastLt=lt;
     if(it.dyn)applyDyn(it,lt);
+    if(it.paint)it.paint(lt,playing);
     if(it.bg&&it.bg.canvas)it.bg.canvas.seek(Math.round(lt*60));
   }
   function setTime(t,playing){
