@@ -13,13 +13,16 @@ export function render(){
  <div class="create-library-info"><span>Оформление</span><b data-library>Автоматический подбор из библиотеки</b><small>Фоны и стиль субтитров подбираются автоматически для каждой сцены.</small></div>
  <button class="create-primary" data-script>Создать сценарий <span>→</span></button><button class="create-secondary" data-voice disabled>Сгенерировать озвучку отдельно</button><button class="create-secondary" data-video disabled>Собрать и скачать видео</button><p class="create-message" data-msg>Укажи тему, чтобы начать.</p></div>
  <div class="create-preview-column"><div class="create-preview"><canvas data-canvas width="720" height="1280"></canvas><div class="create-player" data-player><button type="button" data-play aria-label="Воспроизвести">▶</button><input data-seek type="range" min="0" max="1000" value="0" aria-label="Позиция видео"><span data-time>00:00 / 00:00</span></div></div><div class="create-script"><div class="create-script-head"><b>Сценарий</b><span data-count>Пока пусто</span></div><div data-segments class="create-segments"><p>Здесь появятся реплики.</p></div></div></div></div>
- <div class="scene-editor-modal" data-editor hidden><div class="scene-editor-backdrop" data-editor-close></div><section class="scene-editor-dialog" role="dialog" aria-modal="true" aria-label="Настройка сцены"><header><div><small>НАСТРОЙКА СЦЕНЫ</small><h2 data-editor-title>Оформление сцены</h2></div><button type="button" data-editor-close aria-label="Закрыть">×</button></header><nav class="scene-editor-tabs"><button data-tab="backgrounds" class="is-active">Фон</button><button data-tab="subtitles">Субтитры</button><button data-tab="accents">Акцент</button><button data-tab="visuals">Инфографика / UI</button></nav><div class="scene-editor-body"><div class="scene-editor-live"><canvas data-editor-canvas width="360" height="640"></canvas><p>Предпросмотр выбранного оформления</p></div><div class="scene-editor-library" data-editor-grid></div></div><footer><span data-editor-status>Выбери элемент из библиотеки</span><button type="button" data-editor-apply>Применить к сцене</button></footer></section></div>`;
+ <div class="scene-editor-modal" data-editor hidden><div class="scene-editor-backdrop" data-editor-close></div><section class="scene-editor-dialog" role="dialog" aria-modal="true" aria-label="Настройка сцены"><header><div><small>НАСТРОЙКА СЦЕНЫ</small><h2 data-editor-title>Оформление сцены</h2></div><button type="button" data-editor-close aria-label="Закрыть">×</button></header><nav class="scene-editor-tabs" data-editor-tabs></nav><div class="scene-editor-body"><div class="scene-editor-live"><canvas data-editor-canvas width="360" height="640"></canvas><p>Предпросмотр выбранного оформления</p></div><div class="scene-editor-library" data-editor-grid></div></div><footer><span data-editor-status>Выбери элемент из библиотеки</span><button type="button" data-editor-apply>Применить к сцене</button></footer></section></div>`;
  const $=s=>root.querySelector(s),canvas=$("[data-canvas]"),ctx=canvas.getContext("2d",{alpha:true});
- let result=null,audioUrl=null,voiceBlob=null,playTimer=0,playing=false,position=0,duration=30,scenes=[],bgStates=new Map(),lastFrame=0,editingScene=-1,editorChoice=null,editorTab="backgrounds";
+ let result=null,audioUrl=null,voiceBlob=null,playTimer=0,playing=false,position=0,duration=30,scenes=[],bgStates=new Map(),lastFrame=0,editingScene=-1,editorChoice=null,editorTab="background",assetFrames={},iconCatalog=[];
  const say=(t,err=false)=>{$("[data-msg]").textContent=t;$("[data-msg]").classList.toggle("is-error",err);};
 
  const libraryFrame=document.createElement("iframe");libraryFrame.setAttribute("aria-hidden","true");libraryFrame.tabIndex=-1;libraryFrame.style.cssText="position:fixed;left:-10000px;top:0;width:1200px;height:900px;opacity:0;pointer-events:none;border:0";libraryFrame.src=new URL("../../../infographic-reference.html",import.meta.url).href;document.body.appendChild(libraryFrame);
  const libraryReady=new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error("Не удалось загрузить библиотеку визуалов.")),12000);libraryFrame.addEventListener("load",()=>{clearTimeout(timer);const lib=libraryFrame.contentWindow?.clipviInfographicLibrary;if(!lib?.templates?.length){reject(Error("Библиотека визуалов не найдена."));return;}window.__clipsviVisualLibrary=lib;resolve(lib);},{once:true});});
+ function addAssetFrame(key,url){const frame=document.createElement("iframe");frame.title=key;frame.tabIndex=-1;frame.style.cssText="position:fixed;left:-12000px;top:0;width:1200px;height:1200px;opacity:0;pointer-events:none;border:0";frame.src=new URL(url,import.meta.url).href;document.body.appendChild(frame);assetFrames[key]=frame;return new Promise(resolve=>{frame.addEventListener("load",()=>resolve(frame),{once:true});setTimeout(()=>resolve(frame),10000);});}
+ const uiReady=addAssetFrame("ui","../../../ui-reference.html");
+ const logoReady=addAssetFrame("logos","../../../logos-reference.html");
  function makeLibraryImage(template,lib){const width=720,height=450;const safeCss=(lib.css+"\n.stage{background:transparent!important;border:0!important;box-shadow:none!important}.c{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");const markup='<div xmlns="http://www.w3.org/1999/xhtml" class="stage" style="--h:'+template.h+';width:'+width+'px;height:'+height+'px;aspect-ratio:16/10;display:grid;place-items:center;overflow:hidden;background:transparent"><style>'+safeCss+'</style>'+template.html+'</div>';const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'" viewBox="0 0 '+width+' '+height+'"><foreignObject width="100%" height="100%">'+markup+'</foreignObject></svg>';const img=new Image();const objectUrl=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml;charset=utf-8"}));img.onload=()=>{URL.revokeObjectURL(objectUrl);if(root.isConnected&&result&&scenes.length)drawAt(position);};img.onerror=()=>URL.revokeObjectURL(objectUrl);img.src=objectUrl;return img;}
  function selectLibraryVisual(scene,index,lib){
   const text=scene.text.toLowerCase(),templates=lib.templates;
@@ -49,12 +52,14 @@ export function render(){
  const easeOut=t=>1-Math.pow(1-Math.max(0,Math.min(1,t)),3);
  function makeSceneSubtitle(scene,index){
   const raw=String(scene.text);
-  const marked=[...raw.matchAll(/\[([^\]]+)\]/g)].flatMap(m=>m[1].trim().toLocaleUpperCase("ru-RU").replace(/[^\p{L}\p{N}\s—-]/gu,"").split(/\s+/u)).filter(Boolean);
+  const matches=[...raw.matchAll(/\[([^\]]+)\]/g)];
   const clean=raw.replace(/\[([^\]]+)\]/g,"$1");
   const words=clean.toLocaleUpperCase("ru-RU").replace(/[^\p{L}\p{N}\s—-]/gu,"").trim().split(/\s+/u).filter(Boolean);
-  const keywords=[];
-  if(marked.length){let cursor=0;for(const target of marked){const found=words.findIndex((w,i)=>i>=cursor&&w===target);if(found>=0){keywords.push(found);cursor=found+1;}}}
-  if(!keywords.length){const candidates=words.map((word,i)=>({word,i})).filter(x=>x.word.length>3&&!subtitleStop.has(x.word.toLowerCase())&&!/^\d/.test(x.word));keywords.push((candidates.sort((a,b)=>b.word.length-a.word.length)[0]||{i:0}).i);}
+  const keywords=[];let cursor=0;
+  for(const match of matches){
+   const marked=match[1].trim().toLocaleUpperCase("ru-RU").replace(/[^\p{L}\p{N}\s—-]/gu,"").trim().split(/\s+/u).filter(Boolean);
+   for(const target of marked){const found=words.findIndex((word,i)=>i>=cursor&&word===target);if(found>=0){keywords.push(found);cursor=found+1;}}
+  }
   scene.subtitle={words,keywords,preset:scene.subtitle?.preset||index%8+1,accent:scene.subtitle?.accent||index%11+1};
  }
  function drawSubtitle(scene,localSeconds){
@@ -124,7 +129,7 @@ export function render(){
   }
   ctx.restore();
  }
- function drawVisualElement(scene){const img=scene.libraryImage;if(!img||!img.complete||!img.naturalWidth)return;const maxW=canvas.width*.82,maxH=canvas.height*.34,ratio=Math.min(maxW/img.naturalWidth,maxH/img.naturalHeight),w=img.naturalWidth*ratio,h=img.naturalHeight*ratio;ctx.drawImage(img,(canvas.width-w)/2,canvas.height*.13,w,h);}
+ function drawVisualElement(scene){const img=scene.libraryImage;if(img?.complete&&img.naturalWidth){const maxW=canvas.width*.82,maxH=canvas.height*.34,ratio=Math.min(maxW/img.naturalWidth,maxH/img.naturalHeight),w=img.naturalWidth*ratio,h=img.naturalHeight*ratio;ctx.drawImage(img,(canvas.width-w)/2,canvas.height*.13,w,h);}if(scene.logoSrc){const logo=new Image();if(!scene._logoImage){scene._logoImage=logo;logo.onload=()=>drawAt(position);logo.src=scene.logoSrc;}if(scene._logoImage.complete&&scene._logoImage.naturalWidth){const size=canvas.width*.16;ctx.drawImage(scene._logoImage,(canvas.width-size)/2,canvas.height*.13,size,size);}}if(scene.iconId){ctx.save();ctx.fillStyle="#102b55";ctx.font="900 "+Math.round(canvas.width*.09)+"px Montserrat,Arial";ctx.textAlign="center";ctx.fillText("✦",canvas.width/2,canvas.height*.28);ctx.restore();}}
  function drawAt(seconds){if(!result||!scenes.length)return;const per=duration/scenes.length,idx=Math.min(scenes.length-1,Math.floor(seconds/per)),local=seconds-idx*per,scene=scenes[idx];background(scene,seconds);if(idx>0){const fade=Math.min(1,local/.45);if(fade<1){ctx.fillStyle="rgba(237,243,252,"+(1-fade)+")";ctx.fillRect(0,0,canvas.width,canvas.height);}}drawVisualElement(scene);drawSubtitle(scene,local);position=seconds;$("[data-seek]").value=String(Math.round(seconds/duration*1000));$("[data-time]").textContent=time(seconds)+" / "+time(duration);}
  const time=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(Math.floor(s%60)).padStart(2,"0");
  function stop(){playing=false;cancelAnimationFrame(playTimer);$("[data-play]").textContent="▶";}
@@ -136,40 +141,75 @@ export function render(){
  resize();drawAt(0);
  function renderSegments(){
   $("[data-count]").textContent=result.segments.length+" реплик";
-  $("[data-segments]").innerHTML=result.segments.map((seg,i)=>'<article class="scene-row" data-scene-row="'+i+'"><div class="scene-row-top"><span>'+String(i+1).padStart(2,"0")+'</span><button type="button" data-edit-style="'+i+'">Оформление сцены ↗</button></div><textarea data-edit-text="'+i+'" aria-label="Текст реплики '+(i+1)+'">'+esc(seg.text)+'</textarea><small>Ключевое слово выделяй квадратными скобками: [пример]</small></article>').join("");
+  $("[data-segments]").innerHTML=result.segments.map((seg,i)=>'<article class="scene-row" data-scene-row="'+i+'"><div class="scene-row-top"><span>СЦЕНА '+String(i+1).padStart(2,"0")+'</span></div><textarea data-edit-text="'+i+'" aria-label="Текст реплики '+(i+1)+'">'+esc(seg.text)+'</textarea><small>Ключевые слова заключай в [квадратные скобки]</small><div class="scene-asset-actions">'+[['background','Фон'],['subtitle','Субтитры'],['accent','Акцент'],['ui','UI'],['infographic','Инфографика'],['icon','Иконка'],['logo','Логотип']].map(([k,label])=>'<button type="button" data-pick="'+k+'" data-scene="'+i+'">'+label+'</button>').join("")+'</div></article>').join("");
   $("[data-segments]").querySelectorAll("[data-edit-text]").forEach(input=>input.addEventListener("input",()=>{
    const i=Number(input.dataset.editText),text=input.value;
    result.segments[i].text=text;scenes[i].text=text;makeSceneSubtitle(scenes[i],i);drawAt(position);
   }));
-  $("[data-segments]").querySelectorAll("[data-edit-style]").forEach(button=>button.addEventListener("click",()=>openSceneEditor(Number(button.dataset.editStyle))));
+  $("[data-segments]").querySelectorAll("[data-pick]").forEach(button=>button.addEventListener("click",()=>openSceneEditor(Number(button.dataset.scene),button.dataset.pick)));
  }
- function openSceneEditor(index){
-  editingScene=index;editorChoice=null;editorTab="backgrounds";
-  $("[data-editor-title]").textContent="Сцена "+String(index+1).padStart(2,"0");
+ function openSceneEditor(index,kind="background"){
+  editingScene=index;editorChoice=null;editorTab=kind;
+  $("[data-editor-title]").textContent="Сцена "+String(index+1).padStart(2,"0")+" · "+({background:"Фон",subtitle:"Субтитры",accent:"Акцент",ui:"UI",infographic:"Инфографика",icon:"Иконка",logo:"Логотип"}[kind]||kind);
   $("[data-editor]").hidden=false;renderEditorGrid();drawEditorPreview();
  }
- function renderEditorGrid(){
-  const grid=$("[data-editor-grid]");grid.innerHTML="";
-  root.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("is-active",b.dataset.tab===editorTab));
-  const scene=scenes[editingScene],api=window.ClipViMotionBackgrounds;
-  const add=(node,kind,value)=>{node.classList.add("scene-editor-option");node.dataset.kind=kind;node.dataset.value=String(value);node.addEventListener("click",()=>{grid.querySelectorAll(".is-picked,.is-selected").forEach(n=>{n.classList.remove("is-picked");n.classList.remove("is-selected");});node.classList.add("is-picked");node.classList.add("is-selected");editorChoice={kind,value};$("[data-editor-status]").textContent="Выбрано: "+(node.dataset.label||node.textContent.trim());drawEditorPreview();});grid.appendChild(node);};
-  if(editorTab==="backgrounds"){
-   (api?.names||[]).forEach((name,i)=>{const card=document.createElement("button");card.type="button";card.className="scene-bg-option";card.innerHTML='<canvas width="90" height="120"></canvas><span>'+String(i+15).padStart(2,"0")+' · '+esc(name)+'</span>';const c=card.querySelector("canvas"),cx=c.getContext("2d");try{const st=api.init(i,90,120);api.draw(i,cx,90,120,.8,.016,st);}catch(e){}card.dataset.label=name;add(card,"background",i+14);});
-  }else if(editorTab==="subtitles"){
-   for(let i=1;i<=8;i++){const card=document.createElement("button");card.type="button";card.className="subtitle-card";card.innerHTML='<span class="subtitle-card-number">'+String(i).padStart(2,"0")+'</span><div class="subtitle-demo anim-'+i+'"><div class="subtitle-line"><span class="subtitle-word" style="opacity:1;animation:none">ВАЖНАЯ МЫСЛЬ</span></div></div>';card.dataset.label="Стиль субтитров "+i;add(card,"subtitle",i);}
-  }else if(editorTab==="accents"){
-   const names=["Линия со свечением","Градиентный текст","Неоновое свечение","Маркер сбоку","Объёмный Pop","Мягкие скобки","Кольцо","Заливка цветом","Классические лучи","Лучи со свечением","Вращающиеся лучи"];
-   names.forEach((name,i)=>{const card=document.createElement("button");card.type="button";card.className="accent-card kw-"+(i+1);card.innerHTML='<span class="subtitle-card-number">'+String(i+1).padStart(2,"0")+'</span><span class="kw-text">КЛЮЧЕВОЕ</span>';card.dataset.label=name;add(card,"accent",i+1);});
-  }else{
-   const lib=window.__clipsviVisualLibrary;
-   (lib?.templates||[]).forEach((template,i)=>{const card=document.createElement("button");card.type="button";card.className="visual-option";card.innerHTML='<span class="visual-option-preview"></span><b>'+esc(template.name)+'</b>';const img=makeLibraryImage(template,lib);const preview=card.querySelector(".visual-option-preview");preview.appendChild(img);card.dataset.label=template.name;add(card,"visual",i);});
-  }
-  if(!grid.children.length)grid.innerHTML='<p class="scene-editor-empty">Библиотека пока не загрузилась.</p>';
+ function assetCard(label,kind,value,preview,extra={}){
+  const card=document.createElement("button");card.type="button";card.className="scene-editor-option";card.dataset.label=label;
+  const thumb=document.createElement("span");thumb.className="scene-asset-thumb";if(preview)thumb.appendChild(preview);
+  const name=document.createElement("b");name.textContent=label;card.append(thumb,name);
+  card.addEventListener("click",()=>{const grid=$("[data-editor-grid]");grid.querySelectorAll(".is-picked").forEach(n=>n.classList.remove("is-picked"));card.classList.add("is-picked");editorChoice={kind,value,...extra,label};$("[data-editor-status]").textContent="Выбрано: "+label;drawEditorPreview();});
+  return card;
  }
- function drawEditorPreview(){const c=$("[data-editor-canvas]"),cx=c.getContext("2d"),scene=scenes[editingScene];if(!scene)return;const old=canvas;const w=c.width,h=c.height;cx.fillStyle="#edf3fc";cx.fillRect(0,0,w,h);const api=window.ClipViMotionBackgrounds;const bg=editorChoice?.kind==="background"?editorChoice.value:scene.bg;try{if(api&&bg>=14){const st=api.init(bg-14,w,h);api.draw(bg-14,cx,w,h,1,.016,st);}}catch(e){}cx.textAlign="center";cx.textBaseline="middle";cx.font="900 30px Montserrat,Arial";cx.fillStyle="#102b55";const sub=editorChoice?.kind==="subtitle"?editorChoice.value:scene.subtitle.preset;const accent=editorChoice?.kind==="accent"?editorChoice.value:scene.subtitle.accent;cx.fillText(scene.subtitle.words?.[0]||"ПРЕДПРОСМОТР",w/2,h*.8);cx.font="bold 11px Montserrat,Arial";cx.fillStyle="#315d91";cx.fillText("СУБТИТРЫ "+sub+" · АКЦЕНТ "+accent,w/2,h*.9);if(editorChoice?.kind==="visual"){const lib=window.__clipsviVisualLibrary,t=lib?.templates?.[editorChoice.value];if(t){const img=makeLibraryImage(t,lib);img.onload=()=>{const ratio=Math.min(w*.8/img.width,h*.35/img.height);cx.drawImage(img,(w-img.width*ratio)/2,h*.12,img.width*ratio,img.height*ratio);};}}}
+ function makeBackgroundThumb(index){
+  const api=window.ClipViMotionBackgrounds,c=document.createElement("canvas");c.width=90;c.height=120;
+  if(api){const state=api.init(index,c.width,c.height);api.draw(index,c.getContext("2d"),c.width,c.height,.8,.016,state);}
+  return c;
+ }
+ async function renderEditorGrid(){
+  const grid=$("[data-editor-grid]"),tabs=$("[data-editor-tabs]");grid.innerHTML="";tabs.innerHTML="";
+  const names={background:"Фоны",subtitle:"Субтитры",accent:"Акцентные субтитры",ui:"UI",infographic:"Инфографика",icon:"Иконки",logo:"Логотипы"};
+  const scene=scenes[editingScene],api=window.ClipViMotionBackgrounds;
+  Object.entries(names).forEach(([key,label])=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.className=key===editorTab?"is-active":"";b.addEventListener("click",()=>{editorTab=key;editorChoice=null;renderEditorGrid();drawEditorPreview();});tabs.appendChild(b);});
+  const add=node=>grid.appendChild(node);
+  if(editorTab==="background"){
+   (api?.names||[]).forEach((name,i)=>add(assetCard(name,"background",i+14,makeBackgroundThumb(i))));
+  }else if(editorTab==="subtitle"){
+   for(let i=1;i<=8;i++){const card=document.createElement("div");card.className="scene-editor-option";card.innerHTML='<span class="subtitle-demo anim-'+i+'"><span class="subtitle-line"><span class="subtitle-word">ПРИМЕР</span></span></span><b>Стиль '+i+'</b>';card.addEventListener("click",()=>{grid.querySelectorAll(".is-picked").forEach(n=>n.classList.remove("is-picked"));card.classList.add("is-picked");editorChoice={kind:"subtitle",value:i,label:"Стиль "+i};$("[data-editor-status]").textContent="Выбрано: стиль "+i;drawEditorPreview();});add(card);}
+  }else if(editorTab==="accent"){
+   const names=["Линия со свечением","Градиентный текст","Неоновое свечение","Маркер сбоку","Объёмный Pop","Мягкие скобки","Кольцо","Заливка цветом","Классические лучи","Лучи со свечением","Вращающиеся лучи"];
+   names.forEach((name,i)=>{const card=document.createElement("div");card.className="accent-card kw-"+(i+1)+" scene-editor-option";card.innerHTML='<span class="kw-text">КЛЮЧЕВОЕ</span><b>'+esc(name)+'</b>';card.addEventListener("click",()=>{grid.querySelectorAll(".is-picked").forEach(n=>n.classList.remove("is-picked"));card.classList.add("is-picked");card.classList.add("is-selected");editorChoice={kind:"accent",value:i+1,label:name};$("[data-editor-status]").textContent="Выбрано: "+name;drawEditorPreview();});add(card);});
+  }else if(editorTab==="infographic"){
+   const lib=window.__clipsviVisualLibrary;(lib?.templates||[]).forEach((t,i)=>{const img=makeLibraryImage(t,lib);const node=assetCard(t.name,"infographic",i,img);add(node);});
+  }else if(editorTab==="ui"){
+   const frame=await uiReady;const doc=frame?.contentDocument;const cards=[...(doc?.querySelectorAll(".stage")||[])];
+   cards.forEach((stage,i)=>{const label=stage.querySelector(".label")?.textContent?.trim()||"UI "+(i+1);const clone=stage.cloneNode(true);clone.style.cssText="width:100%;height:100px;transform:scale(.7);transform-origin:center;";const node=assetCard(label,"ui",i,clone,{html:stage.outerHTML});add(node);});
+  }else if(editorTab==="logo"){
+   const frame=await logoReady;const doc=frame?.contentDocument;const cards=[...(doc?.querySelectorAll(".brand-logo-card")||[])];
+   cards.forEach((card,i)=>{const label=card.querySelector(".brand-logo-name")?.textContent?.trim()||card.querySelector("img")?.alt||"Логотип "+(i+1);const img=card.querySelector("img");let preview=null;if(img?.src){preview=document.createElement("img");preview.src=img.src;}else{preview=document.createElement("span");preview.textContent=card.querySelector(".brand-logo-fallback")?.textContent||label.slice(0,2);}add(assetCard(label,"logo",i,preview,{src:img?.src||"",html:card.outerHTML}));});
+  }else if(editorTab==="icon"){
+   if(!iconCatalog.length){try{const r=await fetch("https://generativeicons.com/catalog.json");const d=await r.json();iconCatalog=d.icons||[];}catch(e){grid.innerHTML='<p class="scene-editor-empty">Каталог иконок не загрузился.</p>';return;}}
+   iconCatalog.forEach(icon=>{const preview=document.createElement("span");preview.className="scene-icon-preview";preview.textContent="✦";add(assetCard(icon.label||icon.name||icon.id,"icon",icon.id,preview,{src:"https://generativeicons.com/assets/"+icon.id+".lottie"}));});
+  }
+  if(!grid.children.length)grid.innerHTML='<p class="scene-editor-empty">В этой категории пока нет элементов.</p>';
+ }
+ function drawEditorPreview(){
+  const c=$("[data-editor-canvas]"),cx=c.getContext("2d"),scene=scenes[editingScene];if(!scene)return;
+  const w=c.width,h=c.height;cx.clearRect(0,0,w,h);cx.fillStyle="#edf3fc";cx.fillRect(0,0,w,h);
+  const choice=editorChoice,api=window.ClipViMotionBackgrounds,bg=choice?.kind==="background"?choice.value:scene.bg;
+  try{if(api&&bg>=14){const st=api.init(bg-14,w,h);api.draw(bg-14,cx,w,h,1,.016,st);}}catch(e){}
+  const text=scene.subtitle.words?.[0]||"ПРЕДПРОСМОТР";cx.textAlign="center";cx.textBaseline="middle";cx.font="900 29px Montserrat,Arial";
+  const accent=choice?.kind==="accent"?choice.value:scene.subtitle.accent;
+  const isMarked=scene.subtitle.keywords?.includes(0);
+  cx.fillStyle="#102b55";if(isMarked){if(accent===7){cx.strokeStyle="#fff";cx.lineWidth=4;cx.beginPath();cx.roundRect(w/2-85,h*.76-24,170,48,25);cx.stroke();}else if(accent===8){cx.fillStyle="#fff";cx.fillRect(w/2-85,h*.76-24,170,48);cx.fillStyle="#0a0d13";}}
+  cx.fillText(text,w/2,h*.76);
+  if(choice?.kind==="infographic"){const img=makeLibraryImage(window.__clipsviVisualLibrary.templates[choice.value],window.__clipsviVisualLibrary);img.onload=()=>{cx.drawImage(img,24,70,w-48,190);};}
+  if(choice?.kind==="ui"&&choice.html){const lib=window.__clipsviVisualLibrary;const img=htmlToImage(choice.html);img.onload=()=>cx.drawImage(img,18,70,w-36,190);}
+  if(choice?.kind==="logo"&&choice.src){const img=new Image();img.onload=()=>cx.drawImage(img,w/2-35,h*.18,70,70);img.src=choice.src;}
+ }
+ function htmlToImage(html){const svg='<svg xmlns="http://www.w3.org/2000/svg" width="720" height="450"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml">'+html+'</div></foreignObject></svg>';const img=new Image();img.src=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml;charset=utf-8"}));return img;}
  $("[data-editor]").querySelectorAll("[data-editor-close]").forEach(b=>b.addEventListener("click",()=>{$("[data-editor]").hidden=true;}));
- root.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{editorTab=b.dataset.tab;editorChoice=null;renderEditorGrid();drawEditorPreview();}));
- $("[data-editor-apply]").addEventListener("click",()=>{if(!editorChoice||editingScene<0)return;const scene=scenes[editingScene],choice=editorChoice;if(choice.kind==="background")scene.bg=choice.value;if(choice.kind==="subtitle")scene.subtitle.preset=choice.value;if(choice.kind==="accent")scene.subtitle.accent=choice.value;if(choice.kind==="visual"){const lib=window.__clipsviVisualLibrary,t=lib?.templates?.[choice.value];if(t){scene.libraryImage=makeLibraryImage(t,lib);scene.libraryName=t.name;}}$("[data-editor]").hidden=true;drawAt(position);say("Оформление сцены обновлено.");});
+
+ $("[data-editor-apply]").addEventListener("click",()=>{if(!editorChoice||editingScene<0)return;const scene=scenes[editingScene],choice=editorChoice;if(choice.kind==="background")scene.bg=choice.value;if(choice.kind==="subtitle")scene.subtitle.preset=choice.value;if(choice.kind==="accent")scene.subtitle.accent=choice.value;if(choice.kind==="infographic"){const lib=window.__clipsviVisualLibrary,t=lib?.templates?.[choice.value];if(t){scene.libraryImage=makeLibraryImage(t,lib);scene.libraryName=t.name;scene.visualType="infographic";}}if(choice.kind==="ui"){scene.libraryImage=htmlToImage(choice.html);scene.libraryName=choice.label;scene.visualType="ui";}if(choice.kind==="logo"){scene.logoSrc=choice.src;scene.logoName=choice.label;}if(choice.kind==="icon"){scene.iconId=choice.value;scene.iconSrc=choice.src;scene.iconName=choice.label;} $("[data-editor]").hidden=true;drawAt(position);say("Элемент библиотеки назначен сцене.");});
  
  $("[data-script]").addEventListener("click",async()=>{const prompt=$("[data-prompt]").value.trim();if(!prompt)return say("Напиши тему видео.",true);const b=$("[data-script]");b.disabled=true;say("ИИ пишет сценарий…");try{let r;try{r=await fetch(WORKER_URL+"/script",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,seconds:Number($("[data-seconds]").value),tone:$("[data-tone]").value})});}catch(networkError){throw Error("Не удалось связаться с сервером сценариев. Проверь публикацию Cloudflare Worker и настройки CORS для https://bahmetevdanil2005-dev.github.io. Подробности: "+(networkError.message||"сетевая ошибка"));}const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||"Ошибка Worker");const raw=d.segments??d.script?.segments??d.data?.segments??d.result?.segments??d.script??d.output;if(!Array.isArray(raw)||!raw.length)throw Error(d.error||"Worker вернул ответ без реплик.");const normalized=raw.map(s=>typeof s==="string"?s:(s?.text??s?.content??s?.script??s?.line??"")).map(s=>String(s).trim()).filter(Boolean);if(!normalized.length)throw Error("Сценарий пустой.");result={title:d.title??d.script?.title??prompt,segments:normalized.map(text=>({text}))};duration=Number($("[data-seconds]").value);const visualLibrary=await libraryReady;scenes=buildScenes();scenes.forEach((scene,i)=>{selectLibraryVisual(scene,i,visualLibrary);makeSceneSubtitle(scene,i);});bgStates.clear();position=0;stop();renderSegments();$("[data-voice]").disabled=$("[data-video]").disabled=false;drawAt(0);say("Сценарий готов. Оформление подобрано автоматически.");}catch(e){say(e.message||"Ошибка сценария.",true);}finally{b.disabled=false;}});
  $("[data-voice]").addEventListener("click",async()=>{if(!result)return;const b=$("[data-voice]");b.disabled=true;say("Генерирую озвучку…");try{const r=await fetch(WORKER_URL+"/tts",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:result.segments.map(s=>s.text).join("\n"),voice:"Kore"})}),d=await r.json();if(!r.ok)throw Error(d.error||"Ошибка озвучки");voiceBlob=wav(d.audio);if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=URL.createObjectURL(voiceBlob);const a=new Audio(audioUrl);await a.play();say("Озвучка готова.");}catch(e){say(e.message||"Ошибка озвучки.",true);}finally{b.disabled=false;}});
