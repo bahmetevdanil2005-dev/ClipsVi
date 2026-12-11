@@ -1,4 +1,5 @@
 import { renderHeader } from './components/header.js';
+import { refreshIcons } from './components/icons.js';
 import { renderFloatingIsland } from './components/floating-island.js';
 import * as projects from './views/projects.js';
 import * as library from './views/library.js';
@@ -18,12 +19,14 @@ headerRoot.append(renderHeader());
 
 function paintIsland() {
   islandRoot.replaceChildren(renderFloatingIsland(activeView, navigateTo));
+  refreshIcons(islandRoot);
 }
 
 function showInitialView() {
   const view = views[activeView].render();
   view.classList.add('is-entering');
   contentRoot.replaceChildren(view);
+  refreshIcons(contentRoot);
   requestAnimationFrame(() => requestAnimationFrame(() => {
     view.classList.remove('is-entering');
     view.classList.add('is-visible');
@@ -41,6 +44,7 @@ function navigateTo(nextView) {
     const next = views[nextView].render();
     next.classList.add('is-entering');
     contentRoot.replaceChildren(next);
+    refreshIcons(contentRoot);
     paintIsland();
     requestAnimationFrame(() => requestAnimationFrame(() => {
       next.classList.remove('is-entering');
