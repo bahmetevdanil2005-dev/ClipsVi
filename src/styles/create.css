@@ -11,3 +11,43 @@
 .create-preview-empty{display:none}
 @media(max-width:900px){.create-preview-column{grid-template-columns:minmax(180px,.85fr) minmax(180px,1fr)}}
 @media(max-width:560px){.create-preview-column{grid-template-columns:1fr}.create-preview{max-width:380px;margin:0 auto;width:100%}}
+
+/* Per-scene script editor and asset picker */
+.scene-row{padding:13px 0;border-bottom:1px solid rgba(100,140,200,.12)}
+.scene-row-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.scene-row-top>span{font-size:10px;font-weight:800;color:#6da5ff}
+.scene-row-top button{border:1px solid rgba(90,145,230,.24);border-radius:8px;background:rgba(42,94,174,.12);color:#bcd5ff;padding:7px 9px;font:600 10px Montserrat;cursor:pointer}
+.scene-row textarea{display:block;width:100%;min-height:64px;resize:vertical;border:1px solid rgba(105,151,220,.16);border-radius:10px;background:#090e18;color:#e8eef8;padding:10px 11px;font:500 12px/1.65 Montserrat,Arial;outline:none}
+.scene-row textarea:focus{border-color:#438cff}
+.scene-row small{display:block;margin-top:6px;color:#77869c;font-size:9px}
+.scene-editor-modal[hidden]{display:none}
+.scene-editor-modal{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:22px}
+.scene-editor-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.78);backdrop-filter:blur(8px)}
+.scene-editor-dialog{position:relative;width:min(1080px,96vw);max-height:90vh;display:flex;flex-direction:column;border:1px solid rgba(100,150,230,.24);border-radius:20px;background:#0b1019;box-shadow:0 30px 100px #000;overflow:hidden;color:#f5f7fb}
+.scene-editor-dialog>header,.scene-editor-dialog>footer{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:17px 20px;border-bottom:1px solid rgba(120,150,200,.13)}
+.scene-editor-dialog>header small{font-size:9px;letter-spacing:.14em;color:#7daeff}
+.scene-editor-dialog h2{margin:5px 0 0;font-size:18px}
+.scene-editor-dialog header button{border:0;background:transparent;color:#aab8ce;font-size:27px;cursor:pointer}
+.scene-editor-tabs{display:flex;gap:7px;padding:12px 18px;border-bottom:1px solid rgba(120,150,200,.13);overflow-x:auto}
+.scene-editor-tabs button{border:1px solid rgba(120,150,200,.16);border-radius:9px;background:#111a28;color:#aab8ce;padding:9px 13px;font:600 11px Montserrat;white-space:nowrap;cursor:pointer}
+.scene-editor-tabs button.is-active{background:rgba(37,99,235,.22);border-color:#438cff;color:#fff}
+.scene-editor-body{display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px;min-height:0;padding:16px;overflow:auto}
+.scene-editor-live{position:sticky;top:0;align-self:start;border:1px solid rgba(120,150,200,.15);border-radius:13px;background:#05080f;padding:8px}
+.scene-editor-live canvas{display:block;width:100%;border-radius:8px;background:#edf3fc}
+.scene-editor-live p{margin:8px 0 2px;color:#8291a7;font-size:9px;text-align:center}
+.scene-editor-library{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;gap:10px}
+.scene-editor-option{min-width:0;border:1px solid rgba(120,150,200,.15);border-radius:12px;background:#111722;color:#e8eef8;cursor:pointer;overflow:hidden}
+.scene-editor-option.is-picked{border-color:#438cff;box-shadow:0 0 0 1px rgba(67,140,255,.35)}
+.scene-bg-option{display:grid;gap:7px;padding:7px;text-align:left}
+.scene-bg-option canvas{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:7px}
+.scene-bg-option span{font-size:9px;line-height:1.4}
+.scene-editor-library .subtitle-card,.scene-editor-library .accent-card{height:110px}
+.scene-editor-library .visual-option{padding:8px;display:grid;gap:7px;text-align:left}
+.visual-option-preview{display:grid;place-items:center;height:90px;overflow:hidden;background:#0b1019;border-radius:7px}
+.visual-option-preview img{max-width:100%;max-height:100%;object-fit:contain}
+.visual-option b{font-size:10px}
+.scene-editor-empty{color:#8793a5;font-size:12px}
+.scene-editor-dialog>footer{border-top:1px solid rgba(120,150,200,.13);border-bottom:0}
+.scene-editor-dialog>footer span{font-size:10px;color:#8c9bb1}
+.scene-editor-dialog>footer button{border:0;border-radius:10px;background:#2875ed;color:#fff;padding:11px 17px;font:700 11px Montserrat;cursor:pointer}
+@media(max-width:700px){.scene-editor-modal{padding:8px}.scene-editor-dialog{max-height:96vh}.scene-editor-body{grid-template-columns:1fr}.scene-editor-live{position:relative;display:grid;grid-template-columns:110px 1fr;align-items:center;gap:10px}.scene-editor-live p{text-align:left}.scene-editor-library{grid-template-columns:repeat(2,minmax(0,1fr))}}
