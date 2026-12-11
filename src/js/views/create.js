@@ -62,7 +62,7 @@ export function render(){
   data.words.forEach((word,i)=>{const ww=ctx.measureText(word).width,add=ww+(line.length?gap:0);if(line.length&&lineWidth+add>maxLine){lines.push({items:line,width:lineWidth});line=[];lineWidth=0;}line.push({word,index:i,width:ww});lineWidth+=ww+(line.length>1?gap:0);});
   if(line.length)lines.push({items:line,width:lineWidth});
   const lineHeight=fontSize*1.22,totalHeight=lines.length*lineHeight,baseY=h*.79-totalHeight/2;
-  lines.forEach((ln,li)=>{let x=(w-ln.width)/2;ln.items.forEach(item=>{const isKey=item.index===data.keyword,delay=item.index*.045,progress=easeOut((localSeconds-delay)/.48);let dy=0,sx=1,sy=1,blur=0;const preset=data.preset;
+  lines.forEach((ln,li)=>{let x=(w-ln.width)/2;ln.items.forEach(item=>{const isKey=item.index===data.keyword,delay=item.index*.18,progress=easeOut((localSeconds-delay)/.16);let dy=0,sx=1,sy=1,blur=0;const preset=data.preset;
    if(preset===1)dy=(1-progress)*fontSize*.34;
    if(preset===2)sx=sy=.55+.45*progress;
    if(preset===3){sx=1.12-.12*progress;blur=(1-progress)*fontSize*.12;}
@@ -74,18 +74,18 @@ export function render(){
    const center=x+item.width/2,y=baseY+li*lineHeight;
    ctx.save();ctx.globalAlpha=progress;ctx.translate(center,y+dy);ctx.scale(sx,sy);
    if(blur&&"filter"in ctx)ctx.filter="blur("+blur+"px)";
-   ctx.shadowColor="rgba(0,0,0,.42)";ctx.shadowBlur=fontSize*.2;ctx.shadowOffsetY=fontSize*.035;
+   ctx.shadowColor="rgba(255,255,255,.72)";ctx.shadowBlur=fontSize*.12;ctx.shadowOffsetY=fontSize*.02;
    if(isKey){
     const pad=fontSize*.13,accent=data.accent;ctx.shadowBlur=0;
     if(accent===4||accent===8){ctx.fillStyle=accent===8?"rgba(255,255,255,"+progress+")":"rgba(255,255,255,"+(progress*.22)+")";ctx.fillRect(-item.width/2-pad,-fontSize*.49,item.width+pad*2,fontSize*.98);}
-    if(accent===7){ctx.strokeStyle="rgba(255,255,255,"+progress+")";ctx.lineWidth=Math.max(2,fontSize*.045);ctx.beginPath();ctx.ellipse(0,0,item.width/2+pad*1.6,fontSize*.62,0,0,Math.PI*2);ctx.stroke();}
-    if(accent===6){ctx.strokeStyle="rgba(255,255,255,"+progress+")";ctx.lineWidth=Math.max(2,fontSize*.045);const half=item.width/2+pad,top=-fontSize*.48,bottom=fontSize*.48,arm=fontSize*.18;ctx.beginPath();ctx.moveTo(-half+arm,top);ctx.lineTo(-half,top);ctx.lineTo(-half,bottom);ctx.lineTo(-half+arm,bottom);ctx.moveTo(half-arm,top);ctx.lineTo(half,top);ctx.lineTo(half,bottom);ctx.lineTo(half-arm,bottom);ctx.stroke();}
+    if(accent===7){ctx.strokeStyle="rgba(0,0,0,"+progress+")";ctx.lineWidth=Math.max(2,fontSize*.045);ctx.beginPath();ctx.ellipse(0,0,item.width/2+pad*1.6,fontSize*.62,0,0,Math.PI*2);ctx.stroke();}
+    if(accent===6){ctx.strokeStyle="rgba(0,0,0,"+progress+")";ctx.lineWidth=Math.max(2,fontSize*.045);const half=item.width/2+pad,top=-fontSize*.48,bottom=fontSize*.48,arm=fontSize*.18;ctx.beginPath();ctx.moveTo(-half+arm,top);ctx.lineTo(-half,top);ctx.lineTo(-half,bottom);ctx.lineTo(-half+arm,bottom);ctx.moveTo(half-arm,top);ctx.lineTo(half,top);ctx.lineTo(half,bottom);ctx.lineTo(half-arm,bottom);ctx.stroke();}
     if(accent===1){ctx.strokeStyle="rgba(255,255,255,"+progress+")";ctx.lineWidth=Math.max(2,fontSize*.055);ctx.beginPath();ctx.moveTo(-item.width/2,-fontSize*.59);ctx.lineTo(item.width/2,-fontSize*.59);ctx.stroke();}
-    if(accent===3){ctx.shadowColor="rgba(255,255,255,"+progress+")";ctx.shadowBlur=fontSize*.32;}
+    if(accent===3){ctx.shadowColor="rgba(0,0,0,"+progress+")";ctx.shadowBlur=fontSize*.32;}
     if(accent===5){ctx.translate(0,-fontSize*.045*progress);ctx.scale(1+.045*progress,1+.045*progress);}
-    if(accent===2){const grad=ctx.createLinearGradient(-item.width/2,0,item.width/2,0);grad.addColorStop(0,"#fff");grad.addColorStop(.5,"#b8c5d8");grad.addColorStop(1,"#fff");ctx.fillStyle=grad;}
+    if(accent===2){const grad=ctx.createLinearGradient(-item.width/2,0,item.width/2,0);grad.addColorStop(0,"#080808");grad.addColorStop(.5,"#394150");grad.addColorStop(1,"#080808");ctx.fillStyle=grad;}
     else ctx.fillStyle=accent===8?"#080808":"#fff";
-   }else ctx.fillStyle="#fff";
+   }else ctx.fillStyle="#080808";
    ctx.fillText(item.word,0,0);ctx.restore();x+=item.width+gap;
   });});
   ctx.restore();
