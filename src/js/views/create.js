@@ -143,15 +143,15 @@ export function render(){
    const lib=window.__clipsviVisualLibrary;lib?.replay?.(stage,scene._libraryTemplateIndex);
   }
  }
- async function refreshOriginalLibraryFrame(scene){
+ async function refreshOriginalLibraryFrame(scene,redraw=true){
   if(!scene?._renderStage||scene._rendering||!window.html2canvas)return;
   scene._rendering=true;
   try{
    const shot=await window.html2canvas(scene._renderStage,{backgroundColor:null,scale:1,logging:false,useCORS:true,allowTaint:false,removeContainer:true});
    scene._renderCanvas=shot;scene._renderedAt=Date.now();
-  }catch(error){console.warn("ClipsVi: не удалось снять кадр оригинального элемента библиотеки",scene.libraryName,error);}
+  }catch(error){scene._renderError=error;console.warn("ClipsVi: не удалось снять кадр оригинального элемента библиотеки",scene.libraryName,error);}
   finally{scene._rendering=false;}
-  if(scene._renderCanvas&&root.isConnected)drawAt(position);
+  if(redraw&&scene._renderCanvas&&root.isConnected)drawAt(position);
  }
  function selectKeywordLibraryAsset(scene,index,uiStages,templates,lib,uiDoc,forceAlternate=false){
   const text=scene.text||result?.segments?.[index]?.text||"";
@@ -499,8 +499,14 @@ export function render(){
     await new Promise(resolve=>{if(player.dotLottie?.canvas||player.shadowRoot?.querySelector("canvas"))resolve();else{player.addEventListener("load",resolve,{once:true});setTimeout(resolve,4000);}});
    }
   }
-  const current=scenes.find(s=>s.visualType==="ui"||s.visualType==="infographic");
-  if(current){setOriginalStagePlayback(current,true);await refreshOriginalLibraryFrame(current);}
+  for(const scene of scenes){
+   if(!scene._renderStage)continue;
+   scenes.forEach(item=>setOriginalStagePlayback(item,false));
+   setOriginalStagePlayback(scene,true);
+   await refreshOriginalLibraryFrame(scene,false);
+   setOriginalStagePlayback(scene,false);
+   if(!scene._renderCanvas)throw Error("Не удалось отрисовать оригинальный элемент «"+scene.libraryName+"». Видео не будет собрано с пустой сценой.");
+  }
   drawAt(position);
  }
  $("[data-video]").addEventListener("click",async()=>{if(!result)return;const b=$("[data-video]");b.disabled=true;stop();try{await prepareAutomaticVisuals();resize();position=0;drawAt(0);if(!canvas.captureStream||!window.MediaRecorder)throw Error("Для записи открой ClipsVi в актуальном Chrome.");const stream=canvas.captureStream(30);let voice=null,audioContext=null;if(voiceBlob){voice=new Audio(URL.createObjectURL(voiceBlob));audioContext=new AudioContext();const source=audioContext.createMediaElementSource(voice),dest=audioContext.createMediaStreamDestination();source.connect(dest);dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));await audioContext.resume();await voice.play();if(Number.isFinite(voice.duration)&&voice.duration>0)voice.playbackRate=voice.duration/duration;}const mime=["video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"].find(t=>MediaRecorder.isTypeSupported(t));const rec=new MediaRecorder(stream,mime?{mimeType:mime}:undefined),chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};const done=new Promise(resolve=>rec.onstop=resolve);rec.start(500);const start=performance.now();await new Promise(resolve=>{const frame=now=>{const elapsed=Math.min(duration,(now-start)/1000);drawAt(elapsed);if(elapsed<duration)requestAnimationFrame(frame);else resolve();};requestAnimationFrame(frame);});rec.stop();await done;if(voice)voice.pause();if(audioContext)await audioContext.close();stream.getTracks().forEach(t=>t.stop());const blob=new Blob(chunks,{type:mime||"video/webm"}),project={id:editingProjectId||(crypto.randomUUID?crypto.randomUUID():String(Date.now())),title:result.title||"Мой проект",createdAt:editingProjectCreatedAt||Date.now(),duration,format:$("[data-format]").value,segments:result.segments.map(x=>({...x})),editableDraft:draftSnapshot(),video:blob};await saveProject(project);const stored=await listProjects();if(!stored.some(item=>item.id===project.id))throw Error("Видео не подтвердилось в хранилище проектов. Проверь свободное место браузера.");window.dispatchEvent(new CustomEvent("clipsvi:projects-updated"));const href=URL.createObjectURL(blob),link=document.createElement("a");link.href=href;link.download=(result.title||"ClipsVi-video").replace(/[^a-zа-яё0-9-_ ]/gi,"").trim().replace(/\s+/g,"-")+".webm";link.click();setTimeout(()=>URL.revokeObjectURL(href),60000);say("Видео сохранено в «Проектах» и скачано.");}catch(e){say(e.message||"Не удалось собрать видео.",true);}finally{b.disabled=false;}});
