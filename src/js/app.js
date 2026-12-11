@@ -64,4 +64,6 @@ function navigateTo(nextView) {
   }, 180);
 }
 
+window.addEventListener('clipsvi:navigate',event=>{const target=event.detail?.view;if(target&&views[target])navigateTo(target);});
+
 showInitialView();
