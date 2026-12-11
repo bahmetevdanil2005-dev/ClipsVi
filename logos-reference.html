@@ -112,6 +112,53 @@ body{overflow-x:hidden}
 .brand-logo-name-input{background:#0b1019;color:#f4f7fc}
 @media(max-width:600px){.brand-logo-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.brand-logo-card{min-height:104px;padding:11px 6px}.brand-logo-card img,.brand-logo-card img.brand-google-mark,.brand-logo-card.user-brand-logo img{width:54px;height:54px}}
 
+
+/* White logo tiles: keep only white artwork (TikTok) on a dark tile. */
+.brand-logo-card{
+ background:#fff!important;
+ border:1px solid rgba(15,23,42,.10)!important;
+ color:#111827!important;
+ box-shadow:0 4px 14px rgba(0,0,0,.12)!important;
+}
+.brand-logo-card:hover{
+ background:#f3f6fb!important;
+ border-color:rgba(37,99,235,.42)!important;
+ box-shadow:0 9px 22px rgba(0,0,0,.18)!important;
+}
+.brand-logo-card.selected{
+ background:#eef4ff!important;
+ border-color:#397ff0!important;
+ box-shadow:0 0 0 2px rgba(57,127,240,.18)!important;
+}
+.brand-logo-card .brand-logo-name,
+.brand-logo-card.logo-unavailable .brand-logo-name{
+ color:#202938!important;
+}
+.brand-logo-card img,
+.brand-logo-card img.brand-google-mark,
+.brand-logo-card.user-brand-logo img{
+ background:transparent!important;
+}
+/* TikTok's glyph is white, so preserve its dark tile and brand-color edge accents. */
+.brand-logo-card.brand-tiktok-card{
+ background:#101318!important;
+ border-color:rgba(255,255,255,.13)!important;
+ color:#fff!important;
+}
+.brand-logo-card.brand-tiktok-card:hover,
+.brand-logo-card.brand-tiktok-card.selected{
+ background:#171d27!important;
+ border-color:rgba(67,140,255,.65)!important;
+}
+.brand-logo-card.brand-tiktok-card .brand-logo-name{
+ color:#f4f7fc!important;
+}
+.brand-logo-card.brand-tiktok-card img{
+ background:transparent!important;
+ filter:brightness(0) invert(1) drop-shadow(-2px 0 0 #25f4ee) drop-shadow(2px 0 0 #fe2c55)!important;
+}
+.brand-logo-card.logo-unavailable:before{background:#fff!important}
+
 </style></head><body>
 <main class="logo-library">
  <div class="logo-head"><div><h2>Логотипы</h2><p>Оригинальная подборка брендов ClipVi. Нажмите на знак, чтобы скопировать название.</p></div><span class="logo-count" id="brand-logo-count">Загрузка…</span></div>
