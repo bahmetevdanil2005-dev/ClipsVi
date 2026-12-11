@@ -13,7 +13,7 @@ legacyBackgroundNames.forEach((name,index)=>{
   const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
   svg.setAttribute("viewBox","0 0 400 500");svg.setAttribute("preserveAspectRatio","xMidYMid meet");
   svg.innerHTML='<g fill="none" stroke="rgba(37,99,235,.5)" stroke-width="1.8" stroke-linecap="round">'+[0,1,2].map((n)=>'<circle cx="200" cy="250" r="15"><animate attributeName="r" values="15;240" dur="3.5s" '+(n?'begin="'+(n*1.166)+'s" ':'')+'repeatCount="indefinite"/><animate attributeName="opacity" values="0;0.9;0.9;0" keyTimes="0;0.18;0.72;1" dur="3.5s" '+(n?'begin="'+(n*1.166)+'s" ':'')+'repeatCount="indefinite"/><animate attributeName="stroke-width" values="2.2;1.2" dur="3.5s" '+(n?'begin="'+(n*1.166)+'s" ':'')+'repeatCount="indefinite"/></circle>').join("")+'</g>';
-  stage.querySelector(".layer").appendChild(svg);
+  stage.querySelector(".layer").appendChild(svg);if(svg.pauseAnimations)svg.pauseAnimations();
  }
  if(index>=6&&index<=8){
   const matrix=document.createElement("div");matrix.className="matrix";
@@ -94,7 +94,7 @@ function startLegacyBackgroundCanvases(canvasIndex){
   draw();
  });
 }
-window.addEventListener("resize",()=>{if(backgroundRunning)backgroundCanvases.forEach(canvas=>canvas._resize&&canvas._resize());});
+
 
 
 
@@ -132,8 +132,10 @@ function startBackgroundCanvases(index){
  else if(index>=14)startMotionLibraryCanvases(index-14);
 }
 function stopBackgroundCanvases(){stopLegacyBackgroundCanvases();stopMotionLibraryCanvases();}
-window.addEventListener("resize",()=>{if(backgroundRunning)motionLibraryCanvases.forEach(canvas=>canvas._resize&&canvas._resize());});
-return {start:startBackgroundCanvases,stop:stopBackgroundCanvases};
+
+const handleResize=()=>{if(!backgroundRunning)return;backgroundCanvases.forEach(canvas=>{if(canvas._raf&&canvas._resize)canvas._resize();});motionLibraryCanvases.forEach(canvas=>{if(canvas._raf&&canvas._resize)canvas._resize();});};
+window.addEventListener('resize',handleResize);
+return {start:startBackgroundCanvases,stop:stopBackgroundCanvases,destroy(){stopBackgroundCanvases();window.removeEventListener('resize',handleResize);}};
 }
 
 export function render(){
@@ -147,7 +149,8 @@ export function render(){
   const next=selectedCard===card?null:card;
   grid.querySelectorAll('.background-card').forEach(item=>{const on=item===next;item.classList.toggle('is-selected',on);item.setAttribute('aria-pressed',String(on));});
   selectedCard=next;
-  if(next)backgroundControls.start(Number(next.dataset.backgroundIndex));
+  grid.querySelectorAll('.s4 svg').forEach(svg=>{if(svg.pauseAnimations)svg.pauseAnimations();});
+  if(next){const svg=next.querySelector('.s4 svg');if(svg&&svg.unpauseAnimations)svg.unpauseAnimations();backgroundControls.start(Number(next.dataset.backgroundIndex));}
   else backgroundControls.stop();
  };
  grid.addEventListener('click',e=>{const card=e.target.closest('.background-card');if(card)selectCard(card);});
@@ -158,7 +161,7 @@ export function render(){
   grid.hidden=heading.hidden=total.hidden=!isBackgrounds;empty.hidden=isBackgrounds;
   if(!isBackgrounds){empty.querySelector('h2').textContent=categories.find(c=>c[0]===btn.dataset.category)[1];backgroundControls.stop();selectedCard=null;grid.querySelectorAll('.background-card').forEach(card=>{card.classList.remove('is-selected');card.setAttribute('aria-pressed','false');});}
  }));
- const observer=new MutationObserver(()=>{if(!section.isConnected){backgroundControls.stop();observer.disconnect();}});
+ const observer=new MutationObserver(()=>{if(!section.isConnected){backgroundControls.destroy();observer.disconnect();}});
  observer.observe(section.parentNode||document.body,{childList:true,subtree:true});
  return section;
 }
