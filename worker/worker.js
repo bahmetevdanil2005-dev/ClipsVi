@@ -2,8 +2,8 @@
 // Cloudflare Worker. Secret: GEMINI_API_KEY
 // Optional vars: SCRIPT_MODEL, TTS_MODEL, ALLOWED_ORIGIN
 const API="https://generativelanguage.googleapis.com/v1beta/models/";
-const SCRIPT_MODELS=["gemini-3.8-flash","gemini-3.6-flash","gemini-3.5-flash-lite"];
-const TTS_MODELS=["gemini-3.8-flash-tts","gemini-3.1-flash-tts-preview"];
+const SCRIPT_MODELS=["gemini-3.8-flash","gemini-3.6-flash","gemini-3.5-flash-lite","gemini-3.1-flash-lite"];
+const TTS_MODELS=["gemini-3.8-flash-tts","gemini-3.8-flash-lite-tts"];
 const cors=env=>({"Access-Control-Allow-Origin":"*","Access-Control-Allow-Methods":"GET,POST,OPTIONS","Access-Control-Allow-Headers":"Content-Type","Content-Type":"application/json; charset=utf-8"});
 const json=(data,status,env)=>new Response(JSON.stringify(data),{status,headers:cors(env)});
 const text=d=>(d?.candidates?.[0]?.content?.parts||[]).map(p=>p.text||"").join("").trim();
@@ -101,7 +101,7 @@ async function align(body,env){
   required:["words"]
  };
  const result=await requestGemini(
-  [env.ALIGN_MODEL,"gemini-3.8-flash","gemini-3.6-flash","gemini-3.5-flash-lite"],
+  [env.ALIGN_MODEL,"gemini-3.8-flash","gemini-3.6-flash","gemini-3.5-flash-lite","gemini-3.1-flash-lite"],
   {
    contents:[{
     role:"user",
