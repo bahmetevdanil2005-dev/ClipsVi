@@ -88,23 +88,31 @@ export function render(){
   scene.subtitle={words,keywords,preset:scene.subtitle?.preset||Number(localStorage.getItem("clipsvi-selected-subtitle")||index%8+1),accent:scene.subtitle?.accent||index%11+1};
  }
  // Animation timing and transforms mirror the eight subtitle presets in library.css.
+ const subtitleGlyphCache=new Map();
  function drawLibrarySubtitleWord(word,preset,progress,x,y,fontSize){
-  const p=easeOut(progress);ctx.save();ctx.translate(x,y);
-  let alpha=1,sx=1,sy=1,dy=0,rx=0,ry=0,blur=0;
+  const p=easeOut(progress);let alpha=1,sx=1,sy=1,dy=0,rx=0,ry=0;
   if(preset===1){alpha=p;dy=(1-p)*20*(fontSize/58);}
   else if(preset===2){alpha=p;sx=sy=.5+.5*p;}
-  else if(preset===3){alpha=p;sx=sy=1.1-.1*p;blur=(1-p)*10*(fontSize/58);}
+  else if(preset===3){alpha=p;sx=sy=1.1-.1*p;}
   else if(preset===4){alpha=p;rx=(1-p)*Math.PI/2;}
   else if(preset===5){alpha=p;dy=-(1-p)*30*(fontSize/58);}
   else if(preset===6){alpha=p;ry=(1-p)*Math.PI/2;}
-  else if(preset===7){alpha=p;sx=sy=1.5-.5*p;blur=(1-p)*5*(fontSize/58);}
+  else if(preset===7){alpha=p;sx=sy=1.5-.5*p;}
   else if(preset===8){alpha=p;dy=-(1-p)*50*(fontSize/58);sy=1.5-.5*p;}
-  ctx.globalAlpha=alpha;ctx.translate(0,dy);
+  const key=word+"|"+fontSize,cache=subtitleGlyphCache;let glyph=cache.get(key);
+  if(!glyph){
+   const ratio=Math.max(1,Math.min(2,window.devicePixelRatio||1)),measure=document.createElement("canvas"),g=measure.getContext("2d");
+   g.font="800 "+fontSize+"px Montserrat,Arial,sans-serif";
+   const width=Math.ceil(g.measureText(word).width+fontSize*.5),height=Math.ceil(fontSize*1.8);
+   measure.width=Math.max(1,Math.ceil(width*ratio));measure.height=Math.max(1,Math.ceil(height*ratio));
+   const m=measure.getContext("2d");m.scale(ratio,ratio);m.font="800 "+fontSize+"px Montserrat,Arial,sans-serif";m.textAlign="center";m.textBaseline="middle";m.fillStyle="#000";m.fillText(word,width/2,height/2);
+   glyph={canvas:measure,width,height};cache.set(key,glyph);
+   if(cache.size>240)cache.delete(cache.keys().next().value);
+  }
+  ctx.save();ctx.globalAlpha=alpha;ctx.translate(x,y+dy);
   if(rx)ctx.transform(1,0,0,Math.cos(rx),0,0);
   if(ry)ctx.transform(Math.cos(ry),0,0,1,0,0);
-  ctx.scale(sx,sy);ctx.font="800 "+fontSize+"px Montserrat,Arial,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#000000";
-  if(blur>0&&"filter" in ctx)ctx.filter="blur("+blur+"px)";
-  ctx.fillText(word,0,0);ctx.restore();
+  ctx.scale(sx,sy);ctx.drawImage(glyph.canvas,-glyph.width/2,-glyph.height/2,glyph.width,glyph.height);ctx.restore();
  }
  function drawSubtitle(scene,localSeconds){
   const data=scene.subtitle;if(!data?.words?.length)return;
