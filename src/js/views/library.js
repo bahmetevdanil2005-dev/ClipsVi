@@ -34,12 +34,11 @@ legacyBackgroundNames.forEach((name,index)=>{
 
 function stopLegacyBackgroundCanvases(){
  backgroundRunning=false;
- backgroundCanvases.forEach(canvas=>{if(canvas._raf)cancelAnimationFrame(canvas._raf);canvas._raf=0;});
+ backgroundCanvases.filter((canvas,index)=>index===canvasIndex).forEach(canvas=>{if(canvas._raf)cancelAnimationFrame(canvas._raf);canvas._raf=0;});
 }
 function startLegacyBackgroundCanvases(canvasIndex){
  stopLegacyBackgroundCanvases();backgroundRunning=true;
- const canvas=backgroundCanvases[canvasIndex];if(!canvas)return;
- {
+ backgroundCanvases.forEach(canvas=>{
   const effect=Number(canvas.dataset.effect),ctx=canvas.getContext("2d");
   let w=1,h=1,dpr=1,t=0,stars=[],columns=[],lines=[];
   function resize(){
@@ -55,7 +54,8 @@ function startLegacyBackgroundCanvases(canvasIndex){
    if(!backgroundRunning)return;
    if(now-lastFrame<33){canvas._raf=requestAnimationFrame(draw);return;}
    lastFrame=now;
-   const c1="#2563eb",c2="#2563eb";
+   const palette=cvRolePalette("icons",JSON.parse(localStorage.getItem("clipvi-video-palette")||"[]"))
+   const c1=palette[0]||"#5577ee",c2=palette[1]||c1;
    const rgb=hex=>{const h=hex.replace("#","");return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)].join(",")};
    if(effect===12||effect===13||effect===14||effect===11)ctx.clearRect(0,0,w,h);
    if(effect===11){
@@ -90,9 +90,25 @@ function startLegacyBackgroundCanvases(canvasIndex){
     lines.forEach(line=>{const grad=ctx.createLinearGradient(line.x,line.y,line.x,line.y-line.length);grad.addColorStop(0,"rgba("+rgb(c1)+", 0.8)");grad.addColorStop(1,"rgba("+rgb(c2)+", 0)");ctx.strokeStyle=grad;ctx.beginPath();ctx.moveTo(line.x,line.y);ctx.lineTo(line.x,line.y-line.length);ctx.stroke();line.y+=line.speed;if(line.y-line.length>h){line.y=-line.length;line.speed=3+Math.random()*4;line.length=20+Math.random()*40;}});
    }
    canvas._raf=requestAnimationFrame(draw);
- }
- draw();
+  }
+  draw();
+ });
 }
+window.addEventListener("resize",()=>{if(backgroundRunning)backgroundCanvases.forEach(canvas=>canvas._resize&&canvas._resize());});
+
+
+
+const backgroundNames=[...legacyBackgroundNames,...ClipViMotionBackgrounds.names];
+const motionLibraryCanvases=[];
+legacyBackgroundNames.length;
+ClipViMotionBackgrounds.names.forEach((name,index)=>{
+ const card=document.createElement("article");card.className="background-card";
+ const stage=document.createElement("div");stage.className="background-stage motion-background-stage";
+ const canvas=document.createElement("canvas");canvas.className="motion-background-canvas";canvas.dataset.effect=String(index);
+ stage.appendChild(canvas);
+ const label=document.createElement("span");label.className="background-card-label";label.textContent=String(legacyBackgroundNames.length+index+1).padStart(2,"0")+" · "+name;
+ stage.appendChild(label);card.appendChild(stage);backgroundGrid.appendChild(card);motionLibraryCanvases.push(canvas);
+});
 window.addEventListener("resize",()=>{if(backgroundRunning)backgroundCanvases.forEach(canvas=>{if(canvas._raf&&canvas._resize)canvas._resize();});});
 
 const ClipViMotionBackgrounds=window.ClipViMotionBackgrounds;
