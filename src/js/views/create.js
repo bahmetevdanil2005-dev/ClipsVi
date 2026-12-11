@@ -520,10 +520,10 @@ export function render(){
       const el=(scene.visualType==="ui"||scene.visualType==="infographic")
         ?{name:scene.libraryName,slots:[]}
         :scene.visualType==="icon"?{kind:"icon",icon:"lightbulb"}
-        :{kind:"none"};
+        :null;
       const words=scene.subtitle?.words||[];
       const accents=(scene.subtitle?.keywords||[]).map(i=>words[i]).filter(Boolean);
-      return {...segment,el,accents:[...(segment.accents||[]),...accents]};
+      return {...segment,...(el?{el}:{}),accents:[...(segment.accents||[]),...accents]};
     });
     const formatValue=$("[data-format]").value;
     const stageProject={
