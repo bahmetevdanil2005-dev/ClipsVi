@@ -1,21 +1,59 @@
-.island-wrap { position: fixed; z-index: 20; left: 50%; bottom: 26px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 28px); }
-.floating-island { display: flex; align-items: center; gap: 5px; padding: 7px; border: 1px solid rgba(255,255,255,.11); border-radius: 23px; background: rgba(22,22,27,.84); box-shadow: 0 18px 70px rgba(0,0,0,.48), inset 0 1px rgba(255,255,255,.07); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
-.island-button { position: relative; min-width: 104px; height: 54px; padding: 0 14px; display: flex; align-items: center; justify-content: center; gap: 9px; border: 0; border-radius: 17px; color: #92929c; background: transparent; cursor: pointer; transition: color .28s var(--ease), background .28s var(--ease), transform .28s var(--ease); }
-.island-button:hover { color: #fff; background: rgba(255,255,255,.055); }
-.island-button:active { transform: scale(.96); }
-.island-button.is-active { color: #fff; background: rgba(255,255,255,.09); }
-.island-button.is-active::after { content: ''; position: absolute; width: 15px; height: 2px; bottom: 5px; left: 50%; transform: translateX(-50%); border-radius: 2px; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
-.island-button svg { width: 18px; height: 18px; flex: 0 0 auto; stroke: currentColor; }
-.island-label { font-size: 11px; font-weight: 600; white-space: nowrap; }
-.island-button.create-button { min-width: 112px; color: #17131f; background: #f3efff; }
-.island-button.create-button:hover { color: #17131f; background: #fff; }
-.island-button.create-button.is-active { color: #17131f; background: #dcd0ff; }
-.island-button.create-button svg { stroke-width: 2.4; }
-@media (max-width: 700px) {
-  .island-wrap { bottom: max(14px, env(safe-area-inset-bottom)); max-width: calc(100% - 20px); }
-  .floating-island { width: 100%; justify-content: space-around; gap: 0; padding: 6px 4px; border-radius: 21px; }
-  .island-button, .island-button.create-button { min-width: 0; width: 20%; height: 53px; padding: 0 3px; flex-direction: column; gap: 5px; border-radius: 15px; }
-  .island-button svg { width: 19px; height: 19px; }
-  .island-label { font-size: 9px; letter-spacing: -.03em; }
+.island-wrap {
+  position: fixed; z-index: 50; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+  transform: translateX(-50%); width: max-content; max-width: calc(100vw - 24px);
+  animation: island-enter .9s .18s var(--ease) both;
 }
-@media (max-width: 370px) { .island-label { font-size: 8px; } }
+.floating-island {
+  display: flex; align-items: center; gap: 2px; width: max-content; max-width: 100%;
+  padding: 6px; border-radius: 999px;
+  background: linear-gradient(135deg, rgba(28,53,82,.78), rgba(12,29,50,.68));
+  border: 1px solid rgba(190,218,255,.19);
+  -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%);
+  box-shadow: inset 0 1px 0 rgba(231,243,255,.23), inset 0 -1px 0 rgba(126,174,230,.05), 0 22px 60px rgba(0,7,18,.58), 0 0 32px rgba(48,105,174,.1);
+}
+@keyframes island-enter { from { opacity: 0; transform: translate(-50%, 48px) scale(.95); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+.island-button {
+  position: relative; z-index: 1; display: flex; align-items: center; justify-content: center;
+  gap: 0; width: 44px; min-width: 44px; height: 44px; padding: 0 11px; margin: 0;
+  border: 0; border-radius: 999px; background: transparent; color: rgba(220,233,251,.65);
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: width .52s var(--ease), min-width .52s var(--ease), padding .52s var(--ease), background .32s ease, color .32s ease, box-shadow .32s ease, transform .32s ease;
+}
+.island-button svg { width: 20px; height: 20px; flex: none; stroke: currentColor; stroke-width: 1.8; transition: transform .52s var(--ease); }
+.island-label {
+  display: block; width: auto; max-width: 0; margin: 0; overflow: hidden; opacity: 0;
+  white-space: nowrap; font-size: 11px; font-weight: 650; letter-spacing: -.02em;
+  transform: translateX(-5px);
+  transition: max-width .52s var(--ease), opacity .3s ease, transform .52s var(--ease), margin .52s var(--ease);
+}
+.island-button.is-active:not(.create-button) {
+  width: auto; min-width: 44px; padding: 0 14px; gap: 0;
+  color: #f6f9ff; background: rgba(159,198,248,.17);
+  box-shadow: inset 0 1px 0 rgba(232,243,255,.28), 0 4px 16px rgba(0,8,22,.16);
+}
+.island-button.is-active:not(.create-button) .island-label { max-width: 100px; opacity: 1; transform: translateX(0); margin-left: 7px; }
+.island-button:not(.is-active):not(.create-button):hover { color: #fff; background: rgba(179,210,249,.13); transform: translateY(-2px); }
+.island-button:not(.create-button):active { transform: scale(.92); }
+.island-button.create-button {
+  width: 48px; min-width: 48px; height: 48px; padding: 0; margin: 0 4px;
+  border-radius: 50%; color: #071629; background: #f4f8ff;
+  box-shadow: 0 4px 22px rgba(173,207,255,.22), inset 0 1px 0 rgba(255,255,255,.95);
+  transition: transform .42s var(--ease), box-shadow .32s ease, background .3s ease;
+}
+.island-button.create-button svg { width: 23px; height: 23px; stroke: #071629; stroke-width: 2.4; }
+.island-button.create-button:hover { background: #fff; transform: rotate(90deg) scale(1.08); box-shadow: 0 0 0 5px rgba(174,207,255,.1), 0 7px 28px rgba(110,165,235,.28); }
+.island-button.create-button:active { transform: rotate(90deg) scale(.92); }
+@media (max-width: 700px) {
+  .island-wrap { bottom: max(12px, env(safe-area-inset-bottom)); max-width: calc(100% - 18px); }
+  .floating-island { width: 100%; justify-content: space-around; gap: 0; padding: 5px; }
+  .island-button { width: 40px; min-width: 40px; height: 42px; padding: 0 8px; }
+  .island-button.is-active:not(.create-button) { padding: 0 10px; }
+  .island-label { font-size: 10px; }
+  .island-button.create-button { width: 45px; min-width: 45px; height: 45px; margin: 0 2px; }
+}
+@media (max-width: 390px) {
+  .island-button { width: 36px; min-width: 36px; }
+  .island-button.is-active:not(.create-button) .island-label { max-width: 72px; }
+  .island-label { font-size: 9px; }
+}
+@media (prefers-reduced-motion: reduce) { .island-wrap, .island-button, .island-label { animation: none !important; transition: none !important; } }

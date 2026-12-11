@@ -1,6 +1,6 @@
 .app-header { width: min(1320px, calc(100% - 64px)); height: 76px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
 .brand { display: inline-flex; align-items: center; gap: 11px; color: var(--text); text-decoration: none; }
-.brand-symbol { width: 31px; height: 31px; border-radius: 10px; display: grid; place-items: center; background: #f4f1ff; color: #17131f; font-size: 15px; font-weight: 800; letter-spacing: -.08em; }
+.brand-symbol { width: 31px; height: 31px; border-radius: 10px; display: grid; place-items: center; background: linear-gradient(145deg, #dceaff, #9fc5f8); color: #071629; font-size: 15px; font-weight: 800; letter-spacing: -.08em; box-shadow: 0 4px 16px rgba(92,151,220,.2); }
 .brand-name { font-size: 17px; font-weight: 800; letter-spacing: -.06em; }
 .header-caption { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: 11px; font-weight: 500; }
 .header-dot { width: 6px; height: 6px; border-radius: 50%; background: #8cdbb1; box-shadow: 0 0 12px rgba(140,219,177,.55); }
