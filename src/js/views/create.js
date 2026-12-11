@@ -1,4 +1,5 @@
 import '../components/motion-backgrounds.js';
+import { createSubtitleLibrary } from '../components/subtitles.js';
 const WORKER_URL="https://video-radar-api.bahmetevdanil2005.workers.dev";
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function wav(b64){const s=atob(b64),d=new Uint8Array(s.length);for(let i=0;i<s.length;i++)d[i]=s.charCodeAt(i);const b=new ArrayBuffer(44+d.length),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i));};w(0,"RIFF");v.setUint32(4,36+d.length,true);w(8,"WAVE");w(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,24000,true);v.setUint32(28,48000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,d.length,true);new Uint8Array(b,44).set(d);return new Blob([b],{type:"audio/wav"});}
@@ -43,6 +44,7 @@ export function render(){
   scene.libraryImage=makeLibraryImage(template,lib);
   scene.libraryName=template.name;
  }
+ const subtitleCssReady=fetch(new URL("../../styles/library.css",import.meta.url)).then(r=>{if(!r.ok)throw Error("Не удалось загрузить стили библиотеки субтитров");return r.text();});
  const selectedBg=()=>localStorage.getItem("clipsvi-selected-background");
  const selectedSub=()=>Math.max(1,Math.min(8,Number(localStorage.getItem("clipsvi-selected-subtitle")||choose(8)+1)));
  function resize(){const fmt=$("[data-format]").value.split(":").map(Number);canvas.width=fmt[0]>fmt[1]?1280:fmt[0]===fmt[1]?900:720;canvas.height=fmt[0]>fmt[1]?720:fmt[0]===fmt[1]?900:1280;bgStates.clear();}
@@ -60,73 +62,48 @@ export function render(){
    const marked=match[1].trim().toLocaleUpperCase("ru-RU").replace(/[^\p{L}\p{N}\s—-]/gu,"").trim().split(/\s+/u).filter(Boolean);
    for(const target of marked){const found=words.findIndex((word,i)=>i>=cursor&&word===target);if(found>=0){keywords.push(found);cursor=found+1;}}
   }
-  scene.subtitle={words,keywords,preset:scene.subtitle?.preset||index%8+1,accent:scene.subtitle?.accent||index%11+1};
+  scene.subtitle={words,keywords,preset:scene.subtitle?.preset||Number(localStorage.getItem("clipsvi-selected-subtitle")||index%8+1),accent:scene.subtitle?.accent||index%11+1,images:[]};
+  scene.subtitle.images=words.map(word=>makeLibrarySubtitleImage(word,scene.subtitle.preset));
+ }
+ function makeLibrarySubtitleImage(word,preset){
+  const img=new Image();
+  img._ready=false;
+  subtitleCssReady.then(css=>{
+   const safe=css.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+   const markup='<div xmlns="http://www.w3.org/1999/xhtml" class="subtitle-demo anim-'+preset+'" style="width:720px;height:150px;padding:0;background:transparent"><div class="subtitle-line" style="font-size:58px;line-height:1.2"><span class="subtitle-word" style="animation-delay:-1s;opacity:1">'+esc(word)+'</span></div></div>';
+   const svg='<svg xmlns="http://www.w3.org/2000/svg" width="720" height="150"><foreignObject width="720" height="150"><div xmlns="http://www.w3.org/1999/xhtml"><style>'+safe+'</style>'+markup+'</div></foreignObject></svg>';
+   const url=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml;charset=utf-8"}));
+   img.onload=()=>{img._ready=true;URL.revokeObjectURL(url);if(root.isConnected)drawAt(position);};
+   img.onerror=()=>URL.revokeObjectURL(url);
+   img.src=url;
+  }).catch(e=>say(e.message||"Не удалось загрузить стили субтитров.",true));
+  return img;
  }
  function drawSubtitle(scene,localSeconds){
   const data=scene.subtitle;if(!data?.words?.length)return;
-  const w=canvas.width,h=canvas.height,scale=w/720;
-  const fontSize=Math.max(30,Math.min(66*scale,w*.092,h*.052));
-  const gap=fontSize*.34,sceneDuration=duration/scenes.length;
+  const w=canvas.width,h=canvas.height,sceneDuration=duration/scenes.length;
   const wordDuration=sceneDuration/data.words.length;
   const wordIndex=Math.min(data.words.length-1,Math.floor(Math.max(0,localSeconds)/wordDuration));
-  const word=data.words[wordIndex];
-  const progress=easeOut((localSeconds-wordIndex*wordDuration)/Math.min(.13,wordDuration*.45));
-  const accent=data.accent;
-  ctx.save();ctx.textAlign="center";ctx.textBaseline="middle";
-  ctx.font="900 "+fontSize+"px Montserrat,Arial,sans-serif";
-  const textWidth=ctx.measureText(word).width;
-  const x=w/2,y=h*.79,pad=fontSize*.18;
-  const navy="#102b55",deep="#0a1d3b",mid="#234b7d";
-  ctx.globalAlpha=progress;ctx.translate(x,y);
-  const preset=data.preset;
-  if(preset===1)ctx.translate(0,(1-progress)*fontSize*.24);
-  if(preset===2)ctx.scale(.72+.28*progress,.72+.28*progress);
-  if(preset===3){ctx.scale(1.08-.08*progress,1.08-.08*progress);if("filter"in ctx)ctx.filter="blur("+(1-progress)*fontSize*.07+"px)";}
-  if(preset===4)ctx.scale(1,Math.max(.015,Math.abs(Math.cos((1-progress)*Math.PI/2))));
-  if(preset===5)ctx.translate(0,-(1-progress)*fontSize*.3);
-  if(preset===6)ctx.scale(Math.max(.015,Math.abs(Math.cos((1-progress)*Math.PI/2))),1);
-  if(preset===7){ctx.scale(1.22-.22*progress,1.22-.22*progress);if("filter"in ctx)ctx.filter="blur("+(1-progress)*fontSize*.05+"px)";}
-  if(preset===8){ctx.translate(0,-(1-progress)*fontSize*.38);ctx.scale(1,1.18-.18*progress);}
-  ctx.shadowColor="rgba(10,29,59,.18)";ctx.shadowBlur=fontSize*.09;ctx.shadowOffsetY=fontSize*.035;
-  ctx.fillStyle=navy;
-  if(!data.keywords?.includes(wordIndex)){
-   ctx.fillText(word,0,0);
-  }else if(accent===1){
-   ctx.fillText(word,0,0);
-   ctx.shadowBlur=0;ctx.strokeStyle=navy;ctx.lineWidth=Math.max(2,fontSize*.055);
-   ctx.beginPath();ctx.moveTo(-textWidth/2,y===0?0:fontSize*.58);ctx.lineTo(textWidth/2,fontSize*.58);ctx.stroke();
-  }else if(accent===2){
-   const grad=ctx.createLinearGradient(-textWidth/2,0,textWidth/2,0);
-   grad.addColorStop(0,deep);grad.addColorStop(.5,"#315d91");grad.addColorStop(1,deep);
-   ctx.fillStyle=grad;ctx.fillText(word,0,0);
-  }else if(accent===3){
-   ctx.shadowColor="rgba(16,43,85,.42)";ctx.shadowBlur=fontSize*.25;ctx.fillText(word,0,0);
-  }else if(accent===4){
-   ctx.shadowBlur=0;ctx.fillStyle="rgba(35,75,125,.16)";
-   ctx.fillRect(-textWidth/2-pad,-fontSize*.52,textWidth+pad*2,fontSize*1.04);
-   ctx.fillStyle=navy;ctx.fillText(word,0,0);
-  }else if(accent===5){
-   ctx.translate(0,-fontSize*.05*progress);ctx.scale(1+.035*progress,1+.035*progress);
-   ctx.fillText(word,0,0);
-  }else if(accent===6){
-   ctx.fillText(word,0,0);ctx.shadowBlur=0;ctx.strokeStyle=mid;ctx.lineWidth=Math.max(2,fontSize*.045);
-   const half=textWidth/2+pad,top=-fontSize*.53,bottom=fontSize*.53,arm=fontSize*.18;
-   ctx.beginPath();ctx.moveTo(-half+arm,top);ctx.lineTo(-half,top);ctx.lineTo(-half,bottom);ctx.lineTo(-half+arm,bottom);ctx.moveTo(half-arm,top);ctx.lineTo(half,top);ctx.lineTo(half,bottom);ctx.lineTo(half-arm,bottom);ctx.stroke();
-  }else if(accent===7){
-   ctx.fillText(word,0,0);ctx.shadowBlur=0;ctx.strokeStyle="#ffffff";ctx.lineWidth=Math.max(3,fontSize*.075);
-   const half=textWidth/2+pad*1.1,top=-fontSize*.58,bottom=fontSize*.58;
-   ctx.beginPath();ctx.roundRect(-half,top,textWidth+pad*2.2,bottom-top,fontSize*1.16);ctx.stroke();
-  }else if(accent===8){
-   ctx.shadowBlur=0;ctx.fillStyle="#ffffff";
-   ctx.beginPath();ctx.roundRect(-textWidth/2-pad,-fontSize*.48,textWidth+pad*2,fontSize*.96,fontSize*.48);ctx.fill();
-   ctx.fillStyle="#0a0d13";ctx.fillText(word,0,0);
-  }else if(accent===9||accent===10||accent===11){
-   ctx.fillText(word,0,0);ctx.shadowBlur=0;const rays=12,inner=textWidth/2+pad*2,outer=inner+fontSize*.45;
-   ctx.strokeStyle="#ffffff";ctx.lineWidth=Math.max(2,fontSize*.035);ctx.lineCap="round";
-   for(let i=0;i<rays;i++){const a=(Math.PI*2*i/rays)+(accent===11?localSeconds*.22:0);ctx.beginPath();ctx.moveTo(Math.cos(a)*inner,Math.sin(a)*inner);ctx.lineTo(Math.cos(a)*outer,Math.sin(a)*outer);ctx.stroke();}
-  }else{
-   ctx.fillText(word,0,0);
+  const word=data.words[wordIndex],isAccent=data.keywords?.includes(wordIndex);
+  if(!isAccent){
+   const img=data.images?.[wordIndex];
+   if(img?._ready){const targetW=Math.min(w*.9,Math.max(120,w*.9)),targetH=targetW*150/720;ctx.drawImage(img,(w-targetW)/2,h*.79-targetH/2,targetW,targetH);}
+   return;
   }
+  const fontSize=Math.max(30,Math.min(66*(w/720),w*.092,h*.052)),pad=fontSize*.18;
+  ctx.save();ctx.textAlign="center";ctx.textBaseline="middle";ctx.font="900 "+fontSize+"px Montserrat,Arial,sans-serif";
+  const textWidth=ctx.measureText(word).width,x=w/2,y=h*.79,accent=data.accent;
+  const navy="#102b55",deep="#0a1d3b",mid="#234b7d";
+  ctx.translate(x,y);ctx.shadowColor="rgba(10,29,59,.18)";ctx.shadowBlur=fontSize*.09;ctx.shadowOffsetY=fontSize*.035;ctx.fillStyle=navy;
+  if(accent===1){ctx.fillText(word,0,0);ctx.shadowBlur=0;ctx.strokeStyle=navy;ctx.lineWidth=Math.max(2,fontSize*.055);ctx.beginPath();ctx.moveTo(-textWidth/2,fontSize*.58);ctx.lineTo(textWidth/2,fontSize*.58);ctx.stroke();}
+  else if(accent===2){const grad=ctx.createLinearGradient(-textWidth/2,0,textWidth/2,0);grad.addColorStop(0,deep);grad.addColorStop(.5,"#315d91");grad.addColorStop(1,deep);ctx.fillStyle=grad;ctx.fillText(word,0,0);}
+  else if(accent===3){ctx.shadowColor="rgba(16,43,85,.42)";ctx.shadowBlur=fontSize*.25;ctx.fillText(word,0,0);}
+  else if(accent===4){ctx.shadowBlur=0;ctx.fillStyle="rgba(35,75,125,.16)";ctx.fillRect(-textWidth/2-pad,-fontSize*.52,textWidth+pad*2,fontSize*1.04);ctx.fillStyle=navy;ctx.fillText(word,0,0);}
+  else if(accent===5){ctx.translate(0,-fontSize*.05);ctx.scale(1.035,1.035);ctx.fillText(word,0,0);}
+  else if(accent===6){ctx.fillText(word,0,0);ctx.shadowBlur=0;ctx.strokeStyle=mid;ctx.lineWidth=Math.max(2,fontSize*.045);const half=textWidth/2+pad,top=-fontSize*.53,bottom=fontSize*.53,arm=fontSize*.18;ctx.beginPath();ctx.moveTo(-half+arm,top);ctx.lineTo(-half,top);ctx.lineTo(-half,bottom);ctx.lineTo(-half+arm,bottom);ctx.moveTo(half-arm,top);ctx.lineTo(half,top);ctx.lineTo(half,bottom);ctx.lineTo(half-arm,bottom);ctx.stroke();}
+  else if(accent===7){ctx.fillText(word,0,0);ctx.shadowBlur=0;ctx.strokeStyle="#fff";ctx.lineWidth=Math.max(3,fontSize*.075);const half=textWidth/2+pad*1.1;ctx.beginPath();ctx.roundRect(-half,-fontSize*.58,textWidth+pad*2.2,fontSize*1.16,fontSize*1.16);ctx.stroke();}
+  else if(accent===8){ctx.shadowBlur=0;ctx.fillStyle="#fff";ctx.beginPath();ctx.roundRect(-textWidth/2-pad,-fontSize*.48,textWidth+pad*2,fontSize*.96,fontSize*.48);ctx.fill();ctx.fillStyle="#0a0d13";ctx.fillText(word,0,0);}
+  else{ctx.fillText(word,0,0);ctx.shadowBlur=0;const rays=12,inner=textWidth/2+pad*2,outer=inner+fontSize*.45;ctx.strokeStyle="#fff";ctx.lineWidth=Math.max(2,fontSize*.035);ctx.lineCap="round";for(let i=0;i<rays;i++){const a=Math.PI*2*i/rays+(accent===11?localSeconds*.22:0);ctx.beginPath();ctx.moveTo(Math.cos(a)*inner,Math.sin(a)*inner);ctx.lineTo(Math.cos(a)*outer,Math.sin(a)*outer);ctx.stroke();}}
   ctx.restore();
  }
  function drawVisualElement(scene){const img=scene.libraryImage;if(img?.complete&&img.naturalWidth){const maxW=canvas.width*.82,maxH=canvas.height*.34,ratio=Math.min(maxW/img.naturalWidth,maxH/img.naturalHeight),w=img.naturalWidth*ratio,h=img.naturalHeight*ratio;ctx.drawImage(img,(canvas.width-w)/2,canvas.height*.13,w,h);}if(scene.logoSrc){const logo=new Image();if(!scene._logoImage){scene._logoImage=logo;logo.onload=()=>drawAt(position);logo.src=scene.logoSrc;}if(scene._logoImage.complete&&scene._logoImage.naturalWidth){const size=canvas.width*.16;ctx.drawImage(scene._logoImage,(canvas.width-size)/2,canvas.height*.13,size,size);}}if(scene.iconId){const player=scene._iconPlayer,iconCanvas=player?.shadowRoot?.querySelector("canvas")||player?.dotLottie?.canvas;if(iconCanvas){const size=canvas.width*.24;ctx.drawImage(iconCanvas,(canvas.width-size)/2,canvas.height*.13,size,size);}else{ctx.save();ctx.fillStyle="#102b55";ctx.font="900 "+Math.round(canvas.width*.07)+"px Montserrat,Arial";ctx.textAlign="center";ctx.fillText(scene.iconName||"ICON",canvas.width/2,canvas.height*.25);ctx.restore();}}}
@@ -174,7 +151,23 @@ export function render(){
   if(editorTab==="background"){
    (api?.names||[]).forEach((name,i)=>add(assetCard(name,"background",i+14,makeBackgroundThumb(i))));
   }else if(editorTab==="subtitle"){
-   for(let i=1;i<=8;i++){const card=document.createElement("button");card.type="button";card.className="scene-editor-option subtitle-card";card.innerHTML='<span class="subtitle-card-number">'+String(i).padStart(2,"0")+'</span><span class="subtitle-demo anim-'+i+'"><span class="subtitle-line"><span class="subtitle-word" style="animation-delay:0s">ПРИМЕР</span></span></span><b>Стиль '+i+'</b>';card.addEventListener("click",()=>{grid.querySelectorAll(".is-picked").forEach(n=>n.classList.remove("is-picked"));card.classList.add("is-picked");editorChoice={kind:"subtitle",value:i,label:"Стиль "+i};$("[data-editor-status]").textContent="Выбрано: стиль "+i;drawEditorPreview();});add(card);}
+   const source=document.createElement("div");
+   createSubtitleLibrary(source);
+   const originals=[...source.querySelectorAll(".subtitle-card")];
+   originals.forEach((original,i)=>{
+    original.click();
+    const card=original.cloneNode(true);
+    card.classList.add("scene-editor-option");
+    card.addEventListener("click",()=>{
+     grid.querySelectorAll(".is-picked").forEach(n=>n.classList.remove("is-picked"));
+     card.classList.add("is-picked");
+     editorChoice={kind:"subtitle",value:i+1,label:"Стиль "+(i+1)};
+     $(" [data-editor-status]".trim()).textContent="Выбрано: стиль "+(i+1);
+     drawEditorPreview();
+    });
+    add(card);
+   });
+   source.querySelectorAll(".subtitle-card").forEach(card=>card.click());
   }else if(editorTab==="accent"){
    const names=["Линия со свечением","Градиентный текст","Неоновое свечение","Маркер сбоку","Объёмный Pop","Мягкие скобки","Кольцо","Заливка цветом","Классические лучи","Лучи со свечением","Вращающиеся лучи"];
    names.forEach((name,i)=>{const card=document.createElement("div");card.className="accent-card kw-"+(i+1)+" scene-editor-option";card.innerHTML='<span class="kw-text">КЛЮЧЕВОЕ</span><b>'+esc(name)+'</b>';card.addEventListener("click",()=>{grid.querySelectorAll(".is-picked").forEach(n=>n.classList.remove("is-picked"));card.classList.add("is-picked");card.classList.add("is-selected");editorChoice={kind:"accent",value:i+1,label:name};$("[data-editor-status]").textContent="Выбрано: "+name;drawEditorPreview();});add(card);});
