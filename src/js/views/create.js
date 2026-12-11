@@ -55,7 +55,7 @@ export function render(){
   const name=scene.aiVisualName,template=(lib.templates||[]).find(t=>t.name===name);
   if(!template)return false;
   const html=applyLibrarySlots(template.html,scene.aiVisualSlots||[]);
-  scene.libraryImage=null;scene.libraryHtml=null;scene.libraryName=template.name;scene.libraryTemplate=template.name;scene.visualType="infographic";return true;
+  scene.libraryImage=null;scene.libraryHtml=html;scene.libraryName=template.name;scene.libraryTemplate=template.name;scene.visualType="infographic";return true;
  }
  function applyLibrarySlots(html,values){
   if(!Array.isArray(values)||!values.length)return html;
