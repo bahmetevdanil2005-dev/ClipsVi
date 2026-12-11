@@ -8,15 +8,27 @@ const cors=env=>({"Access-Control-Allow-Origin":"*","Access-Control-Allow-Method
 const json=(data,status,env)=>new Response(JSON.stringify(data),{status,headers:cors(env)});
 const text=d=>(d?.candidates?.[0]?.content?.parts||[]).map(p=>p.text||"").join("").trim();
 async function requestGemini(models,body,env){
- let errors=[];
+ let errors=[],quotaRetry="";
  for(const model of [...new Set(models.filter(Boolean))]){
   try{
    const r=await fetch(API+model+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":env.GEMINI_API_KEY},body:JSON.stringify(body),signal:AbortSignal.timeout(90000)});
    const d=await r.json().catch(()=>({}));
    if(r.ok)return {data:d,model};
-   errors.push(model+" HTTP "+r.status+": "+(d.error?.message||"ошибка"));
+   const message=String(d.error?.message||"ошибка");
+   if(r.status===429&&/quota exceeded|free_tier_requests|requests per day limit/i.test(message)){
+    const retry=message.match(/retry in ([^.;]+)/i);
+    if(retry&&!quotaRetry)quotaRetry=retry[1].trim();
+    errors.push(model+" HTTP 429: дневная квота исчерпана");
+   }else{
+    errors.push(model+" HTTP "+r.status+": "+message);
+   }
    if([401,403].includes(r.status))break;
   }catch(e){errors.push(model+": "+String(e.message||e));}
+ }
+ if(errors.some(x=>x.includes("дневная квота исчерпана"))){
+  const err=new Error("Исчерпан дневной лимит бесплатных запросов Gemini."+ (quotaRetry?" Повторите попытку через "+quotaRetry+".":" Попробуйте позже или подключите оплату в Google AI Studio."));
+  err.status=429;
+  throw err;
  }
  throw new Error(errors.join(" | ")||"Gemini недоступен");
 }
@@ -121,5 +133,5 @@ export default {async fetch(request,env){
  if(request.method!=="POST")return json({error:"Нужен POST"},405,env);
  if(!env.GEMINI_API_KEY)return json({error:"В Cloudflare не задан Secret GEMINI_API_KEY"},500,env);
  try{const body=await request.json();return json(path==="/script"?await script(body,env):path==="/tts"?await tts(body,env):await align(body,env),200,env);}
- catch(e){return json({error:String(e.message||e).slice(0,1000)},502,env);}
+ catch(e){return json({error:String(e.message||e).slice(0,300)},Number(e.status)||502,env);}
 }};
