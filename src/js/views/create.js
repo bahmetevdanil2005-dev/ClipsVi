@@ -53,42 +53,38 @@ export function render(){
  const subtitleStop=new Set("это этот эта эти того что чтобы если когда также очень один одна одно они она оно его её их для при как или но уже еще ещё где всех всего быть был была были есть нет можно нужно такой такая такие потому после перед между через будет будут".split(" "));
  const easeOut=t=>1-Math.pow(1-Math.max(0,Math.min(1,t)),3);
  function makeSceneSubtitle(scene,index){
-  const raw=String(scene.text);
-  const matches=[...raw.matchAll(/\[([^\]]+)\]/g)];
-  const clean=raw.replace(/\[([^\]]+)\]/g,"$1");
-  const words=clean.toLocaleUpperCase("ru-RU").replace(/[^\p{L}\p{N}\s—-]/gu,"").trim().split(/\s+/u).filter(Boolean);
-  const keywords=[];let cursor=0;
-  for(const match of matches){
-   const marked=match[1].trim().toLocaleUpperCase("ru-RU").replace(/[^\p{L}\p{N}\s—-]/gu,"").trim().split(/\s+/u).filter(Boolean);
-   for(const target of marked){const found=words.findIndex((word,i)=>i>=cursor&&word===target);if(found>=0){keywords.push(found);cursor=found+1;}}
-  }
-  scene.subtitle={words,keywords,preset:scene.subtitle?.preset||Number(localStorage.getItem("clipsvi-selected-subtitle")||index%8+1),accent:scene.subtitle?.accent||index%11+1,images:[]};
-  scene.subtitle.images=words.map(word=>makeLibrarySubtitleImage(word,scene.subtitle.preset));
+  const raw=String(scene.text),matches=[...raw.matchAll(/\[([^\]]+)\]/g)],clean=raw.replace(/\[([^\]]+)\]/g,"$1");
+  const words=clean.toLocaleUpperCase("ru-RU").replace(/[^\p{L}\p{N}\s—-]/gu,"").trim().split(/\s+/u).filter(Boolean),keywords=[];let cursor=0;
+  for(const match of matches){const marked=match[1].trim().toLocaleUpperCase("ru-RU").replace(/[^\p{L}\p{N}\s—-]/gu,"").trim().split(/\s+/u).filter(Boolean);for(const target of marked){const found=words.findIndex((word,i)=>i>=cursor&&word===target);if(found>=0){keywords.push(found);cursor=found+1;}}}
+  scene.subtitle={words,keywords,preset:scene.subtitle?.preset||Number(localStorage.getItem("clipsvi-selected-subtitle")||index%8+1),accent:scene.subtitle?.accent||index%11+1};
  }
- function makeLibrarySubtitleImage(word,preset){
-  const img=new Image();
-  img._ready=false;
-  subtitleCssReady.then(css=>{
-   const safe=css.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-   const markup='<div xmlns="http://www.w3.org/1999/xhtml" class="subtitle-demo anim-'+preset+'" style="width:720px;height:150px;padding:0;background:transparent;font-family:Montserrat,Arial,sans-serif"><div class="subtitle-line" style="font-family:Montserrat,Arial,sans-serif;font-size:58px;line-height:1.2"><span class="subtitle-word" style="font-family:Montserrat,Arial,sans-serif;animation-delay:-1s;opacity:1">'+esc(word)+'</span></div></div>';
-   const svg='<svg xmlns="http://www.w3.org/2000/svg" width="720" height="150"><foreignObject width="720" height="150"><div xmlns="http://www.w3.org/1999/xhtml"><style>'+safe+'</style>'+markup+'</div></foreignObject></svg>';
-   const url=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml;charset=utf-8"}));
-   img.onload=()=>{img._ready=true;URL.revokeObjectURL(url);if(root.isConnected)drawAt(position);};
-   img.onerror=()=>URL.revokeObjectURL(url);
-   img.src=url;
-  }).catch(e=>say(e.message||"Не удалось загрузить стили субтитров.",true));
-  return img;
+ // Animation timing and transforms mirror the eight subtitle presets in library.css.
+ function drawLibrarySubtitleWord(word,preset,progress,x,y,fontSize){
+  const p=easeOut(progress);ctx.save();ctx.translate(x,y);
+  let alpha=1,sx=1,sy=1,dy=0,rx=0,ry=0,blur=0;
+  if(preset===1){alpha=p;dy=(1-p)*20*(fontSize/58);}
+  else if(preset===2){alpha=p;sx=sy=.5+.5*p;}
+  else if(preset===3){alpha=p;sx=sy=1.1-.1*p;blur=(1-p)*10*(fontSize/58);}
+  else if(preset===4){alpha=p;rx=(1-p)*Math.PI/2;}
+  else if(preset===5){alpha=p;dy=-(1-p)*30*(fontSize/58);}
+  else if(preset===6){alpha=p;ry=(1-p)*Math.PI/2;}
+  else if(preset===7){alpha=p;sx=sy=1.5-.5*p;blur=(1-p)*5*(fontSize/58);}
+  else if(preset===8){alpha=p;dy=-(1-p)*50*(fontSize/58);sy=1.5-.5*p;}
+  ctx.globalAlpha=alpha;ctx.translate(0,dy);
+  if(rx)ctx.transform(1,0,0,Math.cos(rx),0,0);
+  if(ry)ctx.transform(Math.cos(ry),0,0,1,0,0);
+  ctx.scale(sx,sy);ctx.font="800 "+fontSize+"px Montserrat,Arial,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#000000";
+  if(blur>0&&"filter" in ctx)ctx.filter="blur("+blur+"px)";
+  ctx.fillText(word,0,0);ctx.restore();
  }
  function drawSubtitle(scene,localSeconds){
   const data=scene.subtitle;if(!data?.words?.length)return;
-  const w=canvas.width,h=canvas.height,sceneDuration=duration/scenes.length;
-  const wordDuration=sceneDuration/data.words.length;
-  const wordIndex=Math.min(data.words.length-1,Math.floor(Math.max(0,localSeconds)/wordDuration));
-  const word=data.words[wordIndex],isAccent=data.keywords?.includes(wordIndex);
+  const w=canvas.width,h=canvas.height,sceneDuration=duration/scenes.length,wordDuration=sceneDuration/data.words.length;
+  const wordIndex=Math.min(data.words.length-1,Math.floor(Math.max(0,localSeconds)/wordDuration)),word=data.words[wordIndex],isAccent=data.keywords?.includes(wordIndex);
   if(!isAccent){
-   const img=data.images?.[wordIndex];
-   if(img?._ready){const targetW=Math.min(w*.9,Math.max(120,w*.9)),targetH=targetW*150/720;ctx.drawImage(img,(w-targetW)/2,h*.79-targetH/2,targetW,targetH);}
-   return;
+   const fontSize=Math.max(30,Math.min(66*(w/720),w*.092,h*.052)),durations=[.5,.6,.6,.5,.5,.5,.5,.4],animationDuration=durations[data.preset-1]||.5;
+   const elapsed=Math.max(0,localSeconds-wordIndex*wordDuration);
+   drawLibrarySubtitleWord(word,data.preset,Math.min(1,elapsed/animationDuration),w/2,h*.79,fontSize);return;
   }
   const fontSize=Math.max(30,Math.min(66*(w/720),w*.092,h*.052)),pad=fontSize*.18;
   ctx.save();ctx.textAlign="center";ctx.textBaseline="middle";ctx.font="900 "+fontSize+"px Montserrat,Arial,sans-serif";
