@@ -32,6 +32,16 @@ export function render(){
  function addAssetFrame(key,url){const frame=document.createElement("iframe");frame.title=key;frame.tabIndex=-1;frame.style.cssText="position:fixed;left:-12000px;top:0;width:1200px;height:1200px;opacity:0;pointer-events:none;border:0";frame.src=new URL(url,import.meta.url).href;document.body.appendChild(frame);assetFrames[key]=frame;return new Promise(resolve=>{frame.addEventListener("load",()=>resolve(frame),{once:true});setTimeout(()=>resolve(frame),10000);});}
  const uiReady=addAssetFrame("ui","../../../ui-reference.html");
  const logoReady=addAssetFrame("logos","../../../logos-reference.html");
+ function makeLibraryThumbnail(template,lib){
+  if(!template||!lib)return null;
+  const stage=document.createElement("div");stage.className="stage";
+  stage.style.cssText="--h:"+(template.h||400)+"px;width:640px;height:400px;min-width:0;aspect-ratio:auto;display:grid;place-items:center;overflow:hidden;background:transparent;";
+  stage.innerHTML=template.html||"";
+  stage.querySelectorAll(".n[data-to]").forEach(el=>{const d=el.dataset,dec=Number(d.dec||0),value=Number(d.to||0),formatted=d.pad?String(Math.round(value)).padStart(2,"0"):(d.pre||"")+value.toLocaleString("ru-RU",{minimumFractionDigits:dec,maximumFractionDigits:dec})+(d.suf||"");el.textContent=formatted;});
+  stage.querySelectorAll(".ty[data-t]").forEach(el=>{el.textContent=el.dataset.t||"";el.classList.add("on","done");});
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xhtml="http://www.w3.org/1999/xhtml" width="640" height="400"><foreignObject x="0" y="0" width="640" height="400"><xhtml:div xmlns:xhtml="http://www.w3.org/1999/xhtml" style="width:640px;height:400px;overflow:hidden;background:transparent"><xhtml:style>'+String(lib.css||"")+'</xhtml:style>'+stage.outerHTML+'</xhtml:div></foreignObject></svg>';
+  const img=new Image();img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);return img;
+ }
  function assetWords(value){
   return String(value||"").toLowerCase().replace(/ё/g,"е").replace(/[^a-zа-я0-9]+/gi," ").split(/\s+/).filter(x=>x.length>2&&!/^(это|как|для|или|при|что|его|они|она|этот|этой|также|когда|если|уже|все|всех|the|and|for|with|from)$/.test(x)).map(x=>x.replace(/(иями|ями|ами|ого|ему|ому|ыми|ими|ая|яя|ое|ее|ые|ие|ый|ий|ой|ам|ям|ах|ях|ов|ев|ей|ом|ем|а|я|ы|и|у|ю|е)$/,""));
  }
@@ -120,6 +130,7 @@ export function render(){
   }
   stage.dataset.clipsviScene=String(index);
   doc.body.appendChild(stage);
+  if(doc.fonts?.ready)await doc.fonts.ready;
   scene._renderFrame=frame;scene._renderStage=stage;scene._renderDoc=doc;scene._renderCanvas=null;scene._renderedAt=0;scene._rendering=false;scene._active=false;
   stage.querySelectorAll("*").forEach(el=>{el.style.animationPlayState="paused";});
   stage.style.animationPlayState="paused";
@@ -379,7 +390,7 @@ export function render(){
    const names=["Линия со свечением","Градиентный текст","Неоновое свечение","Маркер сбоку","Объёмный Pop","Мягкие скобки","Кольцо","Заливка цветом","Классические лучи","Лучи со свечением","Вращающиеся лучи"];
    names.forEach((name,i)=>{const card=document.createElement("div");card.className="accent-card kw-"+(i+1)+" scene-editor-option";card.innerHTML='<span class="kw-text">КЛЮЧЕВОЕ</span><b>'+esc(name)+'</b>';card.addEventListener("click",()=>{grid.querySelectorAll(".is-picked").forEach(n=>n.classList.remove("is-picked"));card.classList.add("is-picked");card.classList.add("is-selected");editorChoice={kind:"accent",value:i+1,label:name};$("[data-editor-status]").textContent="Выбрано: "+name;drawEditorPreview();});add(card);});
   }else if(editorTab==="infographic"){
-   const lib=window.__clipsviVisualLibrary;(lib?.templates||[]).forEach((t,i)=>{const img=makeLibraryImage(t,lib);const node=assetCard(t.name,"infographic",i,img);add(node);});
+   const lib=window.__clipsviVisualLibrary;(lib?.templates||[]).forEach((t,i)=>{const img=makeLibraryThumbnail(t,lib);const node=assetCard(t.name,"infographic",i,img);add(node);});
   }else if(editorTab==="ui"){
    const frame=await uiReady;const doc=frame?.contentDocument;const cards=[...(doc?.querySelectorAll(".stage")||[])];
    cards.forEach((stage,i)=>{const label=stage.querySelector(".label")?.textContent?.trim()||"UI "+(i+1);const clean=stage.cloneNode(true);clean.querySelector(".label")?.remove();const styles=[...(doc?.querySelectorAll("style")||[])].map(n=>n.textContent).join("\n");const preview=htmlToImage(clean.outerHTML,styles);preview.style.cssText="width:100%;height:100%;object-fit:contain;display:block";const node=assetCard(label,"ui",i,preview,{html:clean.outerHTML});add(node);});
@@ -405,7 +416,7 @@ export function render(){
   const selectedLogo=choice?.kind==="logo"?choice.src:scene.logoSrc;
   const selectedIcon=choice?.kind==="icon"?choice.src:scene.iconSrc;
   const started=performance.now();
-  const lib=window.__clipsviVisualLibrary;const visualImage=visual&&lib?makeLibraryImage(visual,lib):null;
+  const lib=window.__clipsviVisualLibrary;const visualImage=visual&&lib?makeLibraryThumbnail(visual,lib):null;
   const uiImage=selectedUi?htmlToImage(selectedUi,[...(assetFrames.ui?.contentDocument?.querySelectorAll("style")||[])].map(n=>n.textContent).join("\\n")):null;
   const bgState=api&&bg>=14?api.init(bg-14,w,h):null;
   function frame(now){
