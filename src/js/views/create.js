@@ -118,13 +118,13 @@ export function render(){
    const source=[...(doc?.querySelectorAll(".stage")||[])].find(x=>(x.querySelector(".label")?.textContent||"").trim()===scene.libraryName);
    if(!source)throw Error("Не найден оригинальный UI-компонент: "+(scene.libraryName||"без названия"));
    stage=source.cloneNode(true);stage.querySelector(".label")?.remove();
-   stage.style.cssText+=";width:250px;height:250px;min-width:250px;aspect-ratio:1/1;margin:0;flex:none;transform:none";
+   stage.style.cssText+=";width:250px;height:250px;min-width:250px;aspect-ratio:1/1;margin:0;flex:none;transform:none;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;padding:0!important";
   }else{
    frame=libraryFrame;doc=frame?.contentDocument;
    const templateIndex=(lib.templates||[]).findIndex(x=>x.name===scene.libraryName);
    if(templateIndex<0)throw Error("Не найдена оригинальная инфографика: "+(scene.libraryName||"без названия"));
    stage=doc.createElement("div");stage.className="stage";
-   stage.style.cssText="width:640px;height:400px;min-width:640px;aspect-ratio:auto;margin:0;flex:none;overflow:hidden";
+   stage.style.cssText="width:640px;height:400px;min-width:640px;aspect-ratio:auto;margin:0;flex:none;overflow:hidden;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;padding:0!important";
    if(!lib.mount(stage,templateIndex,scene.libraryHtml||undefined))throw Error("Не удалось запустить оригинальную инфографику.");
    scene._libraryTemplateIndex=templateIndex;
   }
@@ -315,11 +315,10 @@ export function render(){
   if(kind==="ui"||kind==="infographic"){
    const shot=scene._renderCanvas;
    if(shot){
-    const maxW=canvas.width*.86,maxH=canvas.height*.38,ratio=Math.min(maxW/shot.width,maxH/shot.height);
+    const maxW=canvas.width*.94,maxH=canvas.height*.56,ratio=Math.min(maxW/shot.width,maxH/shot.height);
     const w=shot.width*ratio,h=shot.height*ratio;
-    ctx.drawImage(shot,(canvas.width-w)/2,canvas.height*.08,w,h);
+    ctx.drawImage(shot,(canvas.width-w)/2,canvas.height*.045,w,h);
    }
-   if(!scene._rendering&&Date.now()-(scene._renderedAt||0)>65)refreshOriginalLibraryFrame(scene);
   }
   if(scene.logoSrc){if(!scene._logoImage){const logo=new Image();logo.crossOrigin="anonymous";scene._logoImage=logo;logo.onload=()=>{cleanImageCache.delete(logo);drawAt(position);};logo.src=scene.logoSrc;}if(scene._logoImage.complete&&scene._logoImage.naturalWidth){const size=canvas.width*.16;drawCleanImage(scene._logoImage,(canvas.width-size)/2,canvas.height*.13,size,size);}}
   if(scene.iconId){const player=scene._iconPlayer,iconCanvas=player?.shadowRoot?.querySelector("canvas")||player?.dotLottie?.canvas;const size=canvas.width*.24;if(iconCanvas)drawCleanImage(iconCanvas,(canvas.width-size)/2,canvas.height*.13,size,size);}
