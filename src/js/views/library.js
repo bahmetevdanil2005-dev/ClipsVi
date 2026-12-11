@@ -4,7 +4,7 @@ const categories=[['backgrounds','Фоны','layers'],['subtitles','Субтит
 function attachOriginalBackgrounds(grid,section){
 const legacyBackgroundNames=["Сетка вниз","Лучи из центра","Точки вниз","Пульс из центра","Диагональные полосы","Плавный градиент","Матрица-лава","Точечная лава","Волновая матрица","Аврора-поток","Волновой перелив","Гиперпрыжок","Бинарный дождь","Линейный дождь"];
 const backgroundCanvases=[];
-let backgroundRunning=false;
+
 legacyBackgroundNames.forEach((name,index)=>{
  const card=document.createElement("article");card.className="background-card";card.dataset.backgroundIndex=String(index);card.tabIndex=0;card.setAttribute("role","button");card.setAttribute("aria-pressed","false");
  const stage=document.createElement("div");stage.className="background-stage s"+(index+1);
@@ -33,12 +33,12 @@ legacyBackgroundNames.forEach((name,index)=>{
 });
 
 function stopLegacyBackgroundCanvases(){
- backgroundRunning=false;
- backgroundCanvases.filter((canvas,index)=>index===canvasIndex).forEach(canvas=>{if(canvas._raf)cancelAnimationFrame(canvas._raf);canvas._raf=0;});
+ backgroundCanvases.forEach(canvas=>{canvas._active=false;if(canvas._raf)cancelAnimationFrame(canvas._raf);canvas._raf=0;});
 }
 function startLegacyBackgroundCanvases(canvasIndex){
- stopLegacyBackgroundCanvases();backgroundRunning=true;
- backgroundCanvases.filter((canvas,index)=>index===canvasIndex).forEach(canvas=>{
+ stopLegacyBackgroundCanvases();
+ const canvas=backgroundCanvases[canvasIndex];if(!canvas)return;canvas._active=true;
+ [canvas].forEach(canvas=>{
   const effect=Number(canvas.dataset.effect),ctx=canvas.getContext("2d");
   let w=1,h=1,dpr=1,t=0,stars=[],columns=[],lines=[];
   function resize(){
@@ -51,7 +51,7 @@ function startLegacyBackgroundCanvases(canvasIndex){
   resize();canvas._resize=resize;
   let lastFrame=0;
   function draw(now=0){
-   if(!backgroundRunning)return;
+   if(!canvas._active)return;
    if(now-lastFrame<33){canvas._raf=requestAnimationFrame(draw);return;}
    lastFrame=now;
    const c1="#2563eb",c2="#2563eb";
@@ -110,20 +110,20 @@ ClipViMotionBackgrounds.names.forEach((name,index)=>{
  stage.appendChild(label);card.appendChild(stage);grid.appendChild(card);motionLibraryCanvases.push(canvas);
 });
 function startMotionLibraryCanvases(activeIndex){
- stopMotionLibraryCanvases();backgroundRunning=true;
+ stopMotionLibraryCanvases();
  const palette=(()=>{try{return JSON.parse(localStorage.getItem("clipvi-video-palette")||"[]")}catch(_){return []}})();
  ClipViMotionBackgrounds.setPalette(palette);
- const canvas=motionLibraryCanvases[activeIndex];if(!canvas)return;
+ const canvas=motionLibraryCanvases[activeIndex];if(!canvas)return;canvas._active=true;
  const index=activeIndex;
  {const ctx=canvas.getContext("2d");let w=1,h=1,dpr=1,t=0,last=performance.now(),state=null;
   function resize(){const rect=canvas.parentElement.getBoundingClientRect();w=Math.max(1,rect.width);h=Math.max(1,rect.height);dpr=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);state=ClipViMotionBackgrounds.init(index,w,h);}
   resize();canvas._resize=resize;
-  function draw(now){if(!backgroundRunning)return;if(now-lastFrame<33){canvas._raf=requestAnimationFrame(draw);return;}const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;lastFrame=now;t+=dt;ClipViMotionBackgrounds.draw(index,ctx,w,h,t,dt,state);canvas._raf=requestAnimationFrame(draw);}
+  function draw(now){if(!canvas._active)return;if(now-lastFrame<33){canvas._raf=requestAnimationFrame(draw);return;}const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;lastFrame=now;t+=dt;ClipViMotionBackgrounds.draw(index,ctx,w,h,t,dt,state);canvas._raf=requestAnimationFrame(draw);}
   let lastFrame=0;
   canvas._raf=requestAnimationFrame(draw);
  }
 }
-function stopMotionLibraryCanvases(){motionLibraryCanvases.forEach(canvas=>{if(canvas._raf)cancelAnimationFrame(canvas._raf);canvas._raf=0;});}
+function stopMotionLibraryCanvases(){motionLibraryCanvases.forEach(canvas=>{canvas._active=false;if(canvas._raf)cancelAnimationFrame(canvas._raf);canvas._raf=0;});}
 function startBackgroundCanvases(index){
  stopBackgroundCanvases();
  if(!Number.isInteger(index)||index<0||index>=backgroundNames.length)return;
@@ -132,7 +132,7 @@ function startBackgroundCanvases(index){
 }
 function stopBackgroundCanvases(){stopLegacyBackgroundCanvases();stopMotionLibraryCanvases();}
 
-const handleResize=()=>{if(!backgroundRunning)return;backgroundCanvases.forEach(canvas=>{if(canvas._raf&&canvas._resize)canvas._resize();});motionLibraryCanvases.forEach(canvas=>{if(canvas._raf&&canvas._resize)canvas._resize();});};
+const handleResize=()=>{backgroundCanvases.concat(motionLibraryCanvases).forEach(canvas=>{if(canvas._active&&canvas._resize)canvas._resize();});};
 window.addEventListener('resize',handleResize);
 return {start:startBackgroundCanvases,stop:stopBackgroundCanvases,destroy(){stopBackgroundCanvases();window.removeEventListener('resize',handleResize);}};
 }
