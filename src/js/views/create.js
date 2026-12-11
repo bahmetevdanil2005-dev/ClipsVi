@@ -70,7 +70,7 @@ export function render(){
   img._ready=false;
   subtitleCssReady.then(css=>{
    const safe=css.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-   const markup='<div xmlns="http://www.w3.org/1999/xhtml" class="subtitle-demo anim-'+preset+'" style="width:720px;height:150px;padding:0;background:transparent"><div class="subtitle-line" style="font-size:58px;line-height:1.2"><span class="subtitle-word" style="animation-delay:-1s;opacity:1">'+esc(word)+'</span></div></div>';
+   const markup='<div xmlns="http://www.w3.org/1999/xhtml" class="subtitle-demo anim-'+preset+'" style="width:720px;height:150px;padding:0;background:transparent;font-family:Montserrat,Arial,sans-serif"><div class="subtitle-line" style="font-family:Montserrat,Arial,sans-serif;font-size:58px;line-height:1.2"><span class="subtitle-word" style="font-family:Montserrat,Arial,sans-serif;animation-delay:-1s;opacity:1">'+esc(word)+'</span></div></div>';
    const svg='<svg xmlns="http://www.w3.org/2000/svg" width="720" height="150"><foreignObject width="720" height="150"><div xmlns="http://www.w3.org/1999/xhtml"><style>'+safe+'</style>'+markup+'</div></foreignObject></svg>';
    const url=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml;charset=utf-8"}));
    img.onload=()=>{img._ready=true;URL.revokeObjectURL(url);if(root.isConnected)drawAt(position);};
