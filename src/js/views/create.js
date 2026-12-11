@@ -115,7 +115,7 @@ export function render(){
    if(templateIndex<0)throw Error("Не найдена оригинальная инфографика: "+(scene.libraryName||"без названия"));
    stage=doc.createElement("div");stage.className="stage";
    stage.style.cssText="width:640px;height:400px;min-width:640px;aspect-ratio:auto;margin:0;flex:none;overflow:hidden";
-   if(!lib.mount(stage,templateIndex))throw Error("Не удалось запустить оригинальную инфографику.");
+   if(!lib.mount(stage,templateIndex,scene.libraryHtml||undefined))throw Error("Не удалось запустить оригинальную инфографику.");
    scene._libraryTemplateIndex=templateIndex;
   }
   stage.dataset.clipsviScene=String(index);
