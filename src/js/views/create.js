@@ -181,19 +181,58 @@ export function render(){
   }
   if(!grid.children.length)grid.innerHTML='<p class="scene-editor-empty">В этой категории пока нет элементов.</p>';
  }
+ let editorPreviewFrame=0;
  function drawEditorPreview(){
+  cancelAnimationFrame(editorPreviewFrame);
   const c=$("[data-editor-canvas]"),cx=c.getContext("2d"),scene=scenes[editingScene];if(!scene)return;
-  const w=c.width,h=c.height;cx.clearRect(0,0,w,h);cx.fillStyle="#edf3fc";cx.fillRect(0,0,w,h);
-  const choice=editorChoice,api=window.ClipViMotionBackgrounds,bg=choice?.kind==="background"?choice.value:scene.bg;
-  try{if(api&&bg>=14){const st=api.init(bg-14,w,h);api.draw(bg-14,cx,w,h,1,.016,st);}}catch(e){}
-  const text=scene.subtitle.words?.[0]||"ПРЕДПРОСМОТР";cx.textAlign="center";cx.textBaseline="middle";cx.font="900 29px Montserrat,Arial";
+  const w=c.width,h=c.height,choice=editorChoice,api=window.ClipViMotionBackgrounds;
+  const bg=choice?.kind==="background"?choice.value:scene.bg;
+  const preset=choice?.kind==="subtitle"?choice.value:scene.subtitle.preset;
   const accent=choice?.kind==="accent"?choice.value:scene.subtitle.accent;
-  const isMarked=scene.subtitle.keywords?.includes(0);
-  cx.fillStyle="#102b55";if(isMarked){if(accent===7){cx.strokeStyle="#fff";cx.lineWidth=4;cx.beginPath();cx.roundRect(w/2-85,h*.76-24,170,48,25);cx.stroke();}else if(accent===8){cx.fillStyle="#fff";cx.fillRect(w/2-85,h*.76-24,170,48);cx.fillStyle="#0a0d13";}}
-  cx.fillText(text,w/2,h*.76);
-  if(choice?.kind==="infographic"){const img=makeLibraryImage(window.__clipsviVisualLibrary.templates[choice.value],window.__clipsviVisualLibrary);img.onload=()=>{cx.drawImage(img,24,70,w-48,190);};}
-  if(choice?.kind==="ui"&&choice.html){const lib=window.__clipsviVisualLibrary;const img=htmlToImage(choice.html);img.onload=()=>cx.drawImage(img,18,70,w-36,190);}
-  if(choice?.kind==="logo"&&choice.src){const img=new Image();img.onload=()=>cx.drawImage(img,w/2-35,h*.18,70,70);img.src=choice.src;}
+  const visual=choice?.kind==="infographic"?window.__clipsviVisualLibrary?.templates?.[choice.value]:null;
+  const selectedUi=choice?.kind==="ui"?choice.html:null;
+  const selectedLogo=choice?.kind==="logo"?choice.src:scene.logoSrc;
+  const selectedIcon=choice?.kind==="icon"?choice.src:scene.iconSrc;
+  const started=performance.now();
+  function frame(now){
+   if($("[data-editor]").hidden||!root.isConnected)return;
+   cx.clearRect(0,0,w,h);cx.fillStyle="#edf3fc";cx.fillRect(0,0,w,h);
+   try{if(api&&bg>=14){const st=api.init(bg-14,w,h);api.draw(bg-14,cx,w,h,(now-started)/1000,.016,st);}}catch(e){}
+   const lib=window.__clipsviVisualLibrary;
+   if(visual&&lib){const img=makeLibraryImage(visual,lib);if(img.complete&&img.naturalWidth)cx.drawImage(img,12,70,w-24,180);}
+   else if(scene.libraryImage?.complete&&scene.libraryImage.naturalWidth){cx.drawImage(scene.libraryImage,12,70,w-24,180);}
+   if(selectedUi){const img=htmlToImage(selectedUi,[...(assetFrames.ui?.contentDocument?.querySelectorAll("style")||[])].map(n=>n.textContent).join("\\n"));if(img.complete&&img.naturalWidth)cx.drawImage(img,12,70,w-24,180);}
+   const logo=selectedLogo;
+   if(logo){const img=scene._editorLogoImage||(scene._editorLogoImage=new Image());if(img.src!==logo){img.src=logo;img.onload=()=>drawEditorPreview();}if(img.complete&&img.naturalWidth)cx.drawImage(img,w/2-34,h*.16,68,68);}
+   const iconPlayer=choice?.kind==="icon"?null:scene._iconPlayer;
+   const iconCanvas=iconPlayer?.shadowRoot?.querySelector("canvas")||iconPlayer?.dotLottie?.canvas;
+   if(iconCanvas){const size=82;cx.drawImage(iconCanvas,w/2-size/2,h*.2,size,size);}
+   else if(selectedIcon){cx.fillStyle="#102b55";cx.font="900 22px Montserrat,Arial";cx.textAlign="center";cx.fillText(choice?.label||scene.iconName||"ICON",w/2,h*.28);}
+   const words=scene.subtitle.words||[],word=words[0]||"ПРЕДПРОСМОТР",isAccent=scene.subtitle.keywords?.includes(0);
+   const fontSize=29,progress=((now-started)%1800)/650;
+   if(isAccent){
+    cx.save();cx.textAlign="center";cx.textBaseline="middle";cx.font="900 "+fontSize+"px Montserrat,Arial";
+    const tw=cx.measureText(word).width,pad=fontSize*.18;cx.translate(w/2,h*.76);cx.fillStyle="#102b55";
+    if(accent===2){const g=cx.createLinearGradient(-tw/2,0,tw/2,0);g.addColorStop(0,"#0a1d3b");g.addColorStop(.5,"#315d91");g.addColorStop(1,"#0a1d3b");cx.fillStyle=g;}
+    if(accent===4){cx.fillStyle="rgba(35,75,125,.16)";cx.fillRect(-tw/2-pad,-fontSize*.52,tw+pad*2,fontSize*1.04);cx.fillStyle="#102b55";}
+    if(accent===7){cx.strokeStyle="#fff";cx.lineWidth=3;cx.beginPath();cx.roundRect(-tw/2-pad,-fontSize*.58,tw+pad*2,fontSize*1.16,fontSize*1.16);cx.stroke();}
+    if(accent===8){cx.fillStyle="#fff";cx.beginPath();cx.roundRect(-tw/2-pad,-fontSize*.48,tw+pad*2,fontSize*.96,fontSize*.48);cx.fill();cx.fillStyle="#0a0d13";}
+    cx.fillText(word,0,0);cx.restore();
+   }else{
+    const p=easeOut(Math.min(1,progress)),alpha=p;let sx=1,sy=1,dy=0,rx=0,ry=0;
+    if(preset===1)dy=(1-p)*10;
+    else if(preset===2)sx=sy=.5+.5*p;
+    else if(preset===3)sx=sy=1.1-.1*p;
+    else if(preset===4)rx=(1-p)*Math.PI/2;
+    else if(preset===5)dy=-(1-p)*15;
+    else if(preset===6)ry=(1-p)*Math.PI/2;
+    else if(preset===7)sx=sy=1.5-.5*p;
+    else if(preset===8){dy=-(1-p)*25;sy=1.5-.5*p;}
+    cx.save();cx.translate(w/2,h*.76+dy);cx.globalAlpha=alpha;cx.transform(Math.cos(ry)*sx,0,0,Math.cos(rx)*sy,0,0);cx.fillStyle="#000";cx.font="800 "+fontSize+"px Montserrat,Arial";cx.textAlign="center";cx.textBaseline="middle";cx.fillText(word,0,0);cx.restore();
+   }
+   editorPreviewFrame=requestAnimationFrame(frame);
+  }
+  editorPreviewFrame=requestAnimationFrame(frame);
  }
  function htmlToImage(html,cssText=""){const safeCss=String(cssText).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");const svg='<svg xmlns="http://www.w3.org/2000/svg" width="720" height="450"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" style="width:720px;height:450px;display:grid;place-items:center;overflow:hidden"><style>'+safeCss+'</style>'+html+'</div></foreignObject></svg>';const img=new Image();const url=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml;charset=utf-8"}));img.onload=()=>{URL.revokeObjectURL(url);if(root.isConnected)drawAt(position);};img.onerror=()=>URL.revokeObjectURL(url);img.src=url;return img;}
  $("[data-editor]").querySelectorAll("[data-editor-close]").forEach(b=>b.addEventListener("click",()=>{$("[data-editor]").hidden=true;}));
