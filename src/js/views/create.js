@@ -13,14 +13,32 @@ export function render(){
  <div class="create-library-info"><span>Оформление</span><b data-library>Автоматический подбор из библиотеки</b><small>Фоны и стиль субтитров подбираются автоматически для каждой сцены.</small></div>
  <button class="create-primary" data-script>Создать сценарий <span>→</span></button><button class="create-secondary" data-voice disabled>Сгенерировать озвучку отдельно</button><button class="create-secondary" data-video disabled>Собрать и скачать видео</button><p class="create-message" data-msg>Укажи тему, чтобы начать.</p></div>
  <div class="create-preview-column"><div class="create-preview"><canvas data-canvas width="720" height="1280"></canvas><div class="create-player" data-player><button type="button" data-play aria-label="Воспроизвести">▶</button><input data-seek type="range" min="0" max="1000" value="0" aria-label="Позиция видео"><span data-time>00:00 / 00:00</span></div></div><div class="create-script"><div class="create-script-head"><b>Сценарий</b><span data-count>Пока пусто</span></div><div data-segments class="create-segments"><p>Здесь появятся реплики.</p></div></div></div></div>`;
- const $=s=>root.querySelector(s),canvas=$("[data-canvas]"),ctx=canvas.getContext("2d",{alpha:false});
+ const $=s=>root.querySelector(s),canvas=$("[data-canvas]"),ctx=canvas.getContext("2d",{alpha:true});
  let result=null,audioUrl=null,voiceBlob=null,playTimer=0,playing=false,position=0,duration=30,scenes=[],bgStates=new Map(),lastFrame=0;
  const say=(t,err=false)=>{$("[data-msg]").textContent=t;$("[data-msg]").classList.toggle("is-error",err);};
 
  const libraryFrame=document.createElement("iframe");libraryFrame.setAttribute("aria-hidden","true");libraryFrame.tabIndex=-1;libraryFrame.style.cssText="position:fixed;left:-10000px;top:0;width:1200px;height:900px;opacity:0;pointer-events:none;border:0";libraryFrame.src=new URL("../../../infographic-reference.html",import.meta.url).href;document.body.appendChild(libraryFrame);
  const libraryReady=new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error("Не удалось загрузить библиотеку визуалов.")),12000);libraryFrame.addEventListener("load",()=>{clearTimeout(timer);const lib=libraryFrame.contentWindow?.clipviInfographicLibrary;if(!lib?.templates?.length){reject(Error("Библиотека визуалов не найдена."));return;}window.__clipsviVisualLibrary=lib;resolve(lib);},{once:true});});
  function makeLibraryImage(template,lib){const width=720,height=450;const safeCss=lib.css.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");const markup='<div xmlns="http://www.w3.org/1999/xhtml" class="stage" style="--h:'+template.h+';width:'+width+'px;height:'+height+'px;aspect-ratio:16/10;display:grid;place-items:center;overflow:hidden;background:transparent"><style>'+safeCss+'</style>'+template.html+'</div>';const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'" viewBox="0 0 '+width+' '+height+'"><foreignObject width="100%" height="100%">'+markup+'</foreignObject></svg>';const img=new Image();const objectUrl=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml;charset=utf-8"}));img.onload=()=>{URL.revokeObjectURL(objectUrl);if(root.isConnected&&result&&scenes.length)drawAt(position);};img.onerror=()=>{URL.revokeObjectURL(objectUrl);scene.libraryImageFailed=true;};img.src=objectUrl;return img;}
- function selectLibraryVisual(scene,index,lib){const templates=lib.templates;let pool=templates;if(scene.visual==="ui"){const ui=templates.filter(x=>/браузер|терминал|мессенджер|плеер|запрос к ai/i.test(x.name));if(ui.length)pool=ui;}else if(scene.visual==="icon"){const icons=templates.filter(x=>/икон|пункты|обозначения|факт|статус/i.test(x.name));if(icons.length)pool=icons;}else{const inf=templates.filter(x=>!/браузер|терминал|мессенджер|плеер|запрос к ai/i.test(x.name));if(inf.length)pool=inf;}const template=pool[(index*7+Math.floor(Math.random()*pool.length))%pool.length];scene.libraryImage=makeLibraryImage(template,lib);scene.libraryName=template.name;}
+ function selectLibraryVisual(scene,index,lib){
+  const text=scene.text.toLowerCase(),templates=lib.templates;
+  const rules=[
+   [/(сравн|до и после|раньше|теперь|\bvs\b)/i,/До \/ После|VS сравнение/],
+   [/(процент|%|рост|сниз|увелич|доля|выруч|доход|статист|цифр|числ|показател)/i,/Столбцы роста|Линия тренда|Рост %|Кольцо прогресса|Счётчик|Круговая доля/],
+   [/(деньги|рубл|цена|стоим|оплат|бюджет|плат[её]ж|покупк)/i,/Цена со скидкой|Платёжная карта|Операции/],
+   [/(время|год|месяц|день|час|секунд|дедлайн|срок)/i,/Таймер подробный|Таймер/],
+   [/(приложен|сервис|сайт|браузер|интерфейс|кнопк|экран|настройк|смартфон|телефон|платформ|аккаунт|поиск)/i,/Поиск в браузере|Уведомление|Запрос к AI/],
+   [/(этап|шаг|процесс|запуск|разработ|план|путь|задач)/i,/Дорожная карта|Шаги|Статус этапов|Чек-лист/],
+   [/(отзыв|оценк|рейтинг|клиент|пользоват|лайк|подписчик)/i,/Рейтинг|Отзыв|Лайки/],
+   [/(сообщен|чат|телеграм|письм|уведомлен)/i,/Уведомление|Запрос к AI/]
+  ];
+  let match=null;
+  for(const rule of rules){if(rule[0].test(text)){match=rule[1];break;}}
+  const pool=match?templates.filter(t=>match.test(t.name)):templates.filter(t=>/Знаете ли вы|Пункты|Уведомление|Шаги/.test(t.name));
+  const template=(pool.length?pool:templates)[index%(pool.length||templates.length)];
+  scene.libraryImage=makeLibraryImage(template,lib);
+  scene.libraryName=template.name;
+ }
  const selectedBg=()=>localStorage.getItem("clipsvi-selected-background");
  const selectedSub=()=>Math.max(1,Math.min(8,Number(localStorage.getItem("clipsvi-selected-subtitle")||choose(8)+1)));
  function resize(){const fmt=$("[data-format]").value.split(":").map(Number);canvas.width=fmt[0]>fmt[1]?1280:fmt[0]===fmt[1]?900:720;canvas.height=fmt[0]>fmt[1]?720:fmt[0]===fmt[1]?900:1280;bgStates.clear();}
@@ -31,55 +49,38 @@ export function render(){
  function readSubtitleLibraryCss(){
   const rules=[];
   for(const sheet of [...document.styleSheets]){try{for(const rule of [...sheet.cssRules])rules.push(rule.cssText);}catch{}}
-  subtitleLibraryCss=rules.filter(rule=>(/(^|[\s,{])(:root|\.subtitle-demo|\.subtitle-line|\.subtitle-word|\.anim-|\.accent-card|\.kw-|\.accent-rays)|@keyframes/.test(rule))).join("\n");
+  subtitleLibraryCss=rules.join("\n");
  }
  readSubtitleLibraryCss();
- function makeLibraryWordImage(word,preset,accent){
-  const key=[word,preset,accent].join("|");
-  if(libraryWordImages.has(key))return libraryWordImages.get(key);
-  const safeWord=String(word).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
-  const activeCss=subtitleLibraryCss.replace(/:hover/g,".active");
-  const markup='<div xmlns="http://www.w3.org/1999/xhtml" style="width:620px;height:180px;display:grid;place-items:center;background:transparent;overflow:visible"><div class="subtitle-demo anim-'+preset+'" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:visible"><article class="accent-card kw-'+accent+' active" style="width:auto;height:auto;min-width:0;min-height:0;overflow:visible;border:0;background:transparent;box-shadow:none;padding:0;display:flex;align-items:center;justify-content:center"><span class="kw-text subtitle-word" style="font-family:Montserrat,sans-serif;font-size:88px;font-weight:900;white-space:nowrap">'+safeWord+'</span></article></div></div>';
-  const svg='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xhtml="http://www.w3.org/1999/xhtml" width="620" height="180"><foreignObject width="620" height="180"><xhtml:div><xhtml:style>'+activeCss+'</xhtml:style>'+markup+'</xhtml:div></foreignObject></svg>';
-  const img=new Image();
-  img.onload=()=>{if(root.isConnected&&result&&scenes.length)drawAt(position);};
-  img.onerror=()=>libraryWordImages.delete(key);
-  img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
-  libraryWordImages.set(key,img);
-  return img;
+ const subtitleStop=new Set("это этот эта эти того что чтобы если когда также очень один одна одно они она оно его её их для при как или но уже еще ещё где всех всего быть был была были есть нет можно нужно такой такая такие потому после перед между через будет будут".split(" "));
+ function makeSceneSubtitle(scene,index){
+  const words=String(scene.text).toLocaleUpperCase("ru-RU").replace(/[^\p{L}\p{N}\s—-]/gu,"").trim().split(/\s+/u).filter(Boolean);
+  if(!words.length)return null;
+  const candidates=words.filter(w=>w.length>3&&!subtitleStop.has(w.toLowerCase())&&!/^\d/.test(w));
+  const keyword=(candidates.sort((x,y)=>y.length-x.length)[0]||words[0]);
+  const preset=index%8+1,accent=index%11+1;
+  const phrase=words.map((word,i)=>{
+   const delay=(i*.045).toFixed(3)+"s";
+   if(word===keyword)return '<article class="accent-card kw-'+accent+' is-selected" style="display:inline-flex;position:relative;width:auto;height:auto;min-width:0;min-height:0;overflow:visible;padding:0;margin:0;border:0;border-radius:0;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important"><span class="kw-text" style="font-size:inherit;line-height:inherit;padding:0 3px;white-space:nowrap;animation-delay:'+delay+'">'+word+'</span></article>';
+   return '<span class="subtitle-word" style="font-size:inherit;line-height:inherit;animation-delay:'+delay+'">'+word+'</span>';
+  }).join(" ");
+  const width=1000,height=230;
+  const markup='<div xmlns="http://www.w3.org/1999/xhtml" class="subtitle-demo anim-'+preset+'" style="width:'+width+'px;height:'+height+'px;display:flex;align-items:center;justify-content:center;overflow:visible;padding:12px 24px;background:transparent"><style>'+subtitleLibraryCss+'</style><div class="subtitle-line" style="position:relative;width:100%;padding:0;text-align:center;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.22em;color:#fff;font-family:Montserrat,Arial,sans-serif;font-size:68px;font-weight:900;line-height:1.16;text-shadow:0 2px 14px rgba(0,0,0,.35)">'+phrase+'</div></div>';
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xhtml="http://www.w3.org/1999/xhtml" width="'+width+'" height="'+height+'"><foreignObject width="100%" height="100%">'+markup+'</foreignObject></svg>';
+  const img=new Image(),url=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml;charset=utf-8"}));
+  img.onload=()=>{URL.revokeObjectURL(url);if(root.isConnected&&result&&scenes.length)drawAt(position);};
+  img.onerror=()=>URL.revokeObjectURL(url);
+  img.src=url;return img;
  }
- function drawSubtitle(text,scene,elapsed){
-  if(!text)return;
-  const words=String(text).toLocaleUpperCase("ru-RU").replace(/[^\p{L}\p{N}\s—-]/gu,"").trim().split(/\s+/u).filter(Boolean);
-  if(!words.length)return;
-  const wordDuration=Math.max(.3,Math.min(.62,(duration/Math.max(1,scenes.length))/words.length));
-  const idx=Math.min(words.length-1,Math.floor(Math.max(0,elapsed)/wordDuration));
-  const word=words[idx]||words[0];
-  const preset=Math.max(1,Math.min(8,Number(scene.sub)||1));
-  const accent=(preset%11)+1;
-  const image=makeLibraryWordImage(word,preset,accent);
-  const maxWidth=canvas.width*.9;
-  const fontSize=Math.min(canvas.width*.145,canvas.height*.075);
-  ctx.font="900 "+Math.round(fontSize)+"px Montserrat,Arial,sans-serif";
-  const y=Math.min(canvas.height*.8,canvas.height-canvas.width*.055-fontSize);
-  ctx.save();
-  ctx.globalAlpha=1;
-  ctx.shadowColor="transparent";
-  ctx.shadowBlur=0;
-  if(image.complete&&image.naturalWidth){
-   const width=Math.min(maxWidth,Math.max(fontSize*.7,ctx.measureText(word).width*1.22));
-   const height=fontSize*1.65;
-   ctx.drawImage(image,(canvas.width-width)/2,y-height/2,width,height);
-  }else{
-   ctx.textAlign="center";ctx.textBaseline="middle";
-   ctx.font="900 "+Math.round(fontSize)+"px Montserrat,Arial,sans-serif";
-   ctx.fillStyle="#111827";
-   ctx.fillText(word,canvas.width/2,y,maxWidth);
-  }
-  ctx.restore();
+ function drawSubtitle(scene){
+  const image=scene.subtitleImage;if(!image||!image.complete||!image.naturalWidth)return;
+  const maxWidth=canvas.width*.94,maxHeight=canvas.height*.24;
+  const ratio=Math.min(maxWidth/image.naturalWidth,maxHeight/image.naturalHeight);
+  const w=image.naturalWidth*ratio,h=image.naturalHeight*ratio;
+  ctx.save();ctx.globalAlpha=1;ctx.drawImage(image,(canvas.width-w)/2,canvas.height*.72-h/2,w,h);ctx.restore();
  }
  function drawVisualElement(scene){const img=scene.libraryImage;if(!img||!img.complete||!img.naturalWidth)return;const maxW=canvas.width*.98,maxH=canvas.height*.5,ratio=Math.min(maxW/img.naturalWidth,maxH/img.naturalHeight),w=img.naturalWidth*ratio,h=img.naturalHeight*ratio;ctx.drawImage(img,(canvas.width-w)/2,canvas.height*.13,w,h);}
- function drawAt(seconds){if(!result||!scenes.length)return;const per=duration/scenes.length,idx=Math.min(scenes.length-1,Math.floor(seconds/per)),local=seconds-idx*per,scene=scenes[idx];background(scene,seconds);if(idx>0){const fade=Math.min(1,local/.45);if(fade<1){ctx.fillStyle="rgba(237,243,252,"+(1-fade)+")";ctx.fillRect(0,0,canvas.width,canvas.height);}}drawVisualElement(scene);drawSubtitle(scene.text,scene,local);position=seconds;$("[data-seek]").value=String(Math.round(seconds/duration*1000));$("[data-time]").textContent=time(seconds)+" / "+time(duration);}
+ function drawAt(seconds){if(!result||!scenes.length)return;const per=duration/scenes.length,idx=Math.min(scenes.length-1,Math.floor(seconds/per)),local=seconds-idx*per,scene=scenes[idx];background(scene,seconds);if(idx>0){const fade=Math.min(1,local/.45);if(fade<1){ctx.fillStyle="rgba(237,243,252,"+(1-fade)+")";ctx.fillRect(0,0,canvas.width,canvas.height);}}drawVisualElement(scene);drawSubtitle(scene);position=seconds;$("[data-seek]").value=String(Math.round(seconds/duration*1000));$("[data-time]").textContent=time(seconds)+" / "+time(duration);}
  const time=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(Math.floor(s%60)).padStart(2,"0");
  function stop(){playing=false;cancelAnimationFrame(playTimer);$("[data-play]").textContent="▶";}
  function tick(now){if(!playing)return;if(!lastFrame)lastFrame=now;const delta=Math.min(.05,(now-lastFrame)/1000);lastFrame=now;position=Math.min(duration,position+delta);drawAt(position);if(position>=duration){stop();return;}playTimer=requestAnimationFrame(tick);}
@@ -88,7 +89,7 @@ export function render(){
  $("[data-seek]").addEventListener("input",e=>{position=Number(e.target.value)/1000*duration;drawAt(position);});
  $("[data-format]").addEventListener("change",()=>{resize();if(result)drawAt(position);});
  resize();drawAt(0);
- $("[data-script]").addEventListener("click",async()=>{const prompt=$("[data-prompt]").value.trim();if(!prompt)return say("Напиши тему видео.",true);const b=$("[data-script]");b.disabled=true;say("ИИ пишет сценарий…");try{let r;try{r=await fetch(WORKER_URL+"/script",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,seconds:Number($("[data-seconds]").value),tone:$("[data-tone]").value})});}catch(networkError){throw Error("Не удалось связаться с сервером сценариев. Проверь публикацию Cloudflare Worker и настройки CORS для https://bahmetevdanil2005-dev.github.io. Подробности: "+(networkError.message||"сетевая ошибка"));}const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||"Ошибка Worker");const raw=d.segments??d.script?.segments??d.data?.segments??d.result?.segments??d.script??d.output;if(!Array.isArray(raw)||!raw.length)throw Error(d.error||"Worker вернул ответ без реплик.");const normalized=raw.map(s=>typeof s==="string"?s:(s?.text??s?.content??s?.script??s?.line??"")).map(s=>String(s).trim()).filter(Boolean);if(!normalized.length)throw Error("Сценарий пустой.");result={title:d.title??d.script?.title??prompt,segments:normalized.map(text=>({text}))};duration=Number($("[data-seconds]").value);const visualLibrary=await libraryReady;scenes=buildScenes();scenes.forEach((scene,i)=>selectLibraryVisual(scene,i,visualLibrary));bgStates.clear();position=0;stop();$("[data-count]").textContent=result.segments.length+" реплик";$("[data-segments]").innerHTML=result.segments.map((s,i)=>'<p><span>'+String(i+1).padStart(2,"0")+'</span>'+esc(s.text)+'</p>').join("");$("[data-voice]").disabled=$("[data-video]").disabled=false;drawAt(0);say("Сценарий готов. Оформление подобрано автоматически.");}catch(e){say(e.message||"Ошибка сценария.",true);}finally{b.disabled=false;}});
+ $("[data-script]").addEventListener("click",async()=>{const prompt=$("[data-prompt]").value.trim();if(!prompt)return say("Напиши тему видео.",true);const b=$("[data-script]");b.disabled=true;say("ИИ пишет сценарий…");try{let r;try{r=await fetch(WORKER_URL+"/script",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,seconds:Number($("[data-seconds]").value),tone:$("[data-tone]").value})});}catch(networkError){throw Error("Не удалось связаться с сервером сценариев. Проверь публикацию Cloudflare Worker и настройки CORS для https://bahmetevdanil2005-dev.github.io. Подробности: "+(networkError.message||"сетевая ошибка"));}const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||"Ошибка Worker");const raw=d.segments??d.script?.segments??d.data?.segments??d.result?.segments??d.script??d.output;if(!Array.isArray(raw)||!raw.length)throw Error(d.error||"Worker вернул ответ без реплик.");const normalized=raw.map(s=>typeof s==="string"?s:(s?.text??s?.content??s?.script??s?.line??"")).map(s=>String(s).trim()).filter(Boolean);if(!normalized.length)throw Error("Сценарий пустой.");result={title:d.title??d.script?.title??prompt,segments:normalized.map(text=>({text}))};duration=Number($("[data-seconds]").value);const visualLibrary=await libraryReady;scenes=buildScenes();scenes.forEach((scene,i)=>{selectLibraryVisual(scene,i,visualLibrary);scene.subtitleImage=makeSceneSubtitle(scene,i);});bgStates.clear();position=0;stop();$("[data-count]").textContent=result.segments.length+" реплик";$("[data-segments]").innerHTML=result.segments.map((s,i)=>'<p><span>'+String(i+1).padStart(2,"0")+'</span>'+esc(s.text)+'</p>').join("");$("[data-voice]").disabled=$("[data-video]").disabled=false;drawAt(0);say("Сценарий готов. Оформление подобрано автоматически.");}catch(e){say(e.message||"Ошибка сценария.",true);}finally{b.disabled=false;}});
  $("[data-voice]").addEventListener("click",async()=>{if(!result)return;const b=$("[data-voice]");b.disabled=true;say("Генерирую озвучку…");try{const r=await fetch(WORKER_URL+"/tts",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:result.segments.map(s=>s.text).join("\n"),voice:"Kore"})}),d=await r.json();if(!r.ok)throw Error(d.error||"Ошибка озвучки");voiceBlob=wav(d.audio);if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=URL.createObjectURL(voiceBlob);const a=new Audio(audioUrl);await a.play();say("Озвучка готова.");}catch(e){say(e.message||"Ошибка озвучки.",true);}finally{b.disabled=false;}});
  $("[data-video]").addEventListener("click",async()=>{if(!result)return;const b=$("[data-video]");b.disabled=true;stop();try{resize();position=0;drawAt(0);if(!canvas.captureStream||!window.MediaRecorder)throw Error("Для записи открой ClipsVi в актуальном Chrome.");const stream=canvas.captureStream(30);let voice=null,audioContext=null;if(voiceBlob){voice=new Audio(URL.createObjectURL(voiceBlob));audioContext=new AudioContext();const source=audioContext.createMediaElementSource(voice),dest=audioContext.createMediaStreamDestination();source.connect(dest);dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));await audioContext.resume();await voice.play();}const mime=["video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"].find(t=>MediaRecorder.isTypeSupported(t));const rec=new MediaRecorder(stream,mime?{mimeType:mime}:undefined),chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};const done=new Promise(resolve=>rec.onstop=resolve);rec.start(500);const start=performance.now();await new Promise(resolve=>{const frame=now=>{const elapsed=Math.min(duration,(now-start)/1000);drawAt(elapsed);if(elapsed<duration)requestAnimationFrame(frame);else resolve();};requestAnimationFrame(frame);});rec.stop();await done;if(voice)voice.pause();if(audioContext)await audioContext.close();stream.getTracks().forEach(t=>t.stop());const blob=new Blob(chunks,{type:mime||"video/webm"}),href=URL.createObjectURL(blob),link=document.createElement("a");link.href=href;link.download=(result.title||"ClipsVi-video").replace(/[^a-zа-яё0-9-_ ]/gi,"").trim().replace(/\s+/g,"-")+".webm";link.click();setTimeout(()=>URL.revokeObjectURL(href),60000);say("Видео собрано и скачано в формате WebM.");}catch(e){say(e.message||"Не удалось собрать видео.",true);}finally{b.disabled=false;}});
  const observer=new MutationObserver(()=>{if(!root.isConnected){stop();if(audioUrl)URL.revokeObjectURL(audioUrl);libraryFrame.remove();observer.disconnect();}});observer.observe(root.parentNode||document.body,{childList:true,subtree:true});return root;
