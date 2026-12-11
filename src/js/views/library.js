@@ -1,11 +1,20 @@
-import { icon } from '../components/icons.js';
-export function render() {
-  const section = document.createElement('section');
-  section.className = 'view';
-  section.innerHTML = `
-    <p class="view-eyebrow">02 / ASSETS</p>
-    <h1 class="view-title">Библиотека<span style="color:var(--accent)">.</span></h1>
-    <p class="view-description">Материалы, которые помогают создавать ваши видео. В будущем здесь будут фоны, субтитры, элементы и медиа.</p>
-    <div class="placeholder-panel"><div><div class="placeholder-mark">${icon('library')}</div><h2 class="placeholder-title">Ваша библиотека появится здесь</h2><p class="placeholder-note">Раздел пока находится в разработке</p></div></div>`;
-  return section;
+const categories=[['backgrounds','Фоны','layers'],['subtitles','Субтитры','type'],['ui','UI','panels-top-left'],['infographics','Инфографика','chart-no-axes-combined'],['icons','Иконки','shapes'],['logos','Логотипы','badge'],['photos','Фото','image'],['videos','Видео','video'],['gifs','Гиф','film']];
+const names=['Сетка вниз','Лучи из центра','Точки вниз','Пульс из центра','Диагональные полосы','Плавный градиент','Матрица-лава','Точечная лава','Волновая матрица','Аврора-поток','Волновой перелив','Гиперпрыжок','Бинарный дождь','Линейный дождь'];
+function preview(i){
+ if(i===4)return '<div class="bg-pulse-rings"><i></i><i></i><i></i></div>';
+ if(i>=7&&i<=9)return '<div class="bg-cell-grid">'+Array.from({length:84},(_,n)=>'<i style="--i:'+n+';--delay:'+((((Math.sin(n*.7)+Math.cos(n*.31))*.5)*1.5).toFixed(2))+'s"></i>').join('')+'</div>';
+ if(i===10)return '<div class="bg-aurora"><i></i><i></i><i></i></div>';
+ if(i===11)return '<div class="bg-wave-lines"></div>';
+ if(i===12)return '<div class="bg-hyperspace">'+Array.from({length:28},(_,n)=>'<i style="--i:'+n+';--angle:'+(n*13)+'deg"></i>').join('')+'</div>';
+ if(i===13)return '<div class="bg-binary-rain">'+Array.from({length:13},(_,n)=>'<i style="--i:'+n+'">'+Array.from({length:8},(_,j)=>(n+j)%2).join('')+'</i>').join('')+'</div>';
+ if(i===14)return '<div class="bg-line-rain">'+Array.from({length:17},(_,n)=>'<i style="--i:'+n+'"></i>').join('')+'</div>';
+ return '<div class="bg-effect"></div>';
+}
+export function render(){
+ const section=document.createElement('section');section.className='view library-view';
+ section.innerHTML='<div class="library-heading"><div><p class="view-eyebrow">02 / ASSETS</p><h1 class="view-title">Библиотека<span style="color:var(--accent)">.</span></h1><p class="view-description">Все элементы для твоих видео — в одном месте.</p></div><span class="library-total"><i data-lucide="layers"></i><b>14</b> фонов</span></div><nav class="library-categories" aria-label="Категории библиотеки">'+categories.map((c,i)=>'<button class="library-category'+(!i?' is-active':'')+'" type="button" data-category="'+c[0]+'" aria-pressed="'+(!i)+'"><i data-lucide="'+c[2]+'"></i><span>'+c[1]+'</span></button>').join('')+'</nav><div class="library-section-heading"><div><h2>Фоны</h2><p>14 оригинальных анимированных фонов из ClipVi</p></div><span class="library-count">14 элементов</span></div><div class="library-background-grid">'+names.map((name,i)=>'<button class="library-background-card" type="button" data-background="'+name+'" aria-pressed="false"><span class="library-background-preview bg-style-'+(i+1)+'">'+preview(i+1)+'<span class="library-background-check"><i data-lucide="check"></i></span></span><span class="library-background-name">'+name+'</span></button>').join('')+'</div><div class="library-empty-state" hidden><span class="library-empty-icon"><i data-lucide="sparkles"></i></span><h2 class="library-empty-title"></h2><p>Эта категория появится здесь на следующих этапах разработки.</p></div>';
+ const buttons=[...section.querySelectorAll('.library-category')],grid=section.querySelector('.library-background-grid'),heading=section.querySelector('.library-section-heading'),empty=section.querySelector('.library-empty-state'),total=section.querySelector('.library-total');
+ buttons.forEach(btn=>btn.addEventListener('click',()=>{buttons.forEach(b=>{const on=b===btn;b.classList.toggle('is-active',on);b.setAttribute('aria-pressed',String(on));});const bg=btn.dataset.category==='backgrounds';grid.hidden=heading.hidden=total.hidden=!bg;empty.hidden=bg;if(!bg)empty.querySelector('h2').textContent=categories.find(c=>c[0]===btn.dataset.category)[1];}));
+ grid.addEventListener('click',e=>{const card=e.target.closest('.library-background-card');if(!card)return;grid.querySelectorAll('.library-background-card').forEach(b=>{const on=b===card;b.classList.toggle('is-selected',on);b.setAttribute('aria-pressed',String(on));});});
+ return section;
 }
