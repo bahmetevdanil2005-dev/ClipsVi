@@ -19,14 +19,64 @@ export function render(){
 
  const libraryFrame=document.createElement("iframe");libraryFrame.setAttribute("aria-hidden","true");libraryFrame.tabIndex=-1;libraryFrame.style.cssText="position:fixed;left:-10000px;top:0;width:1200px;height:900px;opacity:0;pointer-events:none;border:0";libraryFrame.src=new URL("../../../infographic-reference.html",import.meta.url).href;document.body.appendChild(libraryFrame);
  const libraryReady=new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error("Не удалось загрузить библиотеку визуалов.")),12000);libraryFrame.addEventListener("load",()=>{clearTimeout(timer);const lib=libraryFrame.contentWindow?.clipviInfographicLibrary;if(!lib?.templates?.length){reject(Error("Библиотека визуалов не найдена."));return;}window.__clipsviVisualLibrary=lib;resolve(lib);},{once:true});});
- function makeLibraryImage(template,lib){const width=720,height=450;const safeCss=lib.css.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");const markup='<div xmlns="http://www.w3.org/1999/xhtml" class="stage" style="--h:'+template.h+';width:'+width+'px;height:'+height+'px;aspect-ratio:16/10;display:grid;place-items:center;overflow:hidden;background:radial-gradient(120% 90% at 50% 0,hsl('+template.h+' 70% 24%/.6),transparent 70%),#0c0c13"><style>'+safeCss+'</style>'+template.html+'</div>';const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'" viewBox="0 0 '+width+' '+height+'"><foreignObject width="100%" height="100%">'+markup+'</foreignObject></svg>';const img=new Image();const objectUrl=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml;charset=utf-8"}));img.onload=()=>{URL.revokeObjectURL(objectUrl);if(root.isConnected&&result&&scenes.length)drawAt(position);};img.onerror=()=>{URL.revokeObjectURL(objectUrl);scene.libraryImageFailed=true;};img.src=objectUrl;return img;}
+ function makeLibraryImage(template,lib){const width=720,height=450;const safeCss=lib.css.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");const markup='<div xmlns="http://www.w3.org/1999/xhtml" class="stage" style="--h:'+template.h+';width:'+width+'px;height:'+height+'px;aspect-ratio:16/10;display:grid;place-items:center;overflow:hidden;background:transparent"><style>'+safeCss+'</style>'+template.html+'</div>';const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'" viewBox="0 0 '+width+' '+height+'"><foreignObject width="100%" height="100%">'+markup+'</foreignObject></svg>';const img=new Image();const objectUrl=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml;charset=utf-8"}));img.onload=()=>{URL.revokeObjectURL(objectUrl);if(root.isConnected&&result&&scenes.length)drawAt(position);};img.onerror=()=>{URL.revokeObjectURL(objectUrl);scene.libraryImageFailed=true;};img.src=objectUrl;return img;}
  function selectLibraryVisual(scene,index,lib){const templates=lib.templates;let pool=templates;if(scene.visual==="ui"){const ui=templates.filter(x=>/браузер|терминал|мессенджер|плеер|запрос к ai/i.test(x.name));if(ui.length)pool=ui;}else if(scene.visual==="icon"){const icons=templates.filter(x=>/икон|пункты|обозначения|факт|статус/i.test(x.name));if(icons.length)pool=icons;}else{const inf=templates.filter(x=>!/браузер|терминал|мессенджер|плеер|запрос к ai/i.test(x.name));if(inf.length)pool=inf;}const template=pool[(index*7+Math.floor(Math.random()*pool.length))%pool.length];scene.libraryImage=makeLibraryImage(template,lib);scene.libraryName=template.name;}
  const selectedBg=()=>localStorage.getItem("clipsvi-selected-background");
  const selectedSub=()=>Math.max(1,Math.min(8,Number(localStorage.getItem("clipsvi-selected-subtitle")||choose(8)+1)));
  function resize(){const fmt=$("[data-format]").value.split(":").map(Number);canvas.width=fmt[0]>fmt[1]?1280:fmt[0]===fmt[1]?900:720;canvas.height=fmt[0]>fmt[1]?720:fmt[0]===fmt[1]?900:1280;bgStates.clear();}
  function buildScenes(){const api=window.ClipViMotionBackgrounds;const count=api?.count||25;const saved=selectedBg();const chosen=saved===null?null:Number(saved);const pool=Array.from({length:count},(_,i)=>i+14);for(let i=pool.length-1;i>0;i--){const j=choose(i+1);[pool[i],pool[j]]=[pool[j],pool[i]];}return result.segments.map((seg,i)=>{const text=seg.text.toLowerCase();let visual="icon",glyph="✦",title="КЛЮЧЕВАЯ МЫСЛЬ",value="",detail="";if(/(процент|%|рост|сниз|увелич|доля|выруч|доход|миллион|тысяч|числ|статист|в\s*\d)/i.test(text)){visual="infographic";glyph="↗";title="ЦИФРЫ И ФАКТЫ";const m=text.match(/\d+[.,]?\d*\s*%?/);value=m?m[0]:"+24%";detail="показатель из сценария";}else if(/(приложен|сервис|сайт|интерфейс|нажми|кнопк|экран|настройк|смартфон|телефон|платформ|аккаунт)/i.test(text)){visual="ui";glyph="▣";title="ЦИФРОВОЙ ИНТЕРФЕЙС";}else if(/(время|год|месяц|день|час|секунд)/i.test(text)){glyph="◷";}else if(/(деньги|рубл|цена|стоим|оплат|бюджет)/i.test(text)){glyph="₽";}else if(/(идея|создал|изобрел|инновац|нейросет|искусственн)/i.test(text)){glyph="✦";}else if(/(безопас|защит|парол|данн)/i.test(text)){glyph="⌑";}else if(/(видео|ролик|съемк|монтаж)/i.test(text)){glyph="▶";}return({text:seg.text,visual,glyph,title,value,detail,bg:i===0&&chosen!==null&&chosen>=14&&chosen<39?chosen:pool[(i+(chosen!==null&&chosen>=14?1:0))%pool.length],sub:selectedSub()});});}
- function background(scene,t){const api=window.ClipViMotionBackgrounds,w=canvas.width,h=canvas.height;ctx.fillStyle="#edf3fc";ctx.fillRect(0,0,w,h);if(api&&scene.bg>=14){const idx=scene.bg-14,key=idx+":"+w+":"+h;let state=bgStates.get(key);try{if(!state){state=api.init(idx,w,h);bgStates.set(key,state);}ctx.save();ctx.translate(w/2,h/2);ctx.scale(1.38,1.38);ctx.translate(-w/2,-h/2);api.draw(idx,ctx,w,h,t,.033,state);ctx.restore();}catch(err){ctx.restore?.();bgStates.delete(key);ctx.save();ctx.fillStyle="#edf3fc";ctx.fillRect(0,0,w,h);ctx.restore();const fallback=(t*.45+idx*.7);ctx.save();ctx.strokeStyle="rgba(37,99,235,.24)";ctx.lineWidth=2;for(let n=0;n<18;n++){const a=n*.7+fallback,r=(n%9)/9*Math.max(w,h)*.55;ctx.beginPath();ctx.arc(w/2+Math.cos(a)*r,h/2+Math.sin(a)*r,3+n%3,0,Math.PI*2);ctx.stroke();}ctx.restore();}}else{ctx.save();ctx.strokeStyle="rgba(37,99,235,.3)";ctx.lineWidth=2;for(let n=0;n<30;n++){const a=n*2.399+t*.2,r=(n%9)/9*Math.max(w,h)*.65;ctx.beginPath();ctx.arc(w/2+Math.cos(a)*r,h/2+Math.sin(a)*r,3+n%4,0,Math.PI*2);ctx.stroke();}ctx.restore();}}
- function drawSubtitle(text,scene,elapsed){if(!text)return;const words=String(text).toLocaleUpperCase("ru-RU").replace(/[^\p{L}\p{N}\s—-]/gu,"").trim().split(/\s+/u).filter(Boolean);if(!words.length)return;const wordDuration=Math.max(.3,Math.min(.62,(duration/Math.max(1,scenes.length))/words.length));const idx=Math.min(words.length-1,Math.floor(Math.max(0,elapsed)/wordDuration));const word=words[idx]||words[0];ctx.save();const maxWidth=canvas.width*.9,pad=canvas.width*.055;let fontSize=Math.min(canvas.width*.145,canvas.height*.075);ctx.textAlign="center";ctx.textBaseline="middle";ctx.font="900 "+Math.round(fontSize)+"px Montserrat,Arial,sans-serif";while(ctx.measureText(word).width>maxWidth&&fontSize>18){fontSize*=.9;ctx.font="900 "+Math.round(fontSize)+"px Montserrat,Arial,sans-serif";}const y=Math.min(canvas.height*.8,canvas.height-pad-fontSize);const tw=Math.min(maxWidth,ctx.measureText(word).width+canvas.width*.07),th=fontSize*1.35;ctx.globalAlpha=1;ctx.fillStyle="rgba(255,255,255,.92)";ctx.beginPath();ctx.roundRect(canvas.width/2-tw/2,y-th/2,tw,th,Math.min(18,th*.22));ctx.fill();ctx.fillStyle="#05070b";ctx.shadowColor="transparent";ctx.shadowBlur=0;ctx.fillText(word,canvas.width/2,y,maxWidth);ctx.restore();}
+ function background(scene,t){const api=window.ClipViMotionBackgrounds,w=canvas.width,h=canvas.height;ctx.fillStyle="#edf3fc";ctx.fillRect(0,0,w,h);if(api&&scene.bg>=14){const idx=scene.bg-14,key=idx+":"+w+":"+h;let state=bgStates.get(key);try{if(!state){state=api.init(idx,w,h);bgStates.set(key,state);}ctx.save();ctx.translate(w/2,h/2);ctx.scale(1.55,1.55);ctx.translate(-w/2,-h/2);api.draw(idx,ctx,w,h,t,.033,state);ctx.restore();}catch(err){ctx.restore?.();bgStates.delete(key);ctx.save();ctx.fillStyle="#edf3fc";ctx.fillRect(0,0,w,h);ctx.restore();const fallback=(t*.45+idx*.7);ctx.save();ctx.strokeStyle="rgba(37,99,235,.24)";ctx.lineWidth=2;for(let n=0;n<18;n++){const a=n*.7+fallback,r=(n%9)/9*Math.max(w,h)*.55;ctx.beginPath();ctx.arc(w/2+Math.cos(a)*r,h/2+Math.sin(a)*r,3+n%3,0,Math.PI*2);ctx.stroke();}ctx.restore();}}else{ctx.save();ctx.strokeStyle="rgba(37,99,235,.3)";ctx.lineWidth=2;for(let n=0;n<30;n++){const a=n*2.399+t*.2,r=(n%9)/9*Math.max(w,h)*.65;ctx.beginPath();ctx.arc(w/2+Math.cos(a)*r,h/2+Math.sin(a)*r,3+n%4,0,Math.PI*2);ctx.stroke();}ctx.restore();}}
+ const libraryWordImages=new Map();
+ let subtitleLibraryCss="";
+ function readSubtitleLibraryCss(){
+  const rules=[];
+  for(const sheet of [...document.styleSheets]){try{for(const rule of [...sheet.cssRules])rules.push(rule.cssText);}catch{}}
+  subtitleLibraryCss=rules.filter(rule=>(/(^|[\\s,{])(:root|\\.subtitle-demo|\\.subtitle-line|\\.subtitle-word|\\.anim-|\\.accent-card|\\.kw-|\\.accent-rays)|@keyframes/.test(rule))).join("\\n");
+ }
+ readSubtitleLibraryCss();
+ function makeLibraryWordImage(word,preset,accent){
+  const key=[word,preset,accent].join("|");
+  if(libraryWordImages.has(key))return libraryWordImages.get(key);
+  const safeWord=String(word).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+  const activeCss=subtitleLibraryCss.replace(/:hover/g,".active");
+  const markup='<div xmlns="http://www.w3.org/1999/xhtml" style="width:620px;height:180px;display:grid;place-items:center;background:transparent;overflow:visible"><div class="subtitle-demo anim-'+preset+'" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:visible"><article class="accent-card kw-'+accent+' active" style="width:auto;height:auto;min-width:0;min-height:0;overflow:visible;border:0;background:transparent;box-shadow:none;padding:0;display:flex;align-items:center;justify-content:center"><span class="kw-text subtitle-word" style="font-family:Montserrat,sans-serif;font-size:88px;font-weight:900;white-space:nowrap">'+safeWord+'</span></article></div></div>';
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xhtml="http://www.w3.org/1999/xhtml" width="620" height="180"><foreignObject width="620" height="180"><xhtml:div><xhtml:style>'+activeCss+'</xhtml:style>'+markup+'</xhtml:div></foreignObject></svg>';
+  const img=new Image();
+  img.onload=()=>{if(root.isConnected&&result&&scenes.length)drawAt(position);};
+  img.onerror=()=>libraryWordImages.delete(key);
+  img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+  libraryWordImages.set(key,img);
+  return img;
+ }
+ function drawSubtitle(text,scene,elapsed){
+  if(!text)return;
+  const words=String(text).toLocaleUpperCase("ru-RU").replace(/[^\\p{L}\\p{N}\\s—-]/gu,"").trim().split(/\\s+/u).filter(Boolean);
+  if(!words.length)return;
+  const wordDuration=Math.max(.3,Math.min(.62,(duration/Math.max(1,scenes.length))/words.length));
+  const idx=Math.min(words.length-1,Math.floor(Math.max(0,elapsed)/wordDuration));
+  const word=words[idx]||words[0];
+  const preset=Math.max(1,Math.min(8,Number(scene.sub)||1));
+  const accent=(preset%11)+1;
+  const image=makeLibraryWordImage(word,preset,accent);
+  const maxWidth=canvas.width*.9;
+  const fontSize=Math.min(canvas.width*.145,canvas.height*.075);
+  const y=Math.min(canvas.height*.8,canvas.height-canvas.width*.055-fontSize);
+  ctx.save();
+  ctx.globalAlpha=1;
+  ctx.shadowColor="transparent";
+  ctx.shadowBlur=0;
+  if(image.complete&&image.naturalWidth){
+   const width=Math.min(maxWidth,Math.max(fontSize*.7,ctx.measureText(word).width*1.22));
+   const height=fontSize*1.65;
+   ctx.drawImage(image,(canvas.width-width)/2,y-height/2,width,height);
+  }else{
+   ctx.textAlign="center";ctx.textBaseline="middle";
+   ctx.font="900 "+Math.round(fontSize)+"px Montserrat,Arial,sans-serif";
+   ctx.fillStyle="#111827";
+   ctx.fillText(word,canvas.width/2,y,maxWidth);
+  }
+  ctx.restore();
+ }
  function drawVisualElement(scene){const img=scene.libraryImage;if(!img||!img.complete||!img.naturalWidth)return;const maxW=canvas.width*.94,maxH=canvas.height*.43,ratio=Math.min(maxW/img.naturalWidth,maxH/img.naturalHeight),w=img.naturalWidth*ratio,h=img.naturalHeight*ratio;ctx.drawImage(img,(canvas.width-w)/2,canvas.height*.13,w,h);}
  function drawAt(seconds){if(!result||!scenes.length)return;const per=duration/scenes.length,idx=Math.min(scenes.length-1,Math.floor(seconds/per)),local=seconds-idx*per,scene=scenes[idx];background(scene,seconds);if(idx>0){const fade=Math.min(1,local/.45);if(fade<1){ctx.fillStyle="rgba(237,243,252,"+(1-fade)+")";ctx.fillRect(0,0,canvas.width,canvas.height);}}drawVisualElement(scene);drawSubtitle(scene.text,scene,local);position=seconds;$("[data-seek]").value=String(Math.round(seconds/duration*1000));$("[data-time]").textContent=time(seconds)+" / "+time(duration);}
  const time=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(Math.floor(s%60)).padStart(2,"0");
