@@ -58,5 +58,5 @@ export function createIconGallery(root){
   active=tile;tile.classList.add("is-active");tile.setAttribute("aria-pressed","true");
   if(tile.dataset.loaded!=="true")loadTile(tile);else replay(tile);
  });
- return {stop(){disposed=true;observer?.disconnect();tiles.forEach(tile=>{try{tile._player?.dotLottie?.pause();}catch(_){}});if(active){active.classList.remove("is-active");active.setAttribute("aria-pressed","false");active=null;}}};
+ return {stop(){tiles.forEach(tile=>{try{tile._player?.dotLottie?.pause();}catch(_){}});if(active){active.classList.remove("is-active");active.setAttribute("aria-pressed","false");active=null;}},destroy(){disposed=true;observer?.disconnect();tiles.forEach(tile=>{try{tile._player?.dotLottie?.destroy();}catch(_){}})}};
 }
