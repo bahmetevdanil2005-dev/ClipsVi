@@ -47,8 +47,8 @@ export function render(){
  const subtitleStop=new Set("это этот эта эти того что чтобы если когда также очень один одна одно они она оно его её их для при как или но уже еще ещё где всех всего быть был была были есть нет можно нужно такой такая такие потому после перед между через будет будут".split(" "));
  const easeOut=t=>1-Math.pow(1-Math.max(0,Math.min(1,t)),3);
  function makeSceneSubtitle(scene,index){
-  const words=String(scene.text).toLocaleUpperCase("ru-RU").replace(/[^\\p{L}\\p{N}\\s—-]/gu,"").trim().split(/\\s+/u).filter(Boolean);
-  const candidates=words.map((word,i)=>({word,i})).filter(x=>x.word.length>3&&!subtitleStop.has(x.word.toLowerCase())&&!/^\\d/.test(x.word));
+  const words=String(scene.text).toLocaleUpperCase("ru-RU").replace(/[^\p{L}\p{N}\s—-]/gu,"").trim().split(/\s+/u).filter(Boolean);
+  const candidates=words.map((word,i)=>({word,i})).filter(x=>x.word.length>3&&!subtitleStop.has(x.word.toLowerCase())&&!/^\d/.test(x.word));
   const keyword=(candidates.sort((a,b)=>b.word.length-a.word.length)[0]||{i:0}).i;
   scene.subtitle={words,keyword,preset:index%8+1,accent:index%8+1};
  }
