@@ -108,7 +108,24 @@ export function render(){
   else{ctx.fillText(word,0,0);ctx.shadowBlur=0;const rays=12,inner=textWidth/2+pad*2,outer=inner+fontSize*.45;ctx.strokeStyle="#fff";ctx.lineWidth=Math.max(2,fontSize*.035);ctx.lineCap="round";for(let i=0;i<rays;i++){const a=Math.PI*2*i/rays+(accent===11?localSeconds*.22:0);ctx.beginPath();ctx.moveTo(Math.cos(a)*inner,Math.sin(a)*inner);ctx.lineTo(Math.cos(a)*outer,Math.sin(a)*outer);ctx.stroke();}}
   ctx.restore();
  }
- function drawVisualElement(scene){const img=scene.libraryImage;if(img?.complete&&img.naturalWidth){const maxW=canvas.width*.82,maxH=canvas.height*.34,ratio=Math.min(maxW/img.naturalWidth,maxH/img.naturalHeight),w=img.naturalWidth*ratio,h=img.naturalHeight*ratio;ctx.drawImage(img,(canvas.width-w)/2,canvas.height*.13,w,h);}if(scene.logoSrc){const logo=new Image();if(!scene._logoImage){scene._logoImage=logo;logo.onload=()=>drawAt(position);logo.src=scene.logoSrc;}if(scene._logoImage.complete&&scene._logoImage.naturalWidth){const size=canvas.width*.16;ctx.drawImage(scene._logoImage,(canvas.width-size)/2,canvas.height*.13,size,size);}}if(scene.iconId){const player=scene._iconPlayer,iconCanvas=player?.shadowRoot?.querySelector("canvas")||player?.dotLottie?.canvas;if(iconCanvas){const size=canvas.width*.24;ctx.drawImage(iconCanvas,(canvas.width-size)/2,canvas.height*.13,size,size);}else{ctx.save();ctx.fillStyle="#102b55";ctx.font="900 "+Math.round(canvas.width*.07)+"px Montserrat,Arial";ctx.textAlign="center";ctx.fillText(scene.iconName||"ICON",canvas.width/2,canvas.height*.25);ctx.restore();}}}
+ const cleanImageCache=new WeakMap();
+ function drawCleanImage(source,...args){
+  if(!source)return false;
+  let clean=cleanImageCache.get(source);
+  if(clean===undefined){
+   try{
+    const w=Math.max(1,Math.min(64,source.videoWidth||source.naturalWidth||source.width||64));
+    const h=Math.max(1,Math.min(64,source.videoHeight||source.naturalHeight||source.height||64));
+    const probe=document.createElement("canvas");probe.width=w;probe.height=h;
+    const pctx=probe.getContext("2d",{willReadFrequently:true});pctx.drawImage(source,0,0,w,h);pctx.getImageData(0,0,1,1);
+    clean=true;
+   }catch(error){clean=false;}
+   cleanImageCache.set(source,clean);
+  }
+  if(!clean)return false;
+  ctx.drawImage(source,...args);return true;
+ }
+ function drawVisualElement(scene){const img=scene.libraryImage;if(img?.complete&&img.naturalWidth){const maxW=canvas.width*.82,maxH=canvas.height*.34,ratio=Math.min(maxW/img.naturalWidth,maxH/img.naturalHeight),w=img.naturalWidth*ratio,h=img.naturalHeight*ratio;drawCleanImage(img,(canvas.width-w)/2,canvas.height*.13,w,h);}if(scene.logoSrc){if(!scene._logoImage){const logo=new Image();logo.crossOrigin="anonymous";scene._logoImage=logo;logo.onload=()=>{cleanImageCache.delete(logo);drawAt(position);};logo.src=scene.logoSrc;}if(scene._logoImage.complete&&scene._logoImage.naturalWidth){const size=canvas.width*.16;if(!drawCleanImage(scene._logoImage,(canvas.width-size)/2,canvas.height*.13,size,size)){ctx.save();ctx.fillStyle="#102b55";ctx.font="900 "+Math.round(canvas.width*.055)+"px Montserrat,Arial";ctx.textAlign="center";ctx.fillText(scene.logoName||"LOGO",canvas.width/2,canvas.height*.23);ctx.restore();}}}if(scene.iconId){const player=scene._iconPlayer,iconCanvas=player?.shadowRoot?.querySelector("canvas")||player?.dotLottie?.canvas;const size=canvas.width*.24;if(!drawCleanImage(iconCanvas,(canvas.width-size)/2,canvas.height*.13,size,size)){ctx.save();ctx.fillStyle="#102b55";ctx.font="900 "+Math.round(canvas.width*.07)+"px Montserrat,Arial";ctx.textAlign="center";ctx.fillText(scene.iconName||"ICON",canvas.width/2,canvas.height*.25);ctx.restore();}}}
  function drawAt(seconds){if(!result||!scenes.length)return;const per=duration/scenes.length,idx=Math.min(scenes.length-1,Math.floor(seconds/per)),local=seconds-idx*per,scene=scenes[idx];background(scene,seconds);if(idx>0){const fade=Math.min(1,local/.45);if(fade<1){ctx.fillStyle="rgba(237,243,252,"+(1-fade)+")";ctx.fillRect(0,0,canvas.width,canvas.height);}}drawVisualElement(scene);drawSubtitle(scene,local);position=seconds;$("[data-seek]").value=String(Math.round(seconds/duration*1000));$("[data-time]").textContent=time(seconds)+" / "+time(duration);}
  const time=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(Math.floor(s%60)).padStart(2,"0");
  function stop(){playing=false;cancelAnimationFrame(playTimer);$("[data-play]").textContent="▶";}
