@@ -38,7 +38,7 @@ function stopLegacyBackgroundCanvases(){
 }
 function startLegacyBackgroundCanvases(canvasIndex){
  stopLegacyBackgroundCanvases();backgroundRunning=true;
- backgroundCanvases.forEach(canvas=>{
+ backgroundCanvases.filter((canvas,index)=>index===canvasIndex).forEach(canvas=>{
   const effect=Number(canvas.dataset.effect),ctx=canvas.getContext("2d");
   let w=1,h=1,dpr=1,t=0,stars=[],columns=[],lines=[];
   function resize(){
@@ -54,8 +54,7 @@ function startLegacyBackgroundCanvases(canvasIndex){
    if(!backgroundRunning)return;
    if(now-lastFrame<33){canvas._raf=requestAnimationFrame(draw);return;}
    lastFrame=now;
-   const palette=cvRolePalette("icons",JSON.parse(localStorage.getItem("clipvi-video-palette")||"[]"))
-   const c1=palette[0]||"#5577ee",c2=palette[1]||c1;
+   const c1="#2563eb",c2="#2563eb";
    const rgb=hex=>{const h=hex.replace("#","");return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)].join(",")};
    if(effect===12||effect===13||effect===14||effect===11)ctx.clearRect(0,0,w,h);
    if(effect===11){
