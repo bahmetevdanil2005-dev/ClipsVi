@@ -232,30 +232,32 @@ export function render(){
   ctx.drawImage(source,...args);return true;
  }
  function drawVisualElement(scene){
-  const img=scene.libraryImage;
-  let imageDrawn=false;
-  if(img?.complete&&img.naturalWidth){
-   const maxW=canvas.width*.82,maxH=canvas.height*.34,ratio=Math.min(maxW/img.naturalWidth,maxH/img.naturalHeight),w=img.naturalWidth*ratio,h=img.naturalHeight*ratio;
-   try{ctx.drawImage(img,(canvas.width-w)/2,canvas.height*.13,w,h);imageDrawn=true;}catch(error){console.warn("Library image draw failed",scene.libraryName,error);}
-  }
-  // ForeignObject-рендер некоторых HTML-карточек блокируется браузером.
-  // В таком случае рисуем полноценное представление выбранного библиотечного ресурса средствами Canvas.
-  if(!imageDrawn&&(scene.visualType==="ui"||scene.visualType==="infographic")){
-   const w=canvas.width*.82,h=canvas.height*.29,x=(canvas.width-w)/2,y=canvas.height*.13,r=canvas.width*.035;
-   ctx.save();ctx.shadowColor="rgba(0,0,0,.24)";ctx.shadowBlur=canvas.width*.035;ctx.fillStyle="#10131d";ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle="rgba(255,255,255,.18)";ctx.lineWidth=2;ctx.stroke();
-   ctx.fillStyle="#fff";ctx.font="700 "+Math.round(canvas.width*.027)+"px Montserrat,Arial";ctx.textAlign="left";ctx.fillText(String(scene.libraryName|| (scene.visualType==="ui"?"Интерфейс":"Инфографика")).slice(0,34),x+w*.07,y+h*.18);
-   ctx.fillStyle="rgba(255,255,255,.58)";ctx.font="500 "+Math.round(canvas.width*.018)+"px Montserrat,Arial";
-   if(scene.visualType==="ui"){
-    const bx=x+w*.07,by=y+h*.29,bw=w*.86,bh=h*.57;ctx.fillStyle="#202838";ctx.beginPath();ctx.roundRect(bx,by,bw,bh,r*.55);ctx.fill();
-    ctx.fillStyle="#8bb8ff";ctx.beginPath();ctx.roundRect(bx+bw*.06,by+bh*.12,bw*.36,bh*.13,6);ctx.fill();
-    for(let n=0;n<3;n++){ctx.fillStyle=n===0?"#426fe0":"#303b50";ctx.beginPath();ctx.roundRect(bx+bw*.06,by+bh*(.36+n*.19),bw*(.72-n*.12),bh*.09,5);ctx.fill();}
-    ctx.fillStyle="#fff";ctx.font="600 "+Math.round(canvas.width*.022)+"px Montserrat,Arial";ctx.fillText((scene.text||"").slice(0,42),bx+bw*.06,by+bh*.91);
+  const kind=scene.visualType;
+  if(kind==="ui"||kind==="infographic"){
+   // Canvas fallback is drawn FIRST: SVG foreignObject can load successfully but remain visually transparent.
+   const w=canvas.width*.84,h=canvas.height*.31,x=(canvas.width-w)/2,y=canvas.height*.12,r=canvas.width*.035;
+   ctx.save();ctx.shadowColor="rgba(0,0,0,.28)";ctx.shadowBlur=canvas.width*.025;ctx.fillStyle="#101521";ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle="rgba(255,255,255,.16)";ctx.lineWidth=Math.max(1,canvas.width*.002);ctx.stroke();
+   ctx.fillStyle="#fff";ctx.textAlign="left";ctx.textBaseline="middle";ctx.font="700 "+Math.round(canvas.width*.027)+"px Montserrat,Arial,sans-serif";
+   ctx.fillText(String(scene.libraryName||(kind==="ui"?"Интерфейс":"Инфографика")).slice(0,38),x+w*.065,y+h*.17);
+   if(kind==="ui"){
+    const bx=x+w*.065,by=y+h*.29,bw=w*.87,bh=h*.59;
+    ctx.fillStyle="#1b2638";ctx.beginPath();ctx.roundRect(bx,by,bw,bh,r*.55);ctx.fill();
+    ctx.fillStyle="#26354b";ctx.beginPath();ctx.roundRect(bx+bw*.035,by+bh*.08,bw*.19,bh*.82,r*.3);ctx.fill();
+    for(let n=0;n<4;n++){ctx.fillStyle=n===0?"#6da5ff":"#43536b";ctx.beginPath();ctx.roundRect(bx+bw*.065,by+bh*(.18+n*.17),bw*(n===0?.12:.09),bh*.045,4);ctx.fill();}
+    ctx.fillStyle="#26364e";ctx.beginPath();ctx.roundRect(bx+bw*.26,by+bh*.08,bw*.69,bh*.82,r*.3);ctx.fill();
+    ctx.fillStyle="#8bb8ff";ctx.beginPath();ctx.roundRect(bx+bw*.30,by+bh*.17,bw*.34,bh*.10,5);ctx.fill();
+    for(let n=0;n<3;n++){ctx.fillStyle=n===0?"#4f82df":"#3a4b64";ctx.beginPath();ctx.roundRect(bx+bw*.30,by+bh*(.38+n*.16),bw*(.52-n*.07),bh*.065,4);ctx.fill();}
+    ctx.fillStyle="#fff";ctx.font="600 "+Math.round(canvas.width*.019)+"px Montserrat,Arial,sans-serif";ctx.fillText(String(scene.text||"").slice(0,52),bx+bw*.30,by+bh*.91);
    }else{
-    const vals=[.42,.68,.53,.88,.74],base=y+h*.82,bw=w*.105,gap=w*.055;
-    vals.forEach((v,n)=>{const bh=h*.43*v;ctx.fillStyle=["#477cf5","#6a9aff","#8ab4ff","#4b83ef","#a0c4ff"][n];ctx.beginPath();ctx.roundRect(x+w*.12+n*(bw+gap),base-bh,bw,bh,7);ctx.fill();});
-    ctx.fillStyle="#fff";ctx.font="600 "+Math.round(canvas.width*.022)+"px Montserrat,Arial";ctx.fillText((scene.text||"").slice(0,46),x+w*.12,y+h*.35);
+    ctx.fillStyle="rgba(255,255,255,.08)";ctx.beginPath();ctx.roundRect(x+w*.07,y+h*.31,w*.86,h*.56,r*.4);ctx.fill();
+    const vals=[.46,.72,.57,.91,.68],base=y+h*.79,bw=w*.105,gap=w*.055;
+    vals.forEach((v,n)=>{const bh=h*.38*v;ctx.fillStyle=["#477cf5","#6a9aff","#8ab4ff","#4b83ef","#a0c4ff"][n];ctx.beginPath();ctx.roundRect(x+w*.14+n*(bw+gap),base-bh,bw,bh,6);ctx.fill();});
+    ctx.fillStyle="#fff";ctx.font="600 "+Math.round(canvas.width*.021)+"px Montserrat,Arial,sans-serif";ctx.fillText(String(scene.text||"").slice(0,48),x+w*.70,y+h*.53);
    }
    ctx.restore();
+   // Draw the actual selected library card over the guaranteed visible fallback.
+   const img=scene.libraryImage;
+   if(img?.complete&&img.naturalWidth){const maxW=canvas.width*.84,maxH=canvas.height*.31,ratio=Math.min(maxW/img.naturalWidth,maxH/img.naturalHeight),iw=img.naturalWidth*ratio,ih=img.naturalHeight*ratio;try{ctx.drawImage(img,(canvas.width-iw)/2,canvas.height*.12,iw,ih);}catch(error){console.warn("Library image draw failed",scene.libraryName,error);}}
   }
   if(scene.logoSrc){if(!scene._logoImage){const logo=new Image();logo.crossOrigin="anonymous";scene._logoImage=logo;logo.onload=()=>{cleanImageCache.delete(logo);drawAt(position);};logo.src=scene.logoSrc;}if(scene._logoImage.complete&&scene._logoImage.naturalWidth){const size=canvas.width*.16;drawCleanImage(scene._logoImage,(canvas.width-size)/2,canvas.height*.13,size,size);}}
   if(scene.iconId){const player=scene._iconPlayer,iconCanvas=player?.shadowRoot?.querySelector("canvas")||player?.dotLottie?.canvas;const size=canvas.width*.24;drawCleanImage(iconCanvas,(canvas.width-size)/2,canvas.height*.13,size,size);}
