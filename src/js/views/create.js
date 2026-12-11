@@ -508,6 +508,65 @@ export function render(){
   }
   drawAt(position);
  }
- $("[data-video]").addEventListener("click",async()=>{if(!result)return;const b=$("[data-video]");b.disabled=true;stop();try{await prepareAutomaticVisuals();resize();position=0;drawAt(0);if(!canvas.captureStream||!window.MediaRecorder)throw Error("Для записи открой ClipsVi в актуальном Chrome.");const stream=canvas.captureStream(30);let voice=null,audioContext=null;if(voiceBlob){voice=new Audio(URL.createObjectURL(voiceBlob));audioContext=new AudioContext();const source=audioContext.createMediaElementSource(voice),dest=audioContext.createMediaStreamDestination();source.connect(dest);dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));await audioContext.resume();await voice.play();if(Number.isFinite(voice.duration)&&voice.duration>0)voice.playbackRate=voice.duration/duration;}const mime=["video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"].find(t=>MediaRecorder.isTypeSupported(t));const rec=new MediaRecorder(stream,mime?{mimeType:mime}:undefined),chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};const done=new Promise(resolve=>rec.onstop=resolve);rec.start(500);const start=performance.now();await new Promise(resolve=>{const frame=now=>{const elapsed=Math.min(duration,(now-start)/1000);drawAt(elapsed);if(elapsed<duration)requestAnimationFrame(frame);else resolve();};requestAnimationFrame(frame);});rec.stop();await done;if(voice)voice.pause();if(audioContext)await audioContext.close();stream.getTracks().forEach(t=>t.stop());const blob=new Blob(chunks,{type:mime||"video/webm"}),project={id:editingProjectId||(crypto.randomUUID?crypto.randomUUID():String(Date.now())),title:result.title||"Мой проект",createdAt:editingProjectCreatedAt||Date.now(),duration,format:$("[data-format]").value,segments:result.segments.map(x=>({...x})),editableDraft:draftSnapshot(),video:blob};await saveProject(project);const stored=await listProjects();if(!stored.some(item=>item.id===project.id))throw Error("Видео не подтвердилось в хранилище проектов. Проверь свободное место браузера.");window.dispatchEvent(new CustomEvent("clipsvi:projects-updated"));const href=URL.createObjectURL(blob),link=document.createElement("a");link.href=href;link.download=(result.title||"ClipsVi-video").replace(/[^a-zа-яё0-9-_ ]/gi,"").trim().replace(/\s+/g,"-")+".webm";link.click();setTimeout(()=>URL.revokeObjectURL(href),60000);say("Видео сохранено в «Проектах» и скачано.");}catch(e){say(e.message||"Не удалось собрать видео.",true);}finally{b.disabled=false;}});
+ $("[data-video]").addEventListener("click",async()=>{
+  if(!result)return;
+  const button=$("[data-video]"),status=$("[data-msg]");
+  button.disabled=true;stop();status.textContent="Собираю видео оригинальным движком ClipVi 0.4…";
+  let stageView=null,audio=null,audioUrl=null;
+  try{
+    if(!window.ClipViStage?.mount)throw Error("Не загрузился движок ClipVi 0.4. Обнови страницу.");
+    const stageSegments=result.segments.map((segment,index)=>{
+      const scene=scenes[index]||{};
+      const el=(scene.visualType==="ui"||scene.visualType==="infographic")
+        ?{name:scene.libraryName,slots:[]}
+        :scene.visualType==="icon"?{kind:"icon",icon:"lightbulb"}
+        :{kind:"none"};
+      const words=scene.subtitle?.words||[];
+      const accents=(scene.subtitle?.keywords||[]).map(i=>words[i]).filter(Boolean);
+      return {...segment,el,accents:[...(segment.accents||[]),...accents]};
+    });
+    const formatValue=$("[data-format]").value;
+    const stageProject={
+      title:result.title||"ClipsVi",
+      seconds:duration,
+      format:formatValue==="16:9"?"horizontal":formatValue==="1:1"?"square":"vertical",
+      hasVoice:!!voiceBlob,
+      audioBlob:voiceBlob||undefined,
+      libraryPlan:{background:"Плавный градиент"},
+      script:{segments:stageSegments}
+    };
+    audio=new Audio();
+    if(voiceBlob){
+      audioUrl=URL.createObjectURL(voiceBlob);audio.src=audioUrl;audio.preload="auto";
+      await new Promise(resolve=>{
+        if(audio.readyState>=1)return resolve();
+        audio.addEventListener("loadedmetadata",resolve,{once:true});
+        setTimeout(resolve,4000);
+      });
+    }
+    stageView=document.createElement("div");
+    stageView.style.cssText="position:fixed;left:-20000px;top:0;width:720px;height:1280px;opacity:.01;pointer-events:none;overflow:hidden";
+    document.body.appendChild(stageView);
+    const playProxy=document.createElement("button"),exportProxy=document.createElement("button");
+    await window.ClipViStage.mount(stageView,stageProject,audio,playProxy,exportProxy,status);
+    window.__clipviLastExport=null;
+    await stageView._clipviExport();
+    const blob=window.__clipviLastExport?.blob;
+    if(!blob)throw Error(status.textContent||"Движок не вернул готовый видеофайл.");
+    const saved={id:editingProjectId||(crypto.randomUUID?crypto.randomUUID():String(Date.now())),title:stageProject.title,createdAt:editingProjectCreatedAt||Date.now(),duration,format:formatValue,segments:result.segments.map(x=>({...x})),editableDraft:draftSnapshot(),video:blob};
+    await saveProject(saved);
+    const stored=await listProjects();
+    if(!stored.some(item=>item.id===saved.id))throw Error("Видео скачано, но не подтвердилось сохранение в проектах.");
+    window.dispatchEvent(new CustomEvent("clipsvi:projects-updated"));
+    status.textContent="Видео собрано оригинальным движком ClipVi 0.4 и сохранено в «Проектах».";
+  }catch(error){
+    status.textContent=String(error.message||error).slice(0,220);
+  }finally{
+    if(audio)audio.pause();
+    if(audioUrl)URL.revokeObjectURL(audioUrl);
+    if(stageView)stageView.remove();
+    button.disabled=false;
+  }
+});
  const observer=new MutationObserver(()=>{if(!root.isConnected){stop();if(audioUrl)URL.revokeObjectURL(audioUrl);if(voicePreviewUrl)URL.revokeObjectURL(voicePreviewUrl);if(previewAudio)previewAudio.pause();libraryFrame.remove();Object.values(assetFrames).forEach(frame=>frame.remove());scenes.forEach(scene=>scene._iconPlayer?.remove());observer.disconnect();}});observer.observe(root.parentNode||document.body,{childList:true,subtree:true});return root;
 }
