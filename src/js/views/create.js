@@ -231,7 +231,35 @@ export function render(){
   if(!clean)return false;
   ctx.drawImage(source,...args);return true;
  }
- function drawVisualElement(scene){const img=scene.libraryImage;if(img?.complete&&img.naturalWidth){const maxW=canvas.width*.82,maxH=canvas.height*.34,ratio=Math.min(maxW/img.naturalWidth,maxH/img.naturalHeight),w=img.naturalWidth*ratio,h=img.naturalHeight*ratio;try{ctx.drawImage(img,(canvas.width-w)/2,canvas.height*.13,w,h);}catch(error){console.warn("Не удалось отрисовать ресурс библиотеки:",scene.libraryName,error);}}if(scene.logoSrc){if(!scene._logoImage){const logo=new Image();logo.crossOrigin="anonymous";scene._logoImage=logo;logo.onload=()=>{cleanImageCache.delete(logo);drawAt(position);};logo.src=scene.logoSrc;}if(scene._logoImage.complete&&scene._logoImage.naturalWidth){const size=canvas.width*.16;if(!drawCleanImage(scene._logoImage,(canvas.width-size)/2,canvas.height*.13,size,size)){ctx.save();ctx.fillStyle="#102b55";ctx.font="900 "+Math.round(canvas.width*.055)+"px Montserrat,Arial";ctx.textAlign="center";ctx.fillText(scene.logoName||"LOGO",canvas.width/2,canvas.height*.23);ctx.restore();}}}if(scene.iconId){const player=scene._iconPlayer,iconCanvas=player?.shadowRoot?.querySelector("canvas")||player?.dotLottie?.canvas;const size=canvas.width*.24;if(!drawCleanImage(iconCanvas,(canvas.width-size)/2,canvas.height*.13,size,size)){ctx.save();ctx.fillStyle="#102b55";ctx.font="900 "+Math.round(canvas.width*.07)+"px Montserrat,Arial";ctx.textAlign="center";ctx.fillText(scene.iconName||"ICON",canvas.width/2,canvas.height*.25);ctx.restore();}}}
+ function drawVisualElement(scene){
+  const img=scene.libraryImage;
+  let imageDrawn=false;
+  if(img?.complete&&img.naturalWidth){
+   const maxW=canvas.width*.82,maxH=canvas.height*.34,ratio=Math.min(maxW/img.naturalWidth,maxH/img.naturalHeight),w=img.naturalWidth*ratio,h=img.naturalHeight*ratio;
+   try{ctx.drawImage(img,(canvas.width-w)/2,canvas.height*.13,w,h);imageDrawn=true;}catch(error){console.warn("Library image draw failed",scene.libraryName,error);}
+  }
+  // ForeignObject-рендер некоторых HTML-карточек блокируется браузером.
+  // В таком случае рисуем полноценное представление выбранного библиотечного ресурса средствами Canvas.
+  if(!imageDrawn&&(scene.visualType==="ui"||scene.visualType==="infographic")){
+   const w=canvas.width*.82,h=canvas.height*.29,x=(canvas.width-w)/2,y=canvas.height*.13,r=canvas.width*.035;
+   ctx.save();ctx.shadowColor="rgba(0,0,0,.24)";ctx.shadowBlur=canvas.width*.035;ctx.fillStyle="#10131d";ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle="rgba(255,255,255,.18)";ctx.lineWidth=2;ctx.stroke();
+   ctx.fillStyle="#fff";ctx.font="700 "+Math.round(canvas.width*.027)+"px Montserrat,Arial";ctx.textAlign="left";ctx.fillText(String(scene.libraryName|| (scene.visualType==="ui"?"Интерфейс":"Инфографика")).slice(0,34),x+w*.07,y+h*.18);
+   ctx.fillStyle="rgba(255,255,255,.58)";ctx.font="500 "+Math.round(canvas.width*.018)+"px Montserrat,Arial";
+   if(scene.visualType==="ui"){
+    const bx=x+w*.07,by=y+h*.29,bw=w*.86,bh=h*.57;ctx.fillStyle="#202838";ctx.beginPath();ctx.roundRect(bx,by,bw,bh,r*.55);ctx.fill();
+    ctx.fillStyle="#8bb8ff";ctx.beginPath();ctx.roundRect(bx+bw*.06,by+bh*.12,bw*.36,bh*.13,6);ctx.fill();
+    for(let n=0;n<3;n++){ctx.fillStyle=n===0?"#426fe0":"#303b50";ctx.beginPath();ctx.roundRect(bx+bw*.06,by+bh*(.36+n*.19),bw*(.72-n*.12),bh*.09,5);ctx.fill();}
+    ctx.fillStyle="#fff";ctx.font="600 "+Math.round(canvas.width*.022)+"px Montserrat,Arial";ctx.fillText((scene.text||"").slice(0,42),bx+bw*.06,by+bh*.91);
+   }else{
+    const vals=[.42,.68,.53,.88,.74],base=y+h*.82,bw=w*.105,gap=w*.055;
+    vals.forEach((v,n)=>{const bh=h*.43*v;ctx.fillStyle=["#477cf5","#6a9aff","#8ab4ff","#4b83ef","#a0c4ff"][n];ctx.beginPath();ctx.roundRect(x+w*.12+n*(bw+gap),base-bh,bw,bh,7);ctx.fill();});
+    ctx.fillStyle="#fff";ctx.font="600 "+Math.round(canvas.width*.022)+"px Montserrat,Arial";ctx.fillText((scene.text||"").slice(0,46),x+w*.12,y+h*.35);
+   }
+   ctx.restore();
+  }
+  if(scene.logoSrc){if(!scene._logoImage){const logo=new Image();logo.crossOrigin="anonymous";scene._logoImage=logo;logo.onload=()=>{cleanImageCache.delete(logo);drawAt(position);};logo.src=scene.logoSrc;}if(scene._logoImage.complete&&scene._logoImage.naturalWidth){const size=canvas.width*.16;drawCleanImage(scene._logoImage,(canvas.width-size)/2,canvas.height*.13,size,size);}}
+  if(scene.iconId){const player=scene._iconPlayer,iconCanvas=player?.shadowRoot?.querySelector("canvas")||player?.dotLottie?.canvas;const size=canvas.width*.24;drawCleanImage(iconCanvas,(canvas.width-size)/2,canvas.height*.13,size,size);}
+ }
  function drawAt(seconds){if(!result||!scenes.length)return;let idx,local;if(scenes[0].subtitle?.sceneStart!=null){idx=scenes.findIndex(scene=>seconds<(scene.subtitle.sceneEnd??duration));if(idx<0)idx=scenes.length-1;local=seconds-(scenes[idx].subtitle.sceneStart||0);}else{const per=duration/scenes.length;idx=Math.min(scenes.length-1,Math.floor(seconds/per));local=seconds-idx*per;}const scene=scenes[idx];background(scene,seconds);if(idx>0){const fade=Math.min(1,local/.45);if(fade<1){ctx.fillStyle="rgba(237,243,252,"+(1-fade)+")";ctx.fillRect(0,0,canvas.width,canvas.height);}}drawVisualElement(scene);drawSubtitle(scene,local);position=seconds;$("[data-seek]").value=String(Math.round(seconds/duration*1000));$("[data-time]").textContent=time(seconds)+" / "+time(duration);}
  const time=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(Math.floor(s%60)).padStart(2,"0");
  function stop(){playing=false;cancelAnimationFrame(playTimer);if(previewAudio)previewAudio.pause();$("[data-play]").textContent="▶";}
