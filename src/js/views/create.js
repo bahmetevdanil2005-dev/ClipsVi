@@ -194,14 +194,17 @@ export function render(){
   const selectedLogo=choice?.kind==="logo"?choice.src:scene.logoSrc;
   const selectedIcon=choice?.kind==="icon"?choice.src:scene.iconSrc;
   const started=performance.now();
+  const visualImage=visual&&lib?makeLibraryImage(visual,lib):null;
+  const uiImage=selectedUi?htmlToImage(selectedUi,[...(assetFrames.ui?.contentDocument?.querySelectorAll("style")||[])].map(n=>n.textContent).join("\\n")):null;
+  const bgState=api&&bg>=14?api.init(bg-14,w,h):null;
   function frame(now){
    if($("[data-editor]").hidden||!root.isConnected)return;
    cx.clearRect(0,0,w,h);cx.fillStyle="#edf3fc";cx.fillRect(0,0,w,h);
-   try{if(api&&bg>=14){const st=api.init(bg-14,w,h);api.draw(bg-14,cx,w,h,(now-started)/1000,.016,st);}}catch(e){}
+   try{if(api&&bg>=14)api.draw(bg-14,cx,w,h,(now-started)/1000,.016,bgState);}catch(e){}
    const lib=window.__clipsviVisualLibrary;
-   if(visual&&lib){const img=makeLibraryImage(visual,lib);if(img.complete&&img.naturalWidth)cx.drawImage(img,12,70,w-24,180);}
+   if(visualImage?.complete&&visualImage.naturalWidth)cx.drawImage(visualImage,12,70,w-24,180);
    else if(scene.libraryImage?.complete&&scene.libraryImage.naturalWidth){cx.drawImage(scene.libraryImage,12,70,w-24,180);}
-   if(selectedUi){const img=htmlToImage(selectedUi,[...(assetFrames.ui?.contentDocument?.querySelectorAll("style")||[])].map(n=>n.textContent).join("\\n"));if(img.complete&&img.naturalWidth)cx.drawImage(img,12,70,w-24,180);}
+   if(uiImage?.complete&&uiImage.naturalWidth)cx.drawImage(uiImage,12,70,w-24,180);
    const logo=selectedLogo;
    if(logo){const img=scene._editorLogoImage||(scene._editorLogoImage=new Image());if(img.src!==logo){img.src=logo;img.onload=()=>drawEditorPreview();}if(img.complete&&img.naturalWidth)cx.drawImage(img,w/2-34,h*.16,68,68);}
    const iconPlayer=choice?.kind==="icon"?null:scene._iconPlayer;
