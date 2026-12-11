@@ -32,7 +32,28 @@ export function render(){
  function addAssetFrame(key,url){const frame=document.createElement("iframe");frame.title=key;frame.tabIndex=-1;frame.style.cssText="position:fixed;left:-12000px;top:0;width:1200px;height:1200px;opacity:0;pointer-events:none;border:0";frame.src=new URL(url,import.meta.url).href;document.body.appendChild(frame);assetFrames[key]=frame;return new Promise(resolve=>{frame.addEventListener("load",()=>resolve(frame),{once:true});setTimeout(()=>resolve(frame),10000);});}
  const uiReady=addAssetFrame("ui","../../../ui-reference.html");
  const logoReady=addAssetFrame("logos","../../../logos-reference.html");
- function makeLibraryImage(template,lib){const width=720,height=450;const safeCss=String(lib.css||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");const markup='<div xmlns="http://www.w3.org/1999/xhtml" class="stage" style="--h:'+template.h+';width:'+width+'px;height:'+height+'px;aspect-ratio:16/10;display:grid;place-items:center;overflow:hidden"><style>'+safeCss+'</style>'+template.html+'</div>';const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'" viewBox="0 0 '+width+' '+height+'"><foreignObject x="0" y="0" width="100%" height="100%">'+markup+'</foreignObject></svg>';const img=new Image();const objectUrl=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml;charset=utf-8"}));img.onload=()=>{URL.revokeObjectURL(objectUrl);if(root.isConnected&&result&&scenes.length)drawAt(position);};img.onerror=()=>URL.revokeObjectURL(objectUrl);img.src=objectUrl;return img;}
+ function makeLibraryImage(template,lib){
+  if(!template||!lib)return null;
+  const width=640,height=400;
+  const doc=document.implementation.createHTMLDocument("ClipsVi infographic");
+  const style=doc.createElement("style");
+  style.textContent=String(lib.css||"");
+  doc.head.appendChild(style);
+  const stage=doc.createElement("div");
+  stage.className="stage";
+  stage.style.cssText="width:640px;height:400px;aspect-ratio:16/10;display:grid;place-items:center;overflow:hidden;background:transparent;";
+  stage.innerHTML=template.html||"";
+  const card=stage.querySelector(".c");
+  if(card){card.style.width="88%";card.style.maxHeight="94%";}
+  const css=[...doc.querySelectorAll("style")].map(x=>x.textContent).join("\\n");
+  const markup=stage.outerHTML;
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xhtml="http://www.w3.org/1999/xhtml" width="640" height="400"><foreignObject x="0" y="0" width="640" height="400"><xhtml:div style="width:640px;height:400px;overflow:hidden;background:transparent;--e:cubic-bezier(.22,1.35,.36,1)"><xhtml:style>'+css+'</xhtml:style>'+markup+'</xhtml:div></foreignObject></svg>';
+  const img=new Image();
+  img.onload=()=>{if(root.isConnected&&result&&scenes.length)drawAt(position);};
+  img.onerror=()=>console.warn("ClipsVi: не удалось отобразить шаблон инфографики",template.name);
+  img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+  return img;
+ }
  function assetWords(value){
   return String(value||"").toLowerCase().replace(/ё/g,"е").replace(/[^a-zа-я0-9]+/gi," ").split(/\s+/).filter(x=>x.length>2&&!/^(это|как|для|или|при|что|его|они|она|этот|этой|также|когда|если|уже|все|всех|the|and|for|with|from)$/.test(x)).map(x=>x.replace(/(иями|ями|ами|ого|ему|ому|ыми|ими|ая|яя|ое|ее|ые|ие|ый|ий|ой|ам|ям|ах|ях|ов|ев|ей|ом|ем|а|я|ы|и|у|ю|е)$/,""));
  }
@@ -232,32 +253,15 @@ export function render(){
   ctx.drawImage(source,...args);return true;
  }
  function drawVisualElement(scene){
-  const kind=scene.visualType;
-  if(kind==="ui"||kind==="infographic"){
-   // Canvas fallback is drawn FIRST: SVG foreignObject can load successfully but remain visually transparent.
-   const w=canvas.width*.84,h=canvas.height*.31,x=(canvas.width-w)/2,y=canvas.height*.12,r=canvas.width*.035;
-   ctx.save();ctx.shadowColor="rgba(0,0,0,.28)";ctx.shadowBlur=canvas.width*.025;ctx.fillStyle="#101521";ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle="rgba(255,255,255,.16)";ctx.lineWidth=Math.max(1,canvas.width*.002);ctx.stroke();
-   ctx.fillStyle="#fff";ctx.textAlign="left";ctx.textBaseline="middle";ctx.font="700 "+Math.round(canvas.width*.027)+"px Montserrat,Arial,sans-serif";
-   ctx.fillText(String(scene.libraryName||(kind==="ui"?"Интерфейс":"Инфографика")).slice(0,38),x+w*.065,y+h*.17);
-   if(kind==="ui"){
-    const bx=x+w*.065,by=y+h*.29,bw=w*.87,bh=h*.59;
-    ctx.fillStyle="#1b2638";ctx.beginPath();ctx.roundRect(bx,by,bw,bh,r*.55);ctx.fill();
-    ctx.fillStyle="#26354b";ctx.beginPath();ctx.roundRect(bx+bw*.035,by+bh*.08,bw*.19,bh*.82,r*.3);ctx.fill();
-    for(let n=0;n<4;n++){ctx.fillStyle=n===0?"#6da5ff":"#43536b";ctx.beginPath();ctx.roundRect(bx+bw*.065,by+bh*(.18+n*.17),bw*(n===0?.12:.09),bh*.045,4);ctx.fill();}
-    ctx.fillStyle="#26364e";ctx.beginPath();ctx.roundRect(bx+bw*.26,by+bh*.08,bw*.69,bh*.82,r*.3);ctx.fill();
-    ctx.fillStyle="#8bb8ff";ctx.beginPath();ctx.roundRect(bx+bw*.30,by+bh*.17,bw*.34,bh*.10,5);ctx.fill();
-    for(let n=0;n<3;n++){ctx.fillStyle=n===0?"#4f82df":"#3a4b64";ctx.beginPath();ctx.roundRect(bx+bw*.30,by+bh*(.38+n*.16),bw*(.52-n*.07),bh*.065,4);ctx.fill();}
-    ctx.fillStyle="#fff";ctx.font="600 "+Math.round(canvas.width*.019)+"px Montserrat,Arial,sans-serif";ctx.fillText(String(scene.text||"").slice(0,52),bx+bw*.30,by+bh*.91);
-   }else{
-    ctx.fillStyle="rgba(255,255,255,.08)";ctx.beginPath();ctx.roundRect(x+w*.07,y+h*.31,w*.86,h*.56,r*.4);ctx.fill();
-    const vals=[.46,.72,.57,.91,.68],base=y+h*.79,bw=w*.105,gap=w*.055;
-    vals.forEach((v,n)=>{const bh=h*.38*v;ctx.fillStyle=["#477cf5","#6a9aff","#8ab4ff","#4b83ef","#a0c4ff"][n];ctx.beginPath();ctx.roundRect(x+w*.14+n*(bw+gap),base-bh,bw,bh,6);ctx.fill();});
-    ctx.fillStyle="#fff";ctx.font="600 "+Math.round(canvas.width*.021)+"px Montserrat,Arial,sans-serif";ctx.fillText(String(scene.text||"").slice(0,48),x+w*.70,y+h*.53);
-   }
-   ctx.restore();
-   // Draw the actual selected library card over the guaranteed visible fallback.
+  if(scene.visualType==="ui"||scene.visualType==="infographic"){
    const img=scene.libraryImage;
-   if(img?.complete&&img.naturalWidth){const maxW=canvas.width*.84,maxH=canvas.height*.31,ratio=Math.min(maxW/img.naturalWidth,maxH/img.naturalHeight),iw=img.naturalWidth*ratio,ih=img.naturalHeight*ratio;try{ctx.drawImage(img,(canvas.width-iw)/2,canvas.height*.12,iw,ih);}catch(error){console.warn("Library image draw failed",scene.libraryName,error);}}
+   if(img?.complete&&img.naturalWidth){
+    const maxW=canvas.width*.84,maxH=canvas.height*.34;
+    const ratio=Math.min(maxW/img.naturalWidth,maxH/img.naturalHeight);
+    const iw=img.naturalWidth*ratio,ih=img.naturalHeight*ratio;
+    try{ctx.drawImage(img,(canvas.width-iw)/2,canvas.height*.11,iw,ih);}
+    catch(error){console.warn("Library image draw failed",scene.libraryName,error);}
+   }
   }
   if(scene.logoSrc){if(!scene._logoImage){const logo=new Image();logo.crossOrigin="anonymous";scene._logoImage=logo;logo.onload=()=>{cleanImageCache.delete(logo);drawAt(position);};logo.src=scene.logoSrc;}if(scene._logoImage.complete&&scene._logoImage.naturalWidth){const size=canvas.width*.16;drawCleanImage(scene._logoImage,(canvas.width-size)/2,canvas.height*.13,size,size);}}
   if(scene.iconId){const player=scene._iconPlayer,iconCanvas=player?.shadowRoot?.querySelector("canvas")||player?.dotLottie?.canvas;const size=canvas.width*.24;drawCleanImage(iconCanvas,(canvas.width-size)/2,canvas.height*.13,size,size);}
