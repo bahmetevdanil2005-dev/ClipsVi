@@ -185,7 +185,7 @@ export function render(){
   if(!isBackgrounds){if(!isUi&&!isLogos&&!isInfographics&&!isIcons)empty.querySelector('h2').textContent=categories.find(c=>c[0]===btn.dataset.category)[1];backgroundControls.stop();selectedCard=null;grid.querySelectorAll('.s4 svg').forEach(svg=>{if(svg.pauseAnimations)svg.pauseAnimations();});grid.querySelectorAll('.background-card').forEach(card=>{card.classList.remove('is-selected');card.setAttribute('aria-pressed','false');});}
  }));
  section.querySelectorAll('.library-reference-frame').forEach(frame=>frame.addEventListener('load',()=>{try{const doc=frame.contentDocument;const height=doc.documentElement.scrollHeight;frame.style.height=Math.max(500,height+24)+'px';}catch{}}));
- const observer=new MutationObserver(()=>{if(!section.isConnected){backgroundControls.destroy();subtitleControls.stop();accentControls.stop();iconControls.stop();observer.disconnect();}});
+ const observer=new MutationObserver(()=>{if(!section.isConnected){backgroundControls.destroy();subtitleControls.stop();accentControls.stop();iconControls.destroy();observer.disconnect();}});
  observer.observe(section.parentNode||document.body,{childList:true,subtree:true});
  return section;
 }
