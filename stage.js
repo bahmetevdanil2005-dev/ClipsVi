@@ -378,7 +378,17 @@ function snap(it,ctrl,fonts){
   [...it.sr.children].forEach(n=>{if(n.tagName!=="STYLE")host.appendChild(n.cloneNode(true))});
   const cl=[...host.querySelectorAll("*")];let rules="";
   live.forEach((e,i)=>{if(e.tagName==="CANVAS"){const im=document.createElement("img");im.className=e.className;im.setAttribute("style",e.getAttribute("style")||"");im.src=e.toDataURL();cl[i].replaceWith(im)}});
-  animMeta(it).forEach((d,j)=>{cl[d.i].setAttribute("data-cv",j);rules+='[data-cv="'+j+'"]'+d.ps+"{animation-delay:"+d.delays.map(x=>(x-lt).toFixed(4)+"s").join(",")+"!important;animation-play-state:paused!important}"});
+  const animatedProps=["opacity","transform","filter","clip-path","color","background-color","background-image","border-color","border-radius","box-shadow","width","height","top","right","bottom","left","stroke","fill","stroke-dasharray","stroke-dashoffset","letter-spacing","font-size","line-height","offset-distance","offset-rotate","visibility"];
+  animMeta(it).forEach((d,j)=>{
+    const source=live[d.i],target=cl[d.i];if(!source||!target)return;
+    target.setAttribute("data-cv",j);
+    let declarations="";
+    try{
+      const cs=getComputedStyle(source,d.ps||null);
+      animatedProps.forEach(prop=>{const value=cs.getPropertyValue(prop);if(value)declarations+=prop+":"+value+"!important;"});
+    }catch(_){}
+    rules+='[data-cv="'+j+'"]'+d.ps+"{"+declarations+"animation:none!important;transition:none!important}";
+  });
   let n=0;const bake=new Map();
   for(const a of it.host.getAnimations({subtree:true})){if(!a.transitionProperty)continue;const tg=a.effect.target,ps=a.effect.pseudoElement||"",i=live.indexOf(tg);if(i<0)continue;
     const key=i+ps,v=getComputedStyle(tg,ps||null).getPropertyValue(a.transitionProperty);let b=bake.get(key);if(!b){b={i,ps,id:n++,css:""};bake.set(key,b)}b.css+=a.transitionProperty+":"+v+"!important;"}
