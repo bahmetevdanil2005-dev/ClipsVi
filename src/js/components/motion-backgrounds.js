@@ -1,10 +1,10 @@
 (function(){
-let A='70,120,225',L='150,185,240';const TAU=Math.PI*2;
+let A='37,99,235',L='37,99,235';const TAU=Math.PI*2;
 const rg=(c,a)=>`rgba(${c},${a})`;
 const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
 const mix=(a,b,k)=>a.map((v,i)=>Math.round(v+(b[i]-v)*k)).join();
 const line=(c,x1,y1,x2,y2)=>{c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke()};
-function base(c,w,h,k){const g=c.createRadialGradient(w/2,h/2,0,w/2,h/2,Math.hypot(w,h)*.62);g.addColorStop(0,'#eff3f9');g.addColorStop(1,k?'#b9cae0':'#d2dbe8');c.fillStyle=g;c.fillRect(0,0,w,h)}
+function base(c,w,h){c.fillStyle='#edf3fc';c.fillRect(0,0,w,h)}
 
 const lrInit=s=>(w,h)=>{const cv=document.createElement('canvas');cv.width=Math.ceil(w/s);cv.height=Math.ceil(h/s);const cx=cv.getContext('2d');return{cv,cx,im:cx.createImageData(cv.width,cv.height)}};
 const lrDraw=(c,P,w,h,f)=>{const W=P.cv.width,H=P.cv.height,d=P.im.data;P.asp=W/H;for(let y=0,o=0;y<H;y++)for(let x=0;x<W;x++,o+=4){f(x/H,y/H,d,o);d[o+3]=255}P.cx.putImageData(P.im,0,0);c.drawImage(P.cv,0,0,w,h)};
@@ -90,7 +90,7 @@ const BG=[
  for(let y=s/2;y<h+s;y+=s)for(let x=s/2;x<w+s;x+=s){const a=Math.sin(x*.008+t*.4)*2+Math.cos(y*.01-t*.3)*2+Math.sin((x+y)*.006+t*.2),v=.5+.5*Math.sin(a*1.3+t*.5),l=7+7*v;c.strokeStyle=rg(A,.2+.5*v);line(c,x-Math.cos(a)*l,y-Math.sin(a)*l,x+Math.cos(a)*l,y+Math.sin(a)*l)}}]
 ];
 const names=BG.map(x=>x[0]);
-function setPalette(colors){if(!Array.isArray(colors)||!colors.length)return;const rgb=hex=>{const h=String(hex).replace('#','');return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)].join(',')};A=rgb(colors[0]);L=rgb(colors[1]||colors[0]);}
+function setPalette(){A='37,99,235';L='37,99,235';}
 function init(index,w,h){const entry=BG[index];return entry&&entry[2]?entry[2](w,h):null;}
 function draw(index,ctx,w,h,time,dt,state){const entry=BG[index];if(!entry)return;entry[1](ctx,w,h,time,dt,state);}
 window.ClipViMotionBackgrounds={names,setPalette,init,draw,count:BG.length};
