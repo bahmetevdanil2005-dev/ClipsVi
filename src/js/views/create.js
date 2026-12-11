@@ -12,9 +12,10 @@ export function render(){
  <label class="create-label">Тон<select data-tone><option>Живой и уверенный</option><option>Документальный</option><option>Дерзкий</option><option>Спокойный и экспертный</option><option>Интригующий</option></select></label>
  <div class="create-library-info"><span>Оформление</span><b data-library>Автоматический подбор из библиотеки</b><small>Фоны и стиль субтитров подбираются автоматически для каждой сцены.</small></div>
  <button class="create-primary" data-script>Создать сценарий <span>→</span></button><button class="create-secondary" data-voice disabled>Сгенерировать озвучку отдельно</button><button class="create-secondary" data-video disabled>Собрать и скачать видео</button><p class="create-message" data-msg>Укажи тему, чтобы начать.</p></div>
- <div class="create-preview-column"><div class="create-preview"><canvas data-canvas width="720" height="1280"></canvas><div class="create-player" data-player><button type="button" data-play aria-label="Воспроизвести">▶</button><input data-seek type="range" min="0" max="1000" value="0" aria-label="Позиция видео"><span data-time>00:00 / 00:00</span></div></div><div class="create-script"><div class="create-script-head"><b>Сценарий</b><span data-count>Пока пусто</span></div><div data-segments class="create-segments"><p>Здесь появятся реплики.</p></div></div></div></div>`;
+ <div class="create-preview-column"><div class="create-preview"><canvas data-canvas width="720" height="1280"></canvas><div class="create-player" data-player><button type="button" data-play aria-label="Воспроизвести">▶</button><input data-seek type="range" min="0" max="1000" value="0" aria-label="Позиция видео"><span data-time>00:00 / 00:00</span></div></div><div class="create-script"><div class="create-script-head"><b>Сценарий</b><span data-count>Пока пусто</span></div><div data-segments class="create-segments"><p>Здесь появятся реплики.</p></div></div></div></div>
+ <div class="scene-editor-modal" data-editor hidden><div class="scene-editor-backdrop" data-editor-close></div><section class="scene-editor-dialog" role="dialog" aria-modal="true" aria-label="Настройка сцены"><header><div><small>НАСТРОЙКА СЦЕНЫ</small><h2 data-editor-title>Оформление сцены</h2></div><button type="button" data-editor-close aria-label="Закрыть">×</button></header><nav class="scene-editor-tabs"><button data-tab="backgrounds" class="is-active">Фон</button><button data-tab="subtitles">Субтитры</button><button data-tab="accents">Акцент</button><button data-tab="visuals">Инфографика / UI</button></nav><div class="scene-editor-body"><div class="scene-editor-live"><canvas data-editor-canvas width="360" height="640"></canvas><p>Предпросмотр выбранного оформления</p></div><div class="scene-editor-library" data-editor-grid></div></div><footer><span data-editor-status>Выбери элемент из библиотеки</span><button type="button" data-editor-apply>Применить к сцене</button></footer></section></div>`;
  const $=s=>root.querySelector(s),canvas=$("[data-canvas]"),ctx=canvas.getContext("2d",{alpha:true});
- let result=null,audioUrl=null,voiceBlob=null,playTimer=0,playing=false,position=0,duration=30,scenes=[],bgStates=new Map(),lastFrame=0;
+ let result=null,audioUrl=null,voiceBlob=null,playTimer=0,playing=false,position=0,duration=30,scenes=[],bgStates=new Map(),lastFrame=0,editingScene=-1,editorChoice=null,editorTab="backgrounds";
  const say=(t,err=false)=>{$("[data-msg]").textContent=t;$("[data-msg]").classList.toggle("is-error",err);};
 
  const libraryFrame=document.createElement("iframe");libraryFrame.setAttribute("aria-hidden","true");libraryFrame.tabIndex=-1;libraryFrame.style.cssText="position:fixed;left:-10000px;top:0;width:1200px;height:900px;opacity:0;pointer-events:none;border:0";libraryFrame.src=new URL("../../../infographic-reference.html",import.meta.url).href;document.body.appendChild(libraryFrame);
@@ -47,10 +48,14 @@ export function render(){
  const subtitleStop=new Set("это этот эта эти того что чтобы если когда также очень один одна одно они она оно его её их для при как или но уже еще ещё где всех всего быть был была были есть нет можно нужно такой такая такие потому после перед между через будет будут".split(" "));
  const easeOut=t=>1-Math.pow(1-Math.max(0,Math.min(1,t)),3);
  function makeSceneSubtitle(scene,index){
-  const words=String(scene.text).toLocaleUpperCase("ru-RU").replace(/[^\p{L}\p{N}\s—-]/gu,"").trim().split(/\s+/u).filter(Boolean);
-  const candidates=words.map((word,i)=>({word,i})).filter(x=>x.word.length>3&&!subtitleStop.has(x.word.toLowerCase())&&!/^\d/.test(x.word));
-  const keyword=(candidates.sort((a,b)=>b.word.length-a.word.length)[0]||{i:0}).i;
-  scene.subtitle={words,keyword,preset:index%8+1,accent:index%8+1};
+  const raw=String(scene.text);
+  const marked=[...raw.matchAll(/\[([^\]]+)\]/g)].map(m=>m[1].trim()).filter(Boolean);
+  const clean=raw.replace(/\[([^\]]+)\]/g,"$1");
+  const words=clean.toLocaleUpperCase("ru-RU").replace(/[^\p{L}\p{N}\s—-]/gu,"").trim().split(/\s+/u).filter(Boolean);
+  let keyword=-1;
+  if(marked.length){const target=marked[0].toLocaleUpperCase("ru-RU");keyword=words.findIndex(w=>w===target);}
+  if(keyword<0){const candidates=words.map((word,i)=>({word,i})).filter(x=>x.word.length>3&&!subtitleStop.has(x.word.toLowerCase())&&!/^\d/.test(x.word));keyword=(candidates.sort((a,b)=>b.word.length-a.word.length)[0]||{i:0}).i;}
+  scene.subtitle={words,keyword,preset:scene.subtitle?.preset||index%8+1,accent:scene.subtitle?.accent||index%11+1};
  }
  function drawSubtitle(scene,localSeconds){
   const data=scene.subtitle;if(!data?.words?.length)return;
@@ -103,12 +108,19 @@ export function render(){
    const half=textWidth/2+pad,top=-fontSize*.53,bottom=fontSize*.53,arm=fontSize*.18;
    ctx.beginPath();ctx.moveTo(-half+arm,top);ctx.lineTo(-half,top);ctx.lineTo(-half,bottom);ctx.lineTo(-half+arm,bottom);ctx.moveTo(half-arm,top);ctx.lineTo(half,top);ctx.lineTo(half,bottom);ctx.lineTo(half-arm,bottom);ctx.stroke();
   }else if(accent===7){
-   ctx.fillText(word,0,0);ctx.shadowBlur=0;ctx.strokeStyle=mid;ctx.lineWidth=Math.max(2,fontSize*.045);
-   ctx.beginPath();ctx.ellipse(0,0,textWidth/2+pad*1.5,fontSize*.68,0,0,Math.PI*2);ctx.stroke();
+   ctx.fillText(word,0,0);ctx.shadowBlur=0;ctx.strokeStyle="#ffffff";ctx.lineWidth=Math.max(3,fontSize*.075);
+   const half=textWidth/2+pad*1.1,top=-fontSize*.58,bottom=fontSize*.58;
+   ctx.beginPath();ctx.roundRect(-half,top,textWidth+pad*2.2,bottom-top,fontSize*1.16);ctx.stroke();
+  }else if(accent===8){
+   ctx.shadowBlur=0;ctx.fillStyle="#ffffff";
+   ctx.beginPath();ctx.roundRect(-textWidth/2-pad,-fontSize*.48,textWidth+pad*2,fontSize*.96,fontSize*.48);ctx.fill();
+   ctx.fillStyle="#0a0d13";ctx.fillText(word,0,0);
+  }else if(accent===9||accent===10||accent===11){
+   ctx.fillText(word,0,0);ctx.shadowBlur=0;const rays=12,inner=textWidth/2+pad*2,outer=inner+fontSize*.45;
+   ctx.strokeStyle="#ffffff";ctx.lineWidth=Math.max(2,fontSize*.035);ctx.lineCap="round";
+   for(let i=0;i<rays;i++){const a=(Math.PI*2*i/rays)+(accent===11?localSeconds*.22:0);ctx.beginPath();ctx.moveTo(Math.cos(a)*inner,Math.sin(a)*inner);ctx.lineTo(Math.cos(a)*outer,Math.sin(a)*outer);ctx.stroke();}
   }else{
-   ctx.shadowBlur=0;ctx.fillStyle=deep;
-   ctx.beginPath();ctx.roundRect(-textWidth/2-pad,-fontSize*.58,textWidth+pad*2,fontSize*1.16,fontSize*.5);ctx.fill();
-   ctx.fillStyle="#f1f6ff";ctx.fillText(word,0,0);
+   ctx.fillText(word,0,0);
   }
   ctx.restore();
  }
@@ -122,7 +134,44 @@ export function render(){
  $("[data-seek]").addEventListener("input",e=>{position=Number(e.target.value)/1000*duration;drawAt(position);});
  $("[data-format]").addEventListener("change",()=>{resize();if(result)drawAt(position);});
  resize();drawAt(0);
- $("[data-script]").addEventListener("click",async()=>{const prompt=$("[data-prompt]").value.trim();if(!prompt)return say("Напиши тему видео.",true);const b=$("[data-script]");b.disabled=true;say("ИИ пишет сценарий…");try{let r;try{r=await fetch(WORKER_URL+"/script",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,seconds:Number($("[data-seconds]").value),tone:$("[data-tone]").value})});}catch(networkError){throw Error("Не удалось связаться с сервером сценариев. Проверь публикацию Cloudflare Worker и настройки CORS для https://bahmetevdanil2005-dev.github.io. Подробности: "+(networkError.message||"сетевая ошибка"));}const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||"Ошибка Worker");const raw=d.segments??d.script?.segments??d.data?.segments??d.result?.segments??d.script??d.output;if(!Array.isArray(raw)||!raw.length)throw Error(d.error||"Worker вернул ответ без реплик.");const normalized=raw.map(s=>typeof s==="string"?s:(s?.text??s?.content??s?.script??s?.line??"")).map(s=>String(s).trim()).filter(Boolean);if(!normalized.length)throw Error("Сценарий пустой.");result={title:d.title??d.script?.title??prompt,segments:normalized.map(text=>({text}))};duration=Number($("[data-seconds]").value);const visualLibrary=await libraryReady;scenes=buildScenes();scenes.forEach((scene,i)=>{selectLibraryVisual(scene,i,visualLibrary);makeSceneSubtitle(scene,i);});bgStates.clear();position=0;stop();$("[data-count]").textContent=result.segments.length+" реплик";$("[data-segments]").innerHTML=result.segments.map((s,i)=>'<p><span>'+String(i+1).padStart(2,"0")+'</span>'+esc(s.text)+'</p>').join("");$("[data-voice]").disabled=$("[data-video]").disabled=false;drawAt(0);say("Сценарий готов. Оформление подобрано автоматически.");}catch(e){say(e.message||"Ошибка сценария.",true);}finally{b.disabled=false;}});
+ function renderSegments(){
+  $("[data-count]").textContent=result.segments.length+" реплик";
+  $("[data-segments]").innerHTML=result.segments.map((seg,i)=>'<article class="scene-row" data-scene-row="'+i+'"><div class="scene-row-top"><span>'+String(i+1).padStart(2,"0")+'</span><button type="button" data-edit-style="'+i+'">Оформление сцены ↗</button></div><textarea data-edit-text="'+i+'" aria-label="Текст реплики '+(i+1)+'">'+esc(seg.text)+'</textarea><small>Ключевое слово выделяй квадратными скобками: [пример]</small></article>').join("");
+  $("[data-segments]").querySelectorAll("[data-edit-text]").forEach(input=>input.addEventListener("input",()=>{
+   const i=Number(input.dataset.editText),text=input.value;
+   result.segments[i].text=text;scenes[i].text=text;makeSceneSubtitle(scenes[i],i);drawAt(position);
+  }));
+  $("[data-segments]").querySelectorAll("[data-edit-style]").forEach(button=>button.addEventListener("click",()=>openSceneEditor(Number(button.dataset.editStyle))));
+ }
+ function openSceneEditor(index){
+  editingScene=index;editorChoice=null;editorTab="backgrounds";
+  $("[data-editor-title]").textContent="Сцена "+String(index+1).padStart(2,"0");
+  $("[data-editor]").hidden=false;renderEditorGrid();drawEditorPreview();
+ }
+ function renderEditorGrid(){
+  const grid=$("[data-editor-grid]");grid.innerHTML="";
+  root.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("is-active",b.dataset.tab===editorTab));
+  const scene=scenes[editingScene],api=window.ClipViMotionBackgrounds;
+  const add=(node,kind,value)=>{node.classList.add("scene-editor-option");node.dataset.kind=kind;node.dataset.value=String(value);node.addEventListener("click",()=>{grid.querySelectorAll(".is-picked").forEach(n=>n.classList.remove("is-picked"));node.classList.add("is-picked");editorChoice={kind,value};$("[data-editor-status]").textContent="Выбрано: "+(node.dataset.label||node.textContent.trim());drawEditorPreview();});grid.appendChild(node);};
+  if(editorTab==="backgrounds"){
+   (api?.names||[]).forEach((name,i)=>{const card=document.createElement("button");card.type="button";card.className="scene-bg-option";card.innerHTML='<canvas width="90" height="120"></canvas><span>'+String(i+15).padStart(2,"0")+' · '+esc(name)+'</span>';const c=card.querySelector("canvas"),cx=c.getContext("2d");try{const st=api.init(i,90,120);api.draw(i,cx,90,120,.8,.016,st);}catch(e){}card.dataset.label=name;add(card,"background",i+14);});
+  }else if(editorTab==="subtitles"){
+   for(let i=1;i<=8;i++){const card=document.createElement("button");card.type="button";card.className="subtitle-card";card.innerHTML='<span class="subtitle-card-number">'+String(i).padStart(2,"0")+'</span><div class="subtitle-demo anim-'+i+'"><div class="subtitle-line"><span class="subtitle-word" style="opacity:1;animation:none">ВАЖНАЯ МЫСЛЬ</span></div></div>';card.dataset.label="Стиль субтитров "+i;add(card,"subtitle",i);}
+  }else if(editorTab==="accents"){
+   const names=["Линия со свечением","Градиентный текст","Неоновое свечение","Маркер сбоку","Объёмный Pop","Мягкие скобки","Кольцо","Заливка цветом","Классические лучи","Лучи со свечением","Вращающиеся лучи"];
+   names.forEach((name,i)=>{const card=document.createElement("button");card.type="button";card.className="accent-card kw-"+(i+1);card.innerHTML='<span class="subtitle-card-number">'+String(i+1).padStart(2,"0")+'</span><span class="kw-text">КЛЮЧЕВОЕ</span>';card.dataset.label=name;add(card,"accent",i+1);});
+  }else{
+   const lib=window.__clipsviVisualLibrary;
+   (lib?.templates||[]).forEach((template,i)=>{const card=document.createElement("button");card.type="button";card.className="visual-option";card.innerHTML='<span class="visual-option-preview"></span><b>'+esc(template.name)+'</b>';const img=makeLibraryImage(template,lib);const preview=card.querySelector(".visual-option-preview");preview.appendChild(img);card.dataset.label=template.name;add(card,"visual",i);});
+  }
+  if(!grid.children.length)grid.innerHTML='<p class="scene-editor-empty">Библиотека пока не загрузилась.</p>';
+ }
+ function drawEditorPreview(){const c=$("[data-editor-canvas]"),cx=c.getContext("2d"),scene=scenes[editingScene];if(!scene)return;const old=canvas;const w=c.width,h=c.height;cx.fillStyle="#edf3fc";cx.fillRect(0,0,w,h);const api=window.ClipViMotionBackgrounds;const bg=editorChoice?.kind==="background"?editorChoice.value:scene.bg;try{if(api&&bg>=14){const st=api.init(bg-14,w,h);api.draw(bg-14,cx,w,h,1,.016,st);}}catch(e){}cx.textAlign="center";cx.textBaseline="middle";cx.font="900 30px Montserrat,Arial";cx.fillStyle="#102b55";const sub=editorChoice?.kind==="subtitle"?editorChoice.value:scene.subtitle.preset;const accent=editorChoice?.kind==="accent"?editorChoice.value:scene.subtitle.accent;cx.fillText(scene.subtitle.words?.[0]||"ПРЕДПРОСМОТР",w/2,h*.8);cx.font="bold 11px Montserrat,Arial";cx.fillStyle="#315d91";cx.fillText("СУБТИТРЫ "+sub+" · АКЦЕНТ "+accent,w/2,h*.9);if(editorChoice?.kind==="visual"){const lib=window.__clipsviVisualLibrary,t=lib?.templates?.[editorChoice.value];if(t){const img=makeLibraryImage(t,lib);img.onload=()=>{const ratio=Math.min(w*.8/img.width,h*.35/img.height);cx.drawImage(img,(w-img.width*ratio)/2,h*.12,img.width*ratio,img.height*ratio);};}}}
+ $("[data-editor]").querySelectorAll("[data-editor-close]").forEach(b=>b.addEventListener("click",()=>{$("[data-editor]").hidden=true;}));
+ root.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{editorTab=b.dataset.tab;editorChoice=null;renderEditorGrid();drawEditorPreview();}));
+ $("[data-editor-apply]").addEventListener("click",()=>{if(!editorChoice||editingScene<0)return;const scene=scenes[editingScene],choice=editorChoice;if(choice.kind==="background")scene.bg=choice.value;if(choice.kind==="subtitle")scene.subtitle.preset=choice.value;if(choice.kind==="accent")scene.subtitle.accent=choice.value;if(choice.kind==="visual"){const lib=window.__clipsviVisualLibrary,t=lib?.templates?.[choice.value];if(t){scene.libraryImage=makeLibraryImage(t,lib);scene.libraryName=t.name;}}$("[data-editor]").hidden=true;drawAt(position);say("Оформление сцены обновлено.");});
+ 
+ $("[data-script]").addEventListener("click",async()=>{const prompt=$("[data-prompt]").value.trim();if(!prompt)return say("Напиши тему видео.",true);const b=$("[data-script]");b.disabled=true;say("ИИ пишет сценарий…");try{let r;try{r=await fetch(WORKER_URL+"/script",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,seconds:Number($("[data-seconds]").value),tone:$("[data-tone]").value})});}catch(networkError){throw Error("Не удалось связаться с сервером сценариев. Проверь публикацию Cloudflare Worker и настройки CORS для https://bahmetevdanil2005-dev.github.io. Подробности: "+(networkError.message||"сетевая ошибка"));}const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||"Ошибка Worker");const raw=d.segments??d.script?.segments??d.data?.segments??d.result?.segments??d.script??d.output;if(!Array.isArray(raw)||!raw.length)throw Error(d.error||"Worker вернул ответ без реплик.");const normalized=raw.map(s=>typeof s==="string"?s:(s?.text??s?.content??s?.script??s?.line??"")).map(s=>String(s).trim()).filter(Boolean);if(!normalized.length)throw Error("Сценарий пустой.");result={title:d.title??d.script?.title??prompt,segments:normalized.map(text=>({text}))};duration=Number($("[data-seconds]").value);const visualLibrary=await libraryReady;scenes=buildScenes();scenes.forEach((scene,i)=>{selectLibraryVisual(scene,i,visualLibrary);makeSceneSubtitle(scene,i);});bgStates.clear();position=0;stop();renderSegments();$("[data-voice]").disabled=$("[data-video]").disabled=false;drawAt(0);say("Сценарий готов. Оформление подобрано автоматически.");}catch(e){say(e.message||"Ошибка сценария.",true);}finally{b.disabled=false;}});
  $("[data-voice]").addEventListener("click",async()=>{if(!result)return;const b=$("[data-voice]");b.disabled=true;say("Генерирую озвучку…");try{const r=await fetch(WORKER_URL+"/tts",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:result.segments.map(s=>s.text).join("\n"),voice:"Kore"})}),d=await r.json();if(!r.ok)throw Error(d.error||"Ошибка озвучки");voiceBlob=wav(d.audio);if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=URL.createObjectURL(voiceBlob);const a=new Audio(audioUrl);await a.play();say("Озвучка готова.");}catch(e){say(e.message||"Ошибка озвучки.",true);}finally{b.disabled=false;}});
  $("[data-video]").addEventListener("click",async()=>{if(!result)return;const b=$("[data-video]");b.disabled=true;stop();try{resize();position=0;drawAt(0);if(!canvas.captureStream||!window.MediaRecorder)throw Error("Для записи открой ClipsVi в актуальном Chrome.");const stream=canvas.captureStream(30);let voice=null,audioContext=null;if(voiceBlob){voice=new Audio(URL.createObjectURL(voiceBlob));audioContext=new AudioContext();const source=audioContext.createMediaElementSource(voice),dest=audioContext.createMediaStreamDestination();source.connect(dest);dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));await audioContext.resume();await voice.play();}const mime=["video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"].find(t=>MediaRecorder.isTypeSupported(t));const rec=new MediaRecorder(stream,mime?{mimeType:mime}:undefined),chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};const done=new Promise(resolve=>rec.onstop=resolve);rec.start(500);const start=performance.now();await new Promise(resolve=>{const frame=now=>{const elapsed=Math.min(duration,(now-start)/1000);drawAt(elapsed);if(elapsed<duration)requestAnimationFrame(frame);else resolve();};requestAnimationFrame(frame);});rec.stop();await done;if(voice)voice.pause();if(audioContext)await audioContext.close();stream.getTracks().forEach(t=>t.stop());const blob=new Blob(chunks,{type:mime||"video/webm"}),href=URL.createObjectURL(blob),link=document.createElement("a");link.href=href;link.download=(result.title||"ClipsVi-video").replace(/[^a-zа-яё0-9-_ ]/gi,"").trim().replace(/\s+/g,"-")+".webm";link.click();setTimeout(()=>URL.revokeObjectURL(href),60000);say("Видео собрано и скачано в формате WebM.");}catch(e){say(e.message||"Не удалось собрать видео.",true);}finally{b.disabled=false;}});
  const observer=new MutationObserver(()=>{if(!root.isConnected){stop();if(audioUrl)URL.revokeObjectURL(audioUrl);libraryFrame.remove();observer.disconnect();}});observer.observe(root.parentNode||document.body,{childList:true,subtree:true});return root;
