@@ -575,7 +575,9 @@ const g=document.getElementById('grid');
 // Shared source for the video renderer: export the exact library templates and styles.
 window.clipviInfographicLibrary={
  templates:T.map(([name,h,html])=>({name,h,html:ic(html)})),
- css:[...document.querySelectorAll("style")].map(node=>node.textContent).join("\n")
+ css:[...document.querySelectorAll("style")].map(node=>node.textContent).join("\n"),
+ mount(stage,index){const item=T[index];if(!stage||!item)return false;stage.innerHTML=ic(item[2]);stage.style.setProperty("--h",item[1]);count(stage);typer(stage);return true;},
+ replay(stage,index){const item=T[index];if(!stage||!item)return false;count(stage);typer(stage);return true;}
 };
 const cards=T.map(([name,h,html],i)=>{
   const c=document.createElement('div');c.className='card';c.style.setProperty('--h',h);
