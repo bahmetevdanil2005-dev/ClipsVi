@@ -152,7 +152,7 @@ export function render(){
   const grid=$("[data-editor-grid]");grid.innerHTML="";
   root.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("is-active",b.dataset.tab===editorTab));
   const scene=scenes[editingScene],api=window.ClipViMotionBackgrounds;
-  const add=(node,kind,value)=>{node.classList.add("scene-editor-option");node.dataset.kind=kind;node.dataset.value=String(value);node.addEventListener("click",()=>{grid.querySelectorAll(".is-picked").forEach(n=>n.classList.remove("is-picked"));node.classList.add("is-picked");editorChoice={kind,value};$("[data-editor-status]").textContent="Выбрано: "+(node.dataset.label||node.textContent.trim());drawEditorPreview();});grid.appendChild(node);};
+  const add=(node,kind,value)=>{node.classList.add("scene-editor-option");node.dataset.kind=kind;node.dataset.value=String(value);node.addEventListener("click",()=>{grid.querySelectorAll(".is-picked,.is-selected").forEach(n=>{n.classList.remove("is-picked");n.classList.remove("is-selected");});node.classList.add("is-picked");node.classList.add("is-selected");editorChoice={kind,value};$("[data-editor-status]").textContent="Выбрано: "+(node.dataset.label||node.textContent.trim());drawEditorPreview();});grid.appendChild(node);};
   if(editorTab==="backgrounds"){
    (api?.names||[]).forEach((name,i)=>{const card=document.createElement("button");card.type="button";card.className="scene-bg-option";card.innerHTML='<canvas width="90" height="120"></canvas><span>'+String(i+15).padStart(2,"0")+' · '+esc(name)+'</span>';const c=card.querySelector("canvas"),cx=c.getContext("2d");try{const st=api.init(i,90,120);api.draw(i,cx,90,120,.8,.016,st);}catch(e){}card.dataset.label=name;add(card,"background",i+14);});
   }else if(editorTab==="subtitles"){
