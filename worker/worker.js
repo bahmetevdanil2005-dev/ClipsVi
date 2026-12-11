@@ -20,15 +20,35 @@ async function requestGemini(models,body,env){
  }
  throw new Error(errors.join(" | ")||"Gemini недоступен");
 }
+const ASSET_SYSTEM=[
+"Ты — опытный автор документальных YouTube-разборов и сценарист коротких видео. Пиши на языке запроса: живо, разговорно, умно, с напряжением и ясной драматургией, без крикливого кликбейта.",
+"Выбери одну главную историю или максимум 2–3 тесно связанные истории. Начни с конкретной интриги, конфликта или неожиданного последствия. Не начинай с приветствия.",
+"Развивай мысль последовательно и объясняй незнакомые имена, термины и причинно-следственные связи простым языком.",
+"Не выдумывай факты, цитаты, мотивы, даты, статистику и последствия. Неуверенные сведения обозначай как неподтверждённые.",
+"Пиши естественными фразами по 8–22 слова, используй плавные переходы, избегай воды и повторов. Финал должен дать ясный вывод.",
+"Длительность определяется ЧИСЛОМ СЛОВ: озвучка идёт с постоянной скоростью. В запросе указан target_words — суммарное число слов всех реплик должно быть в пределах ±8% от него.",
+"Реплики предназначены для озвучки: без эмодзи, хештегов, скобок и режиссёрских ремарок. Числа пиши словами.",
+"Для КАЖДОЙ реплики выбери элемент el строго из переданных библиотек. kind: infographic, ui, icon, logo или none. name — ТОЧНОЕ название из соответствующего списка до символа « — ». Ничего не придумывай.",
+"Сначала изучи описания элементов. Статистика и проценты — подходящие графики/счётчики; сравнение — сравнительные карточки; этапы — шаги; безопасность — Face ID; включить/отключить/VPN — переключатель; ИИ — AI Orb или запрос к AI; сообщения — чат; голос — голосовое; лайки — реакции; приложения и компьютер — соответствующие UI. Выбирай элементы регулярно: none максимум для одной реплики из четырёх, если действительно нет подходящего ресурса. Не повторяй одинаковое название подряд, чередуй категории.",
+"Для инфографики slots — новые тексты для ВСЕХ слотов в том же порядке. Коротко, по смыслу, не оставляй демонстрационные названия и тексты. Числовые слоты (обозначены #) заполняй только числами, которые прямо есть в реплике; если числа нет, выбери шаблон без числовых слотов, UI или icon. Не выдумывай числа, имена и факты. Для UI и icon slots обычно пустой массив. title — до 3 слов, value — число из реплики или пустая строка.",
+"Если в реплике прямо названа компания или сервис из списка брендов, добавь её в brands: name строго как в списке, domain — домен бренда. Не выбирай бренд без упоминания.",
+"Верни только JSON: title и segments. У каждой реплики поля text, brands, accents, el."
+].join("\n");
 async function script(body,env){
  const prompt=String(body.prompt||"").trim();if(!prompt)throw new Error("Укажи тему видео");
- const seconds=Math.max(10,Math.min(180,Number(body.seconds)||30));
- const tone=String(body.tone||"живой и уверенный").slice(0,80);
- const background=String(body.background||"Синий градиент");
- const system="Ты сценарист коротких вертикальных видео и арт-директор. Напиши содержательный естественный сценарий на русском. Без приветствия, воды и выдуманных фактов. Разбей на короткие реплики. Не используй дефисы, тире и маркированные символы. Для каждой реплики назначай максимум ОДИН готовый ресурс из существующей библиотеки ClipsVi, не создавай визуалы сам. Варианты: ui, infographic, icon, logo или none. Не выбирай icon по умолчанию: используй иконку только если в каталоге есть точное соответствие предмету реплики. UI выбирай для сцен о приложениях и интерфейсах; infographic для сравнений, статистики и этапов; logo только если прямо назван бренд. Если подходящего ресурса нет, обязательно none. visualKeyword — короткие конкретные слова из темы реплики, подходящие для поиска названия ресурса. Не выдумывай название элемента и не ставь случайный ресурс. Верни JSON title и segments, массив объектов {text, visualType, visualKeyword}.";
- const result=await requestGemini([env.SCRIPT_MODEL,...SCRIPT_MODELS],{systemInstruction:{parts:[{text:system}]},contents:[{role:"user",parts:[{text:"Тема: "+prompt+"\nТон: "+tone+"\nДлительность: "+seconds+" секунд. Ориентир — "+Math.round(seconds*2.4)+" слов. Фон библиотеки: "+background}]}],generationConfig:{responseMimeType:"application/json",responseSchema:{type:"OBJECT",properties:{title:{type:"STRING"},segments:{type:"ARRAY",items:{type:"OBJECT",properties:{text:{type:"STRING"},visualType:{type:"STRING",enum:["ui","infographic","icon","logo","none"]},visualKeyword:{type:"STRING"}},required:["text","visualType","visualKeyword"]}}},required:["title","segments"]},temperature:.8,maxOutputTokens:4096}},env);
+ const seconds=Math.max(10,Math.min(180,Number(body.seconds)||30)),target=Math.round(seconds*2.4);
+ const list=(key,max)=>Array.isArray(body[key])?body[key].filter(x=>typeof x==="string").slice(0,max):[];
+ const infographics=list("infographics",120),uis=list("uis",80),icons=list("icons",400),brands=list("brands",400);
+ const userText="Тема: "+prompt+"\nТон: "+String(body.tone||"живой и уверенный")+"\nseconds: "+seconds+"\ntarget_words: "+target+
+ "\nСписок инфографики:\n"+infographics.join("\n")+"\nСписок UI-элементов:\n"+uis.join("\n")+
+ "\nСписок иконок:\n"+icons.join("\n")+"\nСписок брендов:\n"+brands.join(", ");
+ const schema={type:"OBJECT",properties:{title:{type:"STRING"},segments:{type:"ARRAY",items:{type:"OBJECT",properties:{
+  text:{type:"STRING"},brands:{type:"ARRAY",items:{type:"OBJECT",properties:{name:{type:"STRING"},domain:{type:"STRING"}},required:["name","domain"]}},
+  accents:{type:"ARRAY",items:{type:"STRING"}},el:{type:"OBJECT",properties:{kind:{type:"STRING",enum:["infographic","ui","icon","logo","none"]},name:{type:"STRING"},title:{type:"STRING"},value:{type:"STRING"},icon:{type:"STRING"},slots:{type:"ARRAY",items:{type:"STRING"}},items:{type:"ARRAY",items:{type:"STRING"}}},required:["kind","name","title","value","icon","items","slots"]}
+ },required:["text","brands","accents","el"]}}},required:["title","segments"]};
+ const result=await requestGemini([env.SCRIPT_MODEL,...SCRIPT_MODELS],{systemInstruction:{parts:[{text:ASSET_SYSTEM}]},contents:[{role:"user",parts:[{text:userText}]}],generationConfig:{responseMimeType:"application/json",responseSchema:schema,temperature:.75,maxOutputTokens:8192}},env);
  let out;try{out=JSON.parse(text(result.data));}catch{throw new Error("ИИ вернул некорректный сценарий");}
- const segments=(out.segments||[]).map(s=>({text:String(s.text||"").replace(/[—–−-]/g," ").replace(/\s+/g," ").trim(),visualType:["ui","infographic","icon","logo","none"].includes(s.visualType)?s.visualType:"none",visualKeyword:String(s.visualKeyword||"").slice(0,80)})).filter(s=>s.text).slice(0,80);
+ const segments=(out.segments||[]).map(s=>({text:String(s.text||"").replace(/[—–−-]/g," ").replace(/\s+/g," ").trim(),brands:Array.isArray(s.brands)?s.brands.filter(x=>x&&x.name).map(x=>({name:String(x.name),domain:String(x.domain||"")})):[],accents:Array.isArray(s.accents)?s.accents.slice(0,2):[],el:{kind:["infographic","ui","icon","logo","none"].includes(s.el?.kind)?s.el.kind:"none",name:String(s.el?.name||"").slice(0,100),title:String(s.el?.title||"").slice(0,40),value:String(s.el?.value||"").slice(0,20),icon:String(s.el?.icon||"").slice(0,80),slots:Array.isArray(s.el?.slots)?s.el.slots.slice(0,14).map(x=>String(x||"").slice(0,80)):[],items:Array.isArray(s.el?.items)?s.el.items.slice(0,4).map(x=>String(x||"").slice(0,40)):[]}})).filter(s=>s.text).slice(0,80);
  if(!segments.length)throw new Error("ИИ не вернул реплики сценария");
  return {title:String(out.title||prompt).slice(0,120),segments,model:result.model};
 }
