@@ -50,17 +50,22 @@ function navigateTo(nextView) {
   const current = contentRoot.querySelector('.view');
   if (current) current.classList.add('is-leaving');
   window.setTimeout(() => {
-    activeView = nextView;
-    const next = views[nextView].render();
-    next.classList.add('is-entering');
-    contentRoot.replaceChildren(next);
-    refreshIcons(contentRoot);
-    paintIsland();
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      next.classList.remove('is-entering');
-      next.classList.add('is-visible');
-    }));
-    window.setTimeout(() => { navigating = false; }, 430);
+    try {
+      const next = views[nextView].render();
+      activeView = nextView;
+      next.classList.add('is-entering');
+      contentRoot.replaceChildren(next);
+      refreshIcons(contentRoot);
+      paintIsland();
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        next.classList.remove('is-entering');
+        next.classList.add('is-visible');
+      }));
+    } catch (error) {
+      console.error('Не удалось открыть раздел:', nextView, error);
+    } finally {
+      window.setTimeout(() => { navigating = false; }, 430);
+    }
   }, 180);
 }
 
