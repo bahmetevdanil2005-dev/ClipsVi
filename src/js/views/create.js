@@ -61,8 +61,9 @@ export function render(){
  const subtitleStop=new Set("это этот эта эти того что чтобы если когда также очень один одна одно они она оно его её их для при как или но уже еще ещё где всех всего быть был была были есть нет можно нужно такой такая такие потому после перед между через будет будут".split(" "));
  const easeOut=t=>1-Math.pow(1-Math.max(0,Math.min(1,t)),3);
  function makeSceneSubtitle(scene,index){
-  const raw=String(scene.text),matches=[...raw.matchAll(/\[([^\]]+)\]/g)],clean=raw.replace(/\[([^\]]+)\]/g,"$1");
-  const words=clean.toLocaleUpperCase("ru-RU").replace(/[^\p{L}\p{N}\s—-]/gu,"").trim().split(/\s+/u).filter(Boolean),keywords=[];let cursor=0;
+  const raw=String(scene.text),matches=[...raw.matchAll(/\[([^\]]+)\]/g)];
+  const spoken=cleanNarration(raw).replace(/\[([^\]]+)\]/g,"$1").replace(/\([^)]*\)/g,"").replace(/^\s*(?:озвучка|диктор|ведущий)\s*:\s*/i,"").trim();
+  const words=spoken.toLocaleUpperCase("ru-RU").replace(/[^\p{L}\p{N}\s—-]/gu,"").trim().split(/\s+/u).filter(Boolean),keywords=[];let cursor=0;
   for(const match of matches){const marked=match[1].trim().toLocaleUpperCase("ru-RU").replace(/[^\p{L}\p{N}\s—-]/gu,"").trim().split(/\s+/u).filter(Boolean);for(const target of marked){const found=words.findIndex((word,i)=>i>=cursor&&word===target);if(found>=0){keywords.push(found);cursor=found+1;}}}
   scene.subtitle={words,keywords,preset:scene.subtitle?.preset||Number(localStorage.getItem("clipsvi-selected-subtitle")||index%8+1),accent:scene.subtitle?.accent||index%11+1};
  }
@@ -87,7 +88,7 @@ export function render(){
  }
  function drawSubtitle(scene,localSeconds){
   const data=scene.subtitle;if(!data?.words?.length)return;
-  const w=canvas.width,h=canvas.height,found=data.timings?.length?data.timings.findIndex(t=>localSeconds<t.end):-1,wordIndex=data.timings?.length?Math.max(0,found):Math.min(data.words.length-1,Math.floor(Math.max(0,localSeconds)/(duration/scenes.length/data.words.length)));
+  const w=canvas.width,h=canvas.height,found=data.timings?.length?data.timings.findIndex(t=>localSeconds<t.end):-1,wordIndex=data.timings?.length?Math.min(data.words.length-1,found<0?data.words.length-1:found):Math.min(data.words.length-1,Math.floor(Math.max(0,localSeconds)/(duration/scenes.length/data.words.length)));
   const safeIndex=Math.min(data.words.length-1,wordIndex),word=data.words[safeIndex],isAccent=data.keywords?.includes(safeIndex);
   const timing=data.timings?.[safeIndex],wordStart=timing?.start??safeIndex*(duration/scenes.length/data.words.length);
   if(!isAccent){
@@ -132,7 +133,7 @@ export function render(){
  function drawAt(seconds){if(!result||!scenes.length)return;let idx,local;if(scenes[0].subtitle?.sceneStart!=null){idx=scenes.findIndex(scene=>seconds<(scene.subtitle.sceneEnd??duration));if(idx<0)idx=scenes.length-1;local=seconds-(scenes[idx].subtitle.sceneStart||0);}else{const per=duration/scenes.length;idx=Math.min(scenes.length-1,Math.floor(seconds/per));local=seconds-idx*per;}const scene=scenes[idx];background(scene,seconds);if(idx>0){const fade=Math.min(1,local/.45);if(fade<1){ctx.fillStyle="rgba(237,243,252,"+(1-fade)+")";ctx.fillRect(0,0,canvas.width,canvas.height);}}drawVisualElement(scene);drawSubtitle(scene,local);position=seconds;$("[data-seek]").value=String(Math.round(seconds/duration*1000));$("[data-time]").textContent=time(seconds)+" / "+time(duration);}
  const time=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(Math.floor(s%60)).padStart(2,"0");
  function stop(){playing=false;cancelAnimationFrame(playTimer);if(previewAudio)previewAudio.pause();$("[data-play]").textContent="▶";}
- function tick(now){if(!playing)return;if(previewAudio&&Number.isFinite(previewAudio.duration)&&previewAudio.duration>0){position=Math.min(duration,previewAudio.currentTime/previewAudio.duration*duration);}else{if(!lastFrame)lastFrame=now;const delta=Math.min(.05,(now-lastFrame)/1000);lastFrame=now;position=Math.min(duration,position+delta);}drawAt(position);if(position>=duration-.02){stop();return;}playTimer=requestAnimationFrame(tick);}
+ function tick(now){if(!playing)return;if(previewAudio&&Number.isFinite(previewAudio.duration)&&previewAudio.duration>0){position=Math.min(duration,previewAudio.currentTime/previewAudio.duration*duration);}else{if(!lastFrame)lastFrame=now;const delta=Math.min(.05,(now-lastFrame)/1000);lastFrame=now;position=Math.min(duration,position+delta);}if(!tick.lastDraw||now-tick.lastDraw>=50){tick.lastDraw=now;drawAt(position);}if(position>=duration-.02){drawAt(duration);stop();return;}playTimer=requestAnimationFrame(tick);}
  function play(){if(!result)return;if(position>=duration)position=0;playing=true;lastFrame=0;if(voiceBlob&&audioUrl){if(!previewAudio){previewAudio=new Audio(audioUrl);previewAudio.addEventListener("ended",()=>{position=duration;drawAt(duration);stop();});}previewAudio.currentTime=previewAudio.duration>0?position/duration*previewAudio.duration:0;previewAudio.playbackRate=previewAudio.duration>0?previewAudio.duration/duration:1;previewAudio.play().catch(e=>say("Не удалось запустить предпрослушивание озвучки: "+e.message,true));}$("[data-play]").textContent="Ⅱ";playTimer=requestAnimationFrame(tick);}
  $("[data-play]").addEventListener("click",()=>playing?stop():play());
  $("[data-seek]").addEventListener("input",e=>{position=Number(e.target.value)/1000*duration;if(previewAudio&&Number.isFinite(previewAudio.duration))previewAudio.currentTime=position/duration*previewAudio.duration;drawAt(position);});
