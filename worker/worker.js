@@ -50,7 +50,43 @@ async function align(body,env){
  let binary="";for(let i=0;i<wav.length;i+=0x8000)binary+=String.fromCharCode(...wav.subarray(i,i+0x8000));
  const audioWav=btoa(binary),audioDuration=raw.length/48000;
  const prompt="Прослушай приложенное аудио и выполни forced alignment с данным точным текстом. Не переписывай и не исправляй текст. Верни каждое слово по порядку, включая короткие слова, отдельным элементом. Для каждого слова укажи start и end в секундах от начала аудио. Времена должны соответствовать реальному звучанию, не распределяй слова равномерно. Текст:\\n"+value+"\\nАудио длится примерно "+audioDuration.toFixed(2)+" секунды.";
- const result=await requestGemini([env.ALIGN_MODEL,"gemini-3.8-flash","gemini-3.6-flash","gemini-3.5-flash-lite"],{contents:[{role:"user",parts:[{text:prompt},{inlineData:{mimeType:"audio/wav",data:audioWav}}]}],generationConfig:{responseMimeType:"application/json",responseSchema:{type:"OBJECT",properties:{words:{type:"ARRAY",items:{type:"OBJECT",properties:{text:{type:"STRING"},start:{type:"NUMBER"},end:{type:"NUMBER"}},required:["text","start","end"]}}},required:["words"]},temperature:0,maxOutputTokens:8192},env);
+ const alignmentSchema={
+  type:"OBJECT",
+  properties:{
+   words:{
+    type:"ARRAY",
+    items:{
+     type:"OBJECT",
+     properties:{
+      text:{type:"STRING"},
+      start:{type:"NUMBER"},
+      end:{type:"NUMBER"}
+     },
+     required:["text","start","end"]
+    }
+   }
+  },
+  required:["words"]
+ };
+ const result=await requestGemini(
+  [env.ALIGN_MODEL,"gemini-3.8-flash","gemini-3.6-flash","gemini-3.5-flash-lite"],
+  {
+   contents:[{
+    role:"user",
+    parts:[
+     {text:prompt},
+     {inlineData:{mimeType:"audio/wav",data:audioWav}}
+    ]
+   }],
+   generationConfig:{
+    responseMimeType:"application/json",
+    responseSchema:alignmentSchema,
+    temperature:0,
+    maxOutputTokens:8192
+   }
+  },
+  env
+ );
  let out;try{out=JSON.parse(text(result.data));}catch{throw new Error("Не удалось разобрать временные метки аудио");}
  const words=(out.words||[]).filter(w=>Number.isFinite(Number(w.start))&&Number.isFinite(Number(w.end))&&Number(w.end)>Number(w.start)).map(w=>({text:String(w.text||""),start:Math.max(0,Number(w.start)),end:Math.min(audioDuration,Number(w.end))}));
  if(!words.length)throw new Error("Модель не вернула временные метки слов");
