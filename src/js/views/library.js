@@ -1,20 +1,119 @@
 const categories=[['backgrounds','Фоны','layers'],['subtitles','Субтитры','type'],['ui','UI','panels-top-left'],['infographics','Инфографика','chart-no-axes-combined'],['icons','Иконки','shapes'],['logos','Логотипы','badge'],['photos','Фото','image'],['videos','Видео','video'],['gifs','Гиф','film']];
-const names=['Сетка вниз','Лучи из центра','Точки вниз','Пульс из центра','Диагональные полосы','Плавный градиент','Матрица-лава','Точечная лава','Волновая матрица','Аврора-поток','Волновой перелив','Гиперпрыжок','Бинарный дождь','Линейный дождь'];
-function preview(i){
- if(i===4)return '<div class="bg-pulse-rings"><i></i><i></i><i></i></div>';
- if(i>=7&&i<=9)return '<div class="bg-cell-grid">'+Array.from({length:84},(_,n)=>'<i style="--i:'+n+';--delay:'+((((Math.sin(n*.7)+Math.cos(n*.31))*.5)*1.5).toFixed(2))+'s"></i>').join('')+'</div>';
- if(i===10)return '<div class="bg-aurora"><i></i><i></i><i></i></div>';
- if(i===11)return '<div class="bg-wave-lines"></div>';
- if(i===12)return '<div class="bg-hyperspace">'+Array.from({length:28},(_,n)=>'<i style="--i:'+n+';--angle:'+(n*13)+'deg"></i>').join('')+'</div>';
- if(i===13)return '<div class="bg-binary-rain">'+Array.from({length:13},(_,n)=>'<i style="--i:'+n+'">'+Array.from({length:8},(_,j)=>(n+j)%2).join('')+'</i>').join('')+'</div>';
- if(i===14)return '<div class="bg-line-rain">'+Array.from({length:17},(_,n)=>'<i style="--i:'+n+'"></i>').join('')+'</div>';
- return '<div class="bg-effect"></div>';
+
+function attachOriginalBackgrounds(grid){
+const legacyBackgroundNames=["Сетка вниз","Лучи из центра","Точки вниз","Пульс из центра","Диагональные полосы","Плавный градиент","Матрица-лава","Точечная лава","Волновая матрица","Аврора-поток","Волновой перелив","Гиперпрыжок","Бинарный дождь","Линейный дождь"];
+const backgroundCanvases=[];
+let backgroundRunning=false;
+legacyBackgroundNames.forEach((name,index)=>{
+ const card=document.createElement("article");card.className="background-card";card.tabIndex=0;card.setAttribute("role","button");card.setAttribute("aria-pressed","false");
+ const stage=document.createElement("div");stage.className="background-stage s"+(index+1);
+ if(index<6||index===9){const layer=document.createElement("div");layer.className="layer";stage.appendChild(layer);}
+ if(index===3){
+  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  svg.setAttribute("viewBox","0 0 400 500");svg.setAttribute("preserveAspectRatio","xMidYMid meet");
+  svg.innerHTML='<g fill="none" stroke="rgba(37,99,235,.5)" stroke-width="1.8" stroke-linecap="round">'+[0,1,2].map((n)=>'<circle cx="200" cy="250" r="15"><animate attributeName="r" values="15;240" dur="3.5s" '+(n?'begin="'+(n*1.166)+'s" ':'')+'repeatCount="indefinite"/><animate attributeName="opacity" values="0;0.9;0.9;0" keyTimes="0;0.18;0.72;1" dur="3.5s" '+(n?'begin="'+(n*1.166)+'s" ':'')+'repeatCount="indefinite"/><animate attributeName="stroke-width" values="2.2;1.2" dur="3.5s" '+(n?'begin="'+(n*1.166)+'s" ':'')+'repeatCount="indefinite"/></circle>').join("")+'</g>';
+  stage.querySelector(".layer").appendChild(svg);
+ }
+ if(index>=6&&index<=8){
+  const matrix=document.createElement("div");matrix.className="matrix";
+  const cols=index===7?16:14,rows=Math.round(cols*4/3);
+  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+   const cell=document.createElement("div");cell.className="cell";
+   if(index===6)cell.style.animationDelay=((Math.sin(x*.55+y*.35)+Math.cos(x*.30-y*.60))*.5*1.5-1.5)+"s";
+   if(index===7){cell.style.animationDelay=(((Math.sin(x*.48+y*.32)+Math.cos(x*.27-y*.55)+Math.sin((x+y)*.18))/3)*1.6-1.6)+"s";}
+   if(index===8){const cx=(cols-1)/2,cy=(rows-1)/2,maxD=Math.hypot(cx,cy)||1,d=Math.hypot(x-cx,y-cy)/maxD;cell.style.animationDelay=(-(1-d)*1.25)+"s";}
+   matrix.appendChild(cell);
+  }
+  stage.appendChild(matrix);
+ }
+ if(index>=10){const canvas=document.createElement("canvas");canvas.className="background-canvas";canvas.dataset.effect=String(index+1);stage.appendChild(canvas);backgroundCanvases.push(canvas);}
+ const label=document.createElement("span");label.className="background-card-label";label.textContent=String(index+1).padStart(2,"0")+" · "+name;
+ stage.appendChild(label);card.appendChild(stage);grid.appendChild(card);
+});
+
+function stopLegacyBackgroundCanvases(){
+ backgroundRunning=false;
+ backgroundCanvases.forEach(canvas=>{if(canvas._raf)cancelAnimationFrame(canvas._raf);canvas._raf=0;});
 }
+function startLegacyBackgroundCanvases(){
+ stopLegacyBackgroundCanvases();backgroundRunning=true;
+ backgroundCanvases.forEach(canvas=>{
+  const effect=Number(canvas.dataset.effect),ctx=canvas.getContext("2d");
+  let w=1,h=1,dpr=1,t=0,stars=[],columns=[],lines=[];
+  function resize(){
+   const rect=canvas.parentElement.getBoundingClientRect();w=Math.max(1,rect.width);h=Math.max(1,rect.height);dpr=Math.min(window.devicePixelRatio||1,2);
+   canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+   if(effect===12){stars=Array.from({length:250},()=>({x:(Math.random()-.5)*w*2,y:(Math.random()-.5)*h*2,z:Math.random()*w}));}
+   if(effect===13){const fs=14;columns=Array.from({length:Math.floor(w/fs)},(_,i)=>({x:i*fs+fs/2,y:Math.random()*h-h,speed:1.5+Math.random()*2.5,chars:Array.from({length:Math.floor(Math.random()*12)+6},()=>Math.random()>.5?"1":"0")}));}
+   if(effect===14){const gap=18;lines=Array.from({length:Math.floor(w/gap)},(_,i)=>({x:i*gap+gap/2,y:Math.random()*h,speed:3+Math.random()*4,length:20+Math.random()*40}));}
+  }
+  resize();canvas._resize=resize;
+  let lastFrame=0;
+  function draw(now=0){
+   if(!backgroundRunning)return;
+   if(now-lastFrame<33){canvas._raf=requestAnimationFrame(draw);return;}
+   lastFrame=now;
+   const palette=(()=>{try{const p=JSON.parse(localStorage.getItem("clipvi-video-palette")||"[]");return p.length?p:["#2563eb","#60a5fa"]}catch(_){return ["#2563eb","#60a5fa"]}})()
+   const c1=palette[0]||"#5577ee",c2=palette[1]||c1;
+   const rgb=hex=>{const h=hex.replace("#","");return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)].join(",")};
+   if(effect===12||effect===13||effect===14||effect===11)ctx.clearRect(0,0,w,h);
+   if(effect===11){
+    ctx.lineWidth=2.5;ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle="rgba("+rgb(c1)+", 0.35)";
+    const numLines=26;
+    for(let i=0;i<numLines;i++){
+     const yBase=(i/(numLines-1))*h,phase=i*.3,amp=15+Math.sin(i*1.5)*8,freq=.006+Math.sin(i*.8)*.002;
+     ctx.beginPath();
+     for(let x=-20;x<=w+20;x+=5){const y=yBase+Math.sin(x*freq+t+phase)*amp+Math.sin(x*.015-t*1.2+i*.5)*12;x===-20?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+     ctx.stroke();
+    }
+    ctx.globalCompositeOperation="source-atop";
+    const shift1=(t*60)%(w*2)-w,grad1=ctx.createLinearGradient(shift1,0,shift1+w,0);
+    grad1.addColorStop(0,"rgba("+rgb(c2)+", 0)");grad1.addColorStop(.5,"rgba("+rgb(c2)+", 0.85)");grad1.addColorStop(1,"rgba("+rgb(c2)+", 0)");ctx.fillStyle=grad1;ctx.fillRect(0,0,w,h);
+    const shift2=(-t*35)%(w*2),grad2=ctx.createLinearGradient(shift2,0,shift2+w,0);
+    grad2.addColorStop(0,"rgba("+rgb(c2)+", 0)");grad2.addColorStop(.5,"rgba("+rgb(c2)+", 0.9)");grad2.addColorStop(1,"rgba("+rgb(c2)+", 0)");ctx.fillStyle=grad2;ctx.fillRect(0,0,w,h);ctx.globalCompositeOperation="source-over";t+=.025;
+   }else if(effect===12){
+    ctx.fillStyle="rgba("+rgb(c2)+", 0.10)";ctx.fillRect(0,0,w,h);
+    stars.forEach(star=>{const x=w/2+(star.x/star.z)*100,y=h/2+(star.y/star.z)*100,px=w/2+(star.x/(star.z+6))*100,py=h/2+(star.y/(star.z+6))*100;
+     if(x>0&&x<w&&y>0&&y<h){ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(x,y);const alpha=Math.max(0,1-star.z/w);ctx.strokeStyle="rgba("+rgb(c1)+","+alpha+")";ctx.lineWidth=alpha*2.5;ctx.stroke();}
+     star.z-=4;if(star.z<2){star.z=w*1.2;star.x=(Math.random()-.5)*w*2;star.y=(Math.random()-.5)*h*2;}
+    });
+   }else if(effect===13){
+    ctx.clearRect(0,0,w,h);ctx.font="bold 14px monospace";ctx.textAlign="center";ctx.textBaseline="middle";
+    columns.forEach(col=>{
+     col.chars.forEach((char,index)=>{const alpha=(1-index/col.chars.length)*.8;ctx.fillStyle=index===0?"rgba("+rgb(c2)+","+(alpha+.2)+")":"rgba("+rgb(c1)+","+alpha+")";ctx.fillText(char,col.x,col.y-index*14);});
+     col.y+=col.speed;if(col.y-col.chars.length*14>h){col.y=-28;col.speed=1.5+Math.random()*2.5;col.chars=Array.from({length:Math.floor(Math.random()*12)+6},()=>Math.random()>.5?"1":"0");}
+     if(Math.random()<.1){const idx=Math.floor(Math.random()*col.chars.length);col.chars[idx]=Math.random()>.5?"1":"0";}
+    });
+   }else if(effect===14){
+    ctx.lineWidth=1.8;ctx.lineCap="round";
+    lines.forEach(line=>{const grad=ctx.createLinearGradient(line.x,line.y,line.x,line.y-line.length);grad.addColorStop(0,"rgba("+rgb(c1)+", 0.8)");grad.addColorStop(1,"rgba("+rgb(c2)+", 0)");ctx.strokeStyle=grad;ctx.beginPath();ctx.moveTo(line.x,line.y);ctx.lineTo(line.x,line.y-line.length);ctx.stroke();line.y+=line.speed;if(line.y-line.length>h){line.y=-line.length;line.speed=3+Math.random()*4;line.length=20+Math.random()*40;}});
+   }
+   canvas._raf=requestAnimationFrame(draw);
+  }
+  draw();
+ });
+}
+window.addEventListener("resize",()=>{if(backgroundRunning)backgroundCanvases.forEach(canvas=>canvas._resize&&canvas._resize());});
+
+return {start:startBackgroundCanvases,stop:stopBackgroundCanvases};
+}
+
 export function render(){
  const section=document.createElement('section');section.className='view library-view';
- section.innerHTML='<div class="library-heading"><div><p class="view-eyebrow">02 / ASSETS</p><h1 class="view-title">Библиотека<span style="color:var(--accent)">.</span></h1><p class="view-description">Все элементы для твоих видео — в одном месте.</p></div><span class="library-total"><i data-lucide="layers"></i><b>14</b> фонов</span></div><nav class="library-categories" aria-label="Категории библиотеки">'+categories.map((c,i)=>'<button class="library-category'+(!i?' is-active':'')+'" type="button" data-category="'+c[0]+'" aria-pressed="'+(!i)+'"><i data-lucide="'+c[2]+'"></i><span>'+c[1]+'</span></button>').join('')+'</nav><div class="library-section-heading"><div><h2>Фоны</h2><p>14 оригинальных анимированных фонов из ClipVi</p></div><span class="library-count">14 элементов</span></div><div class="library-background-grid">'+names.map((name,i)=>'<button class="library-background-card" type="button" data-background="'+name+'" aria-pressed="false"><span class="library-background-preview bg-style-'+(i+1)+'">'+preview(i+1)+'<span class="library-background-check"><i data-lucide="check"></i></span></span><span class="library-background-name">'+name+'</span></button>').join('')+'</div><div class="library-empty-state" hidden><span class="library-empty-icon"><i data-lucide="sparkles"></i></span><h2 class="library-empty-title"></h2><p>Эта категория появится здесь на следующих этапах разработки.</p></div>';
- const buttons=[...section.querySelectorAll('.library-category')],grid=section.querySelector('.library-background-grid'),heading=section.querySelector('.library-section-heading'),empty=section.querySelector('.library-empty-state'),total=section.querySelector('.library-total');
- buttons.forEach(btn=>btn.addEventListener('click',()=>{buttons.forEach(b=>{const on=b===btn;b.classList.toggle('is-active',on);b.setAttribute('aria-pressed',String(on));});const bg=btn.dataset.category==='backgrounds';grid.hidden=heading.hidden=total.hidden=!bg;empty.hidden=bg;if(!bg)empty.querySelector('h2').textContent=categories.find(c=>c[0]===btn.dataset.category)[1];}));
- grid.addEventListener('click',e=>{const card=e.target.closest('.library-background-card');if(!card)return;grid.querySelectorAll('.library-background-card').forEach(b=>{const on=b===card;b.classList.toggle('is-selected',on);b.setAttribute('aria-pressed',String(on));});});
+ section.innerHTML='<div class="library-heading"><div><p class="view-eyebrow">02 / ASSETS</p><h1 class="view-title">Библиотека<span style="color:var(--accent)">.</span></h1><p class="view-description">Все элементы для твоих видео — в одном месте.</p></div><span class="library-total"><i data-lucide="layers"></i><b>14</b> фонов</span></div><nav class="library-categories" aria-label="Категории библиотеки">'+categories.map((c,i)=>'<button class="library-category'+(!i?' is-active':'')+'" type="button" data-category="'+c[0]+'" aria-pressed="'+(!i)+'"><i data-lucide="'+c[2]+'"></i><span>'+c[1]+'</span></button>').join('')+'</nav><div class="library-section-heading"><div><h2>Фоны</h2><p>Оригинальные фоны из ClipVi v0.5 без перерисовки</p></div><span class="library-count">14 элементов</span></div><div class="library-background-grid"></div><div class="library-empty-state" hidden><span class="library-empty-icon"><i data-lucide="sparkles"></i></span><h2 class="library-empty-title"></h2><p>Эта категория появится здесь на следующих этапах разработки.</p></div>';
+ const grid=section.querySelector('.library-background-grid'),heading=section.querySelector('.library-section-heading'),empty=section.querySelector('.library-empty-state'),total=section.querySelector('.library-total');
+ const backgroundControls=attachOriginalBackgrounds(grid);
+ const selectCard=card=>{grid.querySelectorAll('.background-card').forEach(item=>{const on=item===card;item.classList.toggle('is-selected',on);item.setAttribute('aria-pressed',String(on));});};
+ grid.addEventListener('click',e=>{const card=e.target.closest('.background-card');if(card)selectCard(card);});
+ grid.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.background-card')){e.preventDefault();selectCard(e.target);}});
+ section.querySelectorAll('.library-category').forEach(btn=>btn.addEventListener('click',()=>{
+  section.querySelectorAll('.library-category').forEach(b=>{const on=b===btn;b.classList.toggle('is-active',on);b.setAttribute('aria-pressed',String(on));});
+  const isBackgrounds=btn.dataset.category==='backgrounds';
+  grid.hidden=heading.hidden=total.hidden=!isBackgrounds;empty.hidden=isBackgrounds;
+  if(!isBackgrounds){empty.querySelector('h2').textContent=categories.find(c=>c[0]===btn.dataset.category)[1];backgroundControls.stop();}
+  else backgroundControls.start();
+ }));
+ const observer=new MutationObserver(()=>{if(!section.isConnected){backgroundControls.stop();observer.disconnect();}});
+ observer.observe(section.parentNode||document.body,{childList:true,subtree:true});
  return section;
 }
