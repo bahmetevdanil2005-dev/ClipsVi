@@ -145,11 +145,33 @@ export function render(){
    if(active){const lib=window.__clipsviVisualLibrary;lib?.replay?.(stage,scene._libraryTemplateIndex);}
   }
  }
+ async function rasterizeOriginalUi(stage){
+  const doc=stage?.ownerDocument;if(!stage||!doc)throw Error("Не найден исходный UI-элемент.");
+  const width=Math.max(1,Math.ceil(stage.getBoundingClientRect().width)),height=Math.max(1,Math.ceil(stage.getBoundingClientRect().height));
+  const clone=stage.cloneNode(true),sourceNodes=[stage,...stage.querySelectorAll("*")],targetNodes=[clone,...clone.querySelectorAll("*")];let rules="";
+  sourceNodes.forEach((source,index)=>{
+   const target=targetNodes[index];if(!target)return;target.setAttribute("data-cv-snap",String(index));
+   const read=pseudo=>{
+    const cs=doc.defaultView.getComputedStyle(source,pseudo||null);let declarations="";
+    for(let i=0;i<cs.length;i++){const prop=cs[i],value=cs.getPropertyValue(prop);if(value)declarations+=prop+":"+value+"!important;";}
+    return declarations;
+   };
+   rules+='[data-cv-snap="'+index+'"]{'+read(null)+'animation:none!important;transition:none!important}';
+   for(const pseudo of ["::before","::after"]){
+    const cs=doc.defaultView.getComputedStyle(source,pseudo),content=cs.getPropertyValue("content");
+    if(content&&content!=="none"&&content!=="normal")rules+='[data-cv-snap="'+index+'"]'+pseudo+'{'+read(pseudo)+'animation:none!important;transition:none!important}';
+   }
+  });
+  const css=[...doc.querySelectorAll("style")].map(node=>node.textContent).join("\\n").replace(/:root/g,".clipsvi-ui-snapshot");
+  const html='<div xmlns="http://www.w3.org/1999/xhtml" class="clipsvi-ui-snapshot" style="width:'+width+'px;height:'+height+'px;overflow:hidden"><style>'+css+rules+'</style>'+new XMLSerializer().serializeToString(clone)+'</div>';
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xhtml="http://www.w3.org/1999/xhtml" width="'+(width*2)+'" height="'+(height*2)+'" viewBox="0 0 '+width+' '+height+'"><foreignObject x="0" y="0" width="'+width+'" height="'+height+'">'+html+'</foreignObject></svg>';
+  const image=new Image();image.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);await image.decode();return image;
+ }
  async function refreshOriginalLibraryFrame(scene,redraw=true){
   if(!scene?._renderStage||scene._rendering||!window.html2canvas)return;
   scene._rendering=true;
   try{
-   const shot=await window.html2canvas(scene._renderStage,{backgroundColor:null,scale:2,logging:false,useCORS:true,allowTaint:false,removeContainer:true,windowWidth:scene._renderDoc?.documentElement?.clientWidth||1200,windowHeight:scene._renderDoc?.documentElement?.clientHeight||900});
+   const shot=scene.visualType==="ui"?await rasterizeOriginalUi(scene._renderStage):await window.html2canvas(scene._renderStage,{backgroundColor:null,scale:2,logging:false,useCORS:true,allowTaint:false,removeContainer:true});
    scene._renderCanvas=shot;scene._renderedAt=Date.now();
   }catch(error){scene._renderError=error;console.warn("ClipsVi: не удалось снять кадр оригинального элемента библиотеки",scene.libraryName,error);}
   finally{scene._rendering=false;}
@@ -436,7 +458,7 @@ export function render(){
    if(editorUiShot)cx.drawImage(editorUiShot,12,70,w-24,180);
    if(uiSource&&now-lastEditorUiCapture>=50&&!editorUiCaptureBusy&&window.html2canvas){
     lastEditorUiCapture=now;editorUiCaptureBusy=true;
-    window.html2canvas(uiSource,{backgroundColor:null,scale:1.5,logging:false,useCORS:true,allowTaint:false,removeContainer:true})
+    rasterizeOriginalUi(uiSource)
      .then(shot=>{editorUiShot=shot;})
      .catch(error=>console.warn("ClipsVi: не удалось обновить анимированный предпросмотр UI",error))
      .finally(()=>{editorUiCaptureBusy=false;});
