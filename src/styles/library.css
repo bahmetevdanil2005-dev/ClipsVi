@@ -229,29 +229,43 @@
 @media(max-width:600px){.icon-gallery-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.icon-tile{min-height:118px;padding:14px 6px 12px}.icon-tile-art{width:52px;height:52px}}
 @media(prefers-reduced-motion:reduce){.icon-tile,.icon-tile *{animation:none!important;transition:none!important}}
 
-/* Imported Generative Icons — original dotLottie artwork and motion */
-.icon-gallery-intro{margin:0 0 24px}
+
+/* Generative Icons catalogue */
+.icon-gallery-intro{margin:0 0 22px}
 .icon-gallery-kicker{display:block;color:#78aaff;font-size:10px;font-weight:700;letter-spacing:.16em}
 .icon-gallery-intro h2{margin:10px 0 7px;color:#f4f7fc;font-size:22px;letter-spacing:-.045em}
 .icon-gallery-intro p{margin:0;color:#8793a5;font-size:12px;line-height:1.6}
+.icon-gallery-tools{display:grid;gap:12px;margin:0 0 18px}
+.icon-gallery-search{width:100%;height:44px;padding:0 15px;border:1px solid rgba(148,163,184,.17);border-radius:12px;background:#0b111a;color:#eef4ff;font:500 12px Montserrat,sans-serif;outline:none}
+.icon-gallery-search:focus{border-color:rgba(96,165,250,.7);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+.icon-gallery-search::placeholder{color:#69778b}
+.icon-gallery-categories{display:flex;gap:8px;overflow-x:auto;padding:2px 1px 9px;scrollbar-width:thin;scrollbar-color:#293b55 transparent}
+.icon-category-chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;min-height:32px;padding:0 11px;border:1px solid rgba(148,163,184,.14);border-radius:999px;background:#0b1119;color:#aab8ca;font:600 10px Montserrat,sans-serif;cursor:pointer;transition:.2s}
+.icon-category-chip span{color:#66778f;font-size:9px;font-variant-numeric:tabular-nums}
+.icon-category-chip:hover{border-color:rgba(96,165,250,.45);color:#eaf2ff}
+.icon-category-chip.is-active{border-color:rgba(96,165,250,.55);background:rgba(37,99,235,.17);color:#cfe2ff}
+.icon-category-chip.is-active span{color:#8bbaff}
 .icon-gallery-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
-.icon-tile{position:relative;min-width:0;min-height:144px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;overflow:hidden;padding:15px 10px 13px;border:1px solid rgba(148,163,184,.13);border-radius:17px;background:linear-gradient(145deg,#111722,#090d14);color:#c4d2e6;cursor:pointer;transition:transform .28s ease,border-color .28s ease,background .28s ease,box-shadow .28s ease;animation:icon-card-enter .55s both;animation-delay:calc(var(--icon-index,0)*35ms)}
-.icon-tile:nth-child(1){--icon-index:0}.icon-tile:nth-child(2){--icon-index:1}.icon-tile:nth-child(3){--icon-index:2}.icon-tile:nth-child(4){--icon-index:3}.icon-tile:nth-child(5){--icon-index:4}.icon-tile:nth-child(6){--icon-index:5}
+.icon-tile{position:relative;min-width:0;min-height:158px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;overflow:visible;padding:13px 10px 12px;border:1px solid rgba(148,163,184,.13);border-radius:17px;background:linear-gradient(145deg,#111722,#090d14);color:#c4d2e6;cursor:pointer;transition:transform .28s ease,border-color .28s ease,background .28s ease,box-shadow .28s ease;animation:icon-card-enter .45s both}
 .icon-tile:hover{transform:translateY(-3px);border-color:rgba(96,165,250,.4);background:linear-gradient(145deg,#151f30,#0b111c)}
 .icon-tile:focus-visible{outline:2px solid #60a5fa;outline-offset:3px}
 .icon-tile.is-active{border-color:rgba(96,165,250,.72);background:linear-gradient(145deg,rgba(37,99,235,.2),#0b111c);box-shadow:0 0 0 1px rgba(59,130,246,.16),0 12px 30px rgba(0,0,0,.2),0 0 25px rgba(37,99,235,.1)}
-.icon-tile-art{position:relative;display:grid;place-items:center;width:68px;height:68px;border:1px solid rgba(125,170,230,.16);border-radius:20px;background:radial-gradient(circle at 50% 35%,rgba(59,130,246,.13),rgba(15,23,42,.12) 72%);overflow:hidden}
-.icon-tile-art:before{content:"";position:absolute;inset:5px;border:1px solid rgba(125,170,230,.08);border-radius:15px;pointer-events:none}
-.icon-lottie-player{display:block;width:58px;height:58px;filter:brightness(0) saturate(100%) invert(75%) sepia(22%) saturate(1120%) hue-rotate(184deg) brightness(101%) contrast(98%)}
+.icon-tile-art{position:relative;display:flex;align-items:center;justify-content:center;flex:0 0 88px;width:88px;height:88px;overflow:visible;padding:4px;border:1px solid rgba(125,170,230,.16);border-radius:22px;background:radial-gradient(circle at 50% 45%,rgba(59,130,246,.13),rgba(15,23,42,.12) 72%);box-sizing:border-box}
+.icon-tile-art:before{content:"";position:absolute;inset:5px;border:1px solid rgba(125,170,230,.08);border-radius:17px;pointer-events:none}
+.icon-tile-art-inner{display:none}
+.icon-lottie-player{display:block;position:relative;flex:0 0 78px;width:78px;height:78px;min-width:78px;min-height:78px;max-width:none;max-height:none;overflow:visible;vertical-align:middle;transform:translateY(0);filter:brightness(0) saturate(100%) invert(75%) sepia(22%) saturate(1120%) hue-rotate(184deg) brightness(101%) contrast(98%)}
 .icon-tile.is-active .icon-lottie-player{filter:brightness(0) saturate(100%) invert(88%) sepia(10%) saturate(1200%) hue-rotate(180deg) brightness(105%) contrast(100%) drop-shadow(0 0 8px rgba(96,165,250,.4))}
-.icon-tile-name{font-size:11px;font-weight:600;letter-spacing:.01em}
-.icon-tile-index{position:absolute;top:10px;right:11px;color:#536176;font-size:9px;font-weight:700;font-variant-numeric:tabular-nums}
+.icon-tile-name{font-size:10px;font-weight:600;line-height:1.35;letter-spacing:.01em;text-align:center;max-width:100%;overflow-wrap:anywhere}
+.icon-tile-index{position:absolute;top:9px;right:10px;color:#536176;font-size:8px;font-weight:700;font-variant-numeric:tabular-nums}
 .icon-tile.is-active .icon-tile-index{color:#83b5ff}
-.icon-tile-loader{width:18px;height:18px;border:1.5px solid rgba(96,165,250,.18);border-top-color:#78aaff;border-radius:50%;animation:icon-loader-spin .8s linear infinite}
-.icon-tile.has-error .icon-tile-art:after{content:"не загрузилось";position:absolute;bottom:5px;color:#8b98aa;font-size:8px}
+.icon-gallery-more-wrap{display:flex;align-items:center;justify-content:center;gap:14px;margin:22px 0 0}
+.icon-gallery-more{min-height:38px;padding:0 18px;border:1px solid rgba(96,165,250,.32);border-radius:999px;background:rgba(37,99,235,.13);color:#cfe2ff;font:600 11px Montserrat,sans-serif;cursor:pointer}
+.icon-gallery-more:hover{background:rgba(37,99,235,.24)}
+.icon-gallery-more[hidden]{display:none}
+.icon-gallery-count{color:#78869a;font-size:10px}
 .icon-gallery-credit{margin:18px 0 0;color:#68768a;font-size:10px;text-align:right}
-@keyframes icon-loader-spin{to{transform:rotate(360deg)}}
-@keyframes icon-card-enter{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.icon-gallery-error{grid-column:1/-1;padding:22px;border:1px solid rgba(148,163,184,.14);border-radius:14px;color:#9aa8bb;font-size:12px}
+@keyframes icon-card-enter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:900px){.icon-gallery-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:600px){.icon-gallery-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.icon-tile{min-height:128px;padding:13px 6px 11px}.icon-tile-art{width:60px;height:60px}.icon-lottie-player{width:52px;height:52px}}
-@media(prefers-reduced-motion:reduce){.icon-tile{animation:none!important;transition:none!important}.icon-tile-loader{animation:none!important}}
+@media(max-width:600px){.icon-gallery-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.icon-tile{min-height:146px;padding:10px 5px}.icon-tile-art{width:78px;height:78px;flex-basis:78px}.icon-lottie-player{width:68px;height:68px;min-width:68px;min-height:68px;flex-basis:68px}}
+@media(prefers-reduced-motion:reduce){.icon-tile{animation:none!important;transition:none!important}}
