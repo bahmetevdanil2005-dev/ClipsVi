@@ -65,8 +65,8 @@ export function render(){
  function bestLibraryMatch(items,queries,getLabel,minScore=3){
   let best=null,bestScore=0;
   for(const item of items){const label=getLabel(item);const score=queries.length?Math.max(...queries.map(query=>assetScore(query,label))):0;if(score>bestScore){best=item;bestScore=score;}}
-  // Библиотека должна дать ресурс даже при несовпадении названий: берём ближайший доступный.
-  return bestScore>=minScore?best:(best||items[0]||null);
+  // Не подставляем первый попавшийся элемент, если ключевые слова сцены не совпали.
+  return bestScore>=minScore?best:null;
  }
  async function waitForLibraryCards(frame,selector,timeout=5000){
   const started=Date.now();
@@ -103,17 +103,17 @@ export function render(){
   const uiDescription=x=>(x.innerText||"").replace(uiLabel(x)," ").trim();
   const templateDescription=t=>t.name+" "+String(t.html||"").replace(/<[^>]*>/g," ").replace(/\s+/g," ").slice(0,1000);
   if(kind==="ui"){
-   const match=bestLibraryMatch(uiStages,[text],x=>uiLabel(x)+" "+uiDescription(x),0);
+   const match=bestLibraryMatch(uiStages,[text],x=>uiLabel(x)+" "+uiDescription(x),1.5);
    if(match){const styles=[...(uiDoc?.querySelectorAll("style")||[])].map(n=>n.textContent).join("\n");const clean=match.cloneNode(true);clean.querySelector(".label")?.remove();scene.libraryHtml=clean.outerHTML;scene.libraryImage=htmlToImage(scene.libraryHtml,styles);scene.libraryName=uiLabel(match);scene.visualType="ui";scene.iconId=null;scene.logoSrc=null;return "ui";}
    kind="infographic";
   }
   if(kind==="infographic"){
-   const match=bestLibraryMatch(templates,[text],templateDescription,0);
+   const match=bestLibraryMatch(templates,[text],templateDescription,1.5);
    if(match){scene.libraryImage=makeLibraryImage(match,lib);scene.libraryName=match.name;scene.visualType="infographic";scene.iconId=null;scene.logoSrc=null;return "infographic";}
    kind="ui";
   }
   if(kind==="ui"){
-   const match=bestLibraryMatch(uiStages,[text],x=>uiLabel(x)+" "+uiDescription(x),0);
+   const match=bestLibraryMatch(uiStages,[text],x=>uiLabel(x)+" "+uiDescription(x),1.5);
    if(match){const styles=[...(uiDoc?.querySelectorAll("style")||[])].map(n=>n.textContent).join("\n");const clean=match.cloneNode(true);clean.querySelector(".label")?.remove();scene.libraryHtml=clean.outerHTML;scene.libraryImage=htmlToImage(scene.libraryHtml,styles);scene.libraryName=uiLabel(match);scene.visualType="ui";scene.iconId=null;scene.logoSrc=null;return "ui";}
   }
   return false;
