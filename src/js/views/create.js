@@ -548,9 +548,24 @@ export function render(){
    createSubtitleLibrary(source);
    const originals=[...source.querySelectorAll(".subtitle-card")];
    originals.forEach((original,i)=>{
-    original.click();
     const card=original.cloneNode(true);
+    card.classList.remove("is-selected");
+    card.setAttribute("aria-pressed","false");
     card.classList.add("scene-editor-option");
+    const demo=card.querySelector(".subtitle-demo");
+    if(demo){
+     demo.innerHTML="";
+     const line=document.createElement("div");
+     line.className="subtitle-line";
+     ["ТВОЙ","СТИЛЬ","СУБТИТРОВ"].forEach((word,index)=>{
+      const span=document.createElement("span");
+      span.className="subtitle-word";
+      span.textContent=word;
+      span.style.animationDelay=(index*.08)+"s";
+      line.appendChild(span);
+     });
+     demo.appendChild(line);
+    }
     card.addEventListener("click",()=>{
      grid.querySelectorAll(".is-picked").forEach(n=>n.classList.remove("is-picked"));
      card.classList.add("is-picked");
@@ -560,7 +575,6 @@ export function render(){
     });
     add(card);
    });
-   originals.at(-1)?.click();
   }else if(editorTab==="accent"){
    const names=["Линия со свечением","Градиентный текст","Неоновое свечение","Маркер сбоку","Объёмный Pop","Мягкие скобки","Кольцо","Заливка цветом","Классические лучи","Лучи со свечением","Вращающиеся лучи"];
    names.forEach((name,i)=>{const card=document.createElement("div");card.className="accent-card kw-"+(i+1)+" scene-editor-option";card.innerHTML='<span class="kw-text">КЛЮЧЕВОЕ</span><b>'+esc(name)+'</b>';card.addEventListener("click",()=>{grid.querySelectorAll(".is-picked").forEach(n=>n.classList.remove("is-picked"));card.classList.add("is-picked");card.classList.add("is-selected");editorChoice={kind:"accent",value:i+1,label:name};$("[data-editor-status]").textContent="Выбрано: "+name;drawEditorPreview();});add(card);});
