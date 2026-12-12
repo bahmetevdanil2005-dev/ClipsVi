@@ -963,3 +963,33 @@
   .create-view.layout-square .create-layout{align-items:start}
   .create-view.layout-square .create-controls{height:auto;align-self:start}
 }
+
+
+/* Scene asset actions: uniform icon-only controls in one row. */
+.create-view .scene-asset-actions{
+  display:flex;
+  flex-wrap:nowrap;
+  align-items:center;
+  gap:7px;
+  width:100%;
+  min-width:0;
+  overflow-x:auto;
+  overflow-y:hidden;
+  scrollbar-width:none;
+}
+.create-view .scene-asset-actions::-webkit-scrollbar{display:none}
+.create-view .scene-asset-actions button{
+  display:grid;
+  place-items:center;
+  flex:1 1 0;
+  min-width:0;
+  width:36px;
+  height:36px;
+  padding:0;
+  border-radius:9px;
+  font:600 19px/1 Montserrat,Arial;
+}
+.create-view .scene-asset-actions button span{
+  display:block;
+  line-height:1;
+}
