@@ -838,3 +838,10 @@
   .create-view.layout-square .create-layout{align-items:start}
   .create-view.layout-square .create-controls{height:auto;align-self:start}
 }
+
+
+/* Keep the settings panel at the same one-third width as in 9:16 mode. */
+.create-view.layout-landscape .create-layout,
+.create-view.layout-square .create-layout{
+  grid-template-columns:minmax(0,1fr) minmax(0,2fr);
+}
