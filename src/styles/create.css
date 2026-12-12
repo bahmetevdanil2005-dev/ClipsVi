@@ -1037,3 +1037,23 @@
  .scene-editor-tabs{gap:4px;padding:10px 10px}
  .scene-editor-tabs button{padding:5px 2px!important;font-size:8px!important;min-height:36px}
 }
+
+
+/* Smooth transitions when switching scene editor sections. */
+.scene-editor-tabs button{
+ transition:background-color .2s ease,color .2s ease,border-color .2s ease,opacity .2s ease,transform .2s ease;
+}
+.scene-editor-tabs button:active{
+ transform:scale(.97);
+}
+.scene-editor-library > *{
+ animation:sceneEditorSectionIn .24s cubic-bezier(.22,.75,.25,1) both;
+}
+@keyframes sceneEditorSectionIn{
+ from{opacity:0;transform:translateY(8px)}
+ to{opacity:1;transform:translateY(0)}
+}
+@media(prefers-reduced-motion:reduce){
+ .scene-editor-tabs button,
+ .scene-editor-library > *{transition:none!important;animation:none!important}
+}
