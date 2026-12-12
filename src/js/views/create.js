@@ -508,12 +508,20 @@ export function render(){
    const i=Number(input.dataset.editText),text=input.value;
    result.segments[i].text=text;scenes[i].text=text;makeSceneSubtitle(scenes[i],i);drawAt(position);persistDraft();
   });});
-  $("[data-segments]").querySelectorAll("[data-pick]").forEach(button=>button.addEventListener("click",()=>openSceneEditor(Number(button.dataset.scene),button.dataset.pick)));
+  $("[data-segments]").querySelectorAll("[data-pick]").forEach(button=>button.addEventListener("click",()=>openSceneEditor(Number(button.dataset.scene),button.dataset.pick,button)));
  }
- function openSceneEditor(index,kind="background"){
+ function openSceneEditor(index,kind="background",anchor=null){
   editingScene=index;editorChoice=null;editorTab=kind;
   $("[data-editor-title]").textContent="Сцена "+String(index+1).padStart(2,"0")+" · "+({background:"Фон",subtitle:"Субтитры",accent:"Акцент",ui:"UI",infographic:"Инфографика",icon:"Иконка",logo:"Логотип"}[kind]||kind);
-  $("[data-editor]").hidden=false;renderEditorGrid();drawEditorPreview();
+  const modal=$("[data-editor]"),dialog=modal.querySelector(".scene-editor-dialog");
+  const rect=anchor?.getBoundingClientRect();
+  const width=Math.min(620,window.innerWidth-24),height=Math.min(dialog.scrollHeight||520,window.innerHeight*.75);
+  let left=rect?rect.left:Math.max(12,(window.innerWidth-width)/2);
+  let top=rect?rect.bottom+8:Math.max(12,(window.innerHeight-height)/2);
+  left=Math.max(12,Math.min(left,window.innerWidth-width-12));
+  if(top+height>window.innerHeight-12)top=rect?Math.max(12,rect.top-height-8):Math.max(12,window.innerHeight-height-12);
+  dialog.style.left=left+"px";dialog.style.top=top+"px";
+  modal.hidden=false;renderEditorGrid();drawEditorPreview();
  }
  function assetCard(label,kind,value,preview,extra={}){
   const card=document.createElement("button");card.type="button";card.className="scene-editor-option";card.dataset.label=label;
