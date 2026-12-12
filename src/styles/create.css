@@ -921,10 +921,36 @@
 }
 
 
-/* Square 1:1: let the script card end directly after its scene content. */
+/* Square 1:1: mirror the balanced landscape composition, scaled for a square preview. */
 .create-view.layout-square .create-layout{
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
   grid-template-rows:auto auto;
-  align-items:start;
+  column-gap:12px;
+  row-gap:12px;
+  align-items:stretch;
+}
+.create-view.layout-square .create-controls{
+  grid-row:1 / span 2;
+  height:100%;
+  min-height:0;
+  align-self:stretch;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  box-sizing:border-box;
+}
+.create-view.layout-square .create-preview,
+.create-view.layout-square .create-script{
+  width:min(100%,480px);
+  max-width:480px;
+  justify-self:start;
+  margin:0;
+  box-sizing:border-box;
+}
+.create-view.layout-square .create-preview{
+  height:auto;
+  aspect-ratio:1/1;
+  align-self:start;
 }
 .create-view.layout-square .create-script{
   height:auto;
@@ -933,7 +959,7 @@
   overflow:visible;
   align-self:start;
 }
-.create-view.layout-square .create-controls{
-  height:auto;
-  align-self:start;
+@media(max-width:1050px){
+  .create-view.layout-square .create-layout{align-items:start}
+  .create-view.layout-square .create-controls{height:auto;align-self:start}
 }
