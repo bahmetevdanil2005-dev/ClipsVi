@@ -713,3 +713,48 @@
 .create-view.layout-landscape .create-controls .create-message{
   margin-top:9px;
 }
+
+
+/* Tighter 16:9 composition: shrink the right stack and tighten control rhythm. */
+.create-view.layout-landscape .create-preview,
+.create-view.layout-landscape .create-script{
+  width:min(100%,500px);
+}
+.create-view.layout-landscape .create-script{
+  padding:10px 12px;
+}
+.create-view.layout-landscape .create-script-head{
+  padding-bottom:7px;
+}
+.create-view.layout-landscape .create-script .scene-row{
+  padding:4px 0;
+}
+.create-view.layout-landscape .create-script .scene-row-top{
+  margin-bottom:0;
+}
+.create-view.layout-landscape .create-script .scene-toggle{
+  padding-top:7px;
+  padding-bottom:7px;
+}
+.create-view.layout-landscape .create-script .scene-row-content{
+  padding:5px 2px 1px;
+}
+.create-view.layout-landscape .create-layout{
+  row-gap:9px;
+}
+.create-view.layout-landscape .create-controls{
+  padding:16px;
+}
+.create-view.layout-landscape .create-controls .create-label{
+  margin-bottom:9px;
+  gap:6px;
+}
+.create-view.layout-landscape .create-controls .create-primary,
+.create-view.layout-landscape .create-controls .create-secondary{
+  margin-top:7px;
+  padding-top:11px;
+  padding-bottom:11px;
+}
+.create-view.layout-landscape .create-controls .create-message{
+  margin-top:7px;
+}
