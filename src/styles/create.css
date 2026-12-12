@@ -414,3 +414,13 @@
 .create-view .scene-row textarea::-webkit-scrollbar{display:none}
 .create-view .create-script{max-height:none!important;overflow:visible!important}
 .create-view .create-segments{overflow:visible!important;max-height:none!important}
+
+
+/* Script accordion: keep only one scene expanded at a time */
+.create-view .scene-row-top{margin:0}
+.create-view .scene-toggle{display:flex;width:100%;align-items:center;justify-content:space-between;padding:11px 13px;border:1px solid rgba(100,150,230,.16);border-radius:11px;background:linear-gradient(110deg,rgba(18,30,49,.92),rgba(10,17,29,.92));color:#8fbaff;font:800 10px Montserrat,Arial;letter-spacing:.04em;text-align:left;cursor:pointer;transition:border-color .18s ease,background .18s ease}
+.create-view .scene-row.is-open .scene-toggle{border-color:rgba(76,145,255,.48);background:linear-gradient(110deg,rgba(30,57,91,.62),rgba(13,25,43,.96));color:#d8e8ff}
+.create-view .scene-toggle-icon{display:grid;place-items:center;width:22px;height:22px;border-radius:7px;background:rgba(65,132,230,.16);font-size:16px;line-height:1}
+.create-view .scene-row-content{padding:10px 2px 2px;animation:sceneReveal .2s ease both}
+.create-view .scene-row-content[hidden]{display:none!important}
+@keyframes sceneReveal{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
