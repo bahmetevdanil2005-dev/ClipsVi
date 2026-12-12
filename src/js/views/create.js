@@ -18,7 +18,25 @@ export function render(){
  <button class="create-primary" data-script>Создать сценарий <span>→</span></button><button class="create-secondary" data-voice disabled>Сгенерировать озвучку отдельно</button><button class="create-secondary" data-video disabled>Собрать и скачать видео</button><p class="create-message" data-msg>Укажи тему, чтобы начать.</p></div>
  <div class="create-preview-column"><div class="create-preview"><canvas data-canvas width="720" height="1280"></canvas><div class="create-live-stage" data-live-stage></div><div class="create-player" data-player><button type="button" data-play aria-label="Воспроизвести">▶</button><input data-seek type="range" min="0" max="1000" value="0" aria-label="Позиция видео"><span data-time>00:00 / 00:00</span></div></div><div class="create-script"><div class="create-script-head"><b>Сценарий</b><span data-count>Пока пусто</span></div><div data-segments class="create-segments"><p>Здесь появятся реплики.</p></div></div></div></div>
  <div class="scene-editor-modal" data-editor hidden><div class="scene-editor-backdrop" data-editor-close></div><section class="scene-editor-dialog" role="dialog" aria-modal="true" aria-label="Настройка сцены"><header><div><small>НАСТРОЙКА СЦЕНЫ</small><h2 data-editor-title>Оформление сцены</h2></div><button type="button" data-editor-close aria-label="Закрыть">×</button></header><nav class="scene-editor-tabs" data-editor-tabs></nav><div class="scene-editor-body"><div class="scene-editor-live"><canvas data-editor-canvas width="360" height="640"></canvas><p>Предпросмотр выбранного оформления</p></div><div class="scene-editor-library" data-editor-grid></div></div><footer><span data-editor-status>Выбери элемент из библиотеки</span><button type="button" data-editor-apply>Применить к сцене</button></footer></section></div>`;
- const $=s=>root.querySelector(s),canvas=$("[data-canvas]"),ctx=canvas.getContext("2d",{alpha:true});
+ const $=s=>root.querySelector(s);
+ function setupCustomSelects(){
+  root.querySelectorAll(".create-label select").forEach(select=>{
+   const wrap=document.createElement("div");wrap.className="cv-select";select.parentNode.insertBefore(wrap,select);wrap.appendChild(select);
+   select.classList.add("cv-select-native");select.tabIndex=-1;select.setAttribute("aria-hidden","true");
+   const trigger=document.createElement("button");trigger.type="button";trigger.className="cv-select-trigger";trigger.setAttribute("aria-haspopup","listbox");trigger.setAttribute("aria-expanded","false");
+   const value=document.createElement("span");value.className="cv-select-value";
+   const arrow=document.createElement("span");arrow.className="cv-select-arrow";
+   trigger.append(value,arrow);wrap.appendChild(trigger);
+   const menu=document.createElement("div");menu.className="cv-select-menu";menu.setAttribute("role","listbox");wrap.appendChild(menu);
+   const sync=()=>{const option=select.options[select.selectedIndex];value.textContent=option?.textContent||"";menu.querySelectorAll("[role=option]").forEach((item,i)=>{item.classList.toggle("is-selected",select.options[i]===option);item.setAttribute("aria-selected",String(select.options[i]===option));});};
+   [...select.options].forEach((option,index)=>{const item=document.createElement("button");item.type="button";item.className="cv-select-option";item.setAttribute("role","option");item.textContent=option.textContent;item.addEventListener("click",()=>{select.value=option.value;select.dispatchEvent(new Event("input",{bubbles:true}));select.dispatchEvent(new Event("change",{bubbles:true}));sync();wrap.classList.remove("is-open");trigger.setAttribute("aria-expanded","false");});menu.appendChild(item);});
+   trigger.addEventListener("click",()=>{const open=!wrap.classList.contains("is-open");root.querySelectorAll(".cv-select.is-open").forEach(other=>{other.classList.remove("is-open");other.querySelector(".cv-select-trigger")?.setAttribute("aria-expanded","false");});wrap.classList.toggle("is-open",open);trigger.setAttribute("aria-expanded",String(open));});
+   select.addEventListener("change",sync);sync();
+  });
+  document.addEventListener("pointerdown",e=>{if(!root.contains(e.target))return;root.querySelectorAll(".cv-select.is-open").forEach(w=>{if(!w.contains(e.target)){w.classList.remove("is-open");w.querySelector(".cv-select-trigger")?.setAttribute("aria-expanded","false");}});});
+ }
+ setupCustomSelects();
+ const canvas=$("[data-canvas]"),ctx=canvas.getContext("2d",{alpha:true});
  const bgCanvas=document.createElement("canvas"),bgCtx=bgCanvas.getContext("2d",{alpha:false});
  let result=null,audioUrl=null,voiceBlob=null,previewAudio=null,liveStageView=null,liveStageMount=null,voicePreviewUrl=null,playTimer=0,playing=false,scrubbing=false,displayPosition=0,position=0,duration=30,scenes=[],bgStates=new Map(),lastFrame=0,editingScene=-1,editorChoice=null,editorTab="background",assetFrames={},iconCatalog=[],restoring=false,editingProjectId=null,editingProjectCreatedAt=null;
  const say=(t,err=false)=>{$("[data-msg]").textContent=t;$("[data-msg]").classList.toggle("is-error",err);};
