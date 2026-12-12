@@ -1,5 +1,4 @@
 import '../components/motion-backgrounds.js';
-import { createIcons, Image, Captions, Palette, PanelsTopLeft, ChartNoAxesColumn, Shapes, BadgeCheck } from 'https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/esm/lucide.js';
 import { createSubtitleLibrary } from '../components/subtitles.js';
 import { saveDraft, loadDraft, saveProject, listProjects } from '../project-store.js';
 const WORKER_URL="https://video-radar-api.bahmetevdanil2005.workers.dev";
@@ -486,7 +485,7 @@ export function render(){
  function renderSegments(){
   $("[data-count]").textContent=result.segments.length+" реплик";
   $("[data-segments]").innerHTML=result.segments.map((seg,i)=>'<article class="scene-row'+(i===expandedScene?' is-open':'')+'" data-scene-row="'+i+'"><div class="scene-row-top"><button type="button" class="scene-toggle" data-scene-toggle="'+i+'" aria-expanded="'+(i===expandedScene)+'"><span>СЦЕНА '+String(i+1).padStart(2,"0")+'</span><span class="scene-toggle-icon">'+(i===expandedScene?'−':'+')+'</span></button></div><div class="scene-row-content" '+(i===expandedScene?'':'hidden')+'><textarea data-edit-text="'+i+'" aria-label="Текст реплики '+(i+1)+'">'+esc(seg.text)+'</textarea><small>Ключевые слова заключай в [квадратные скобки]</small><div class="scene-asset-actions">'+[['background','image','Фон'],['subtitle','captions','Субтитры'],['accent','palette','Акцент'],['ui','panels-top-left','UI'],['infographic','chart-no-axes-column','Инфографика'],['icon','shapes','Иконка'],['logo','badge-check','Логотип']].map(([k,icon,label])=>'<button type="button" data-pick="'+k+'" data-scene="'+i+'" title="'+label+'" aria-label="'+label+'"><i data-lucide="'+icon+'" aria-hidden="true"></i></button>').join("")+'</div></div></article>').join("");
-  createIcons({icons:{Image,Captions,Palette,PanelsTopLeft,ChartNoAxesColumn,Shapes,BadgeCheck}});
+  window.lucide?.createIcons?.();
   $("[data-segments]").querySelectorAll("[data-scene-toggle]").forEach(button=>button.addEventListener("click",()=>{
    const controls=$(".create-controls"),script=$(".create-script");
    const controlsBefore=controls?.getBoundingClientRect(),scriptBefore=script?.getBoundingClientRect();
