@@ -34,7 +34,7 @@ function loadAssets(){return ASSETS||(ASSETS=(async()=>{
   const subCss=pick(/(^|[\s,{])(:root|\.subtitle-demo|\.subtitle-line|\.subtitle-word|\.anim-|\.accent-card|\.kw-|\.accent-rays)|@keyframes/,recolor).replace(/:hover/g,".active");
   let ui={names:[],html:[],css:""};
   try{const doc=new DOMParser().parseFromString(await (await fetch("./ui-reference.html")).text(),"text/html");
-    ui.css=[...doc.querySelectorAll("style")].map(s=>s.textContent).join("\n").replace(/:root/g,":host").replace(/:hover/g,".active")+"\n.stage{background:transparent!important;border:0!important;box-shadow:none!important}";
+    ui.css=[...doc.querySelectorAll("style")].map(s=>s.textContent).join("\n").replace(/:root/g,":host").replace(/:hover/g,".active")+"\n.stage{background:transparent!important;border:0!important;box-shadow:none!important}\n/* UI library: remove inconsistent decorative shadows without changing layout or animation. */\n*,*::before,*::after{box-shadow:none!important;text-shadow:none!important;filter:none!important}\nsvg,svg *{filter:none!important}";
     doc.querySelectorAll(".stage").forEach(st=>{const lb=st.querySelector(".label");ui.names.push(lb?lb.textContent.trim():"");if(lb)lb.remove();ui.html.push(st.outerHTML)})}catch(e){console.warn("ClipVi: UI-библиотека недоступна",e)}
   let info=null,created=false,tmp=null;
   try{let f=document.querySelector(".infographic-reference-frame");if(!f){created=true;f=document.createElement("iframe");f.src="./infographic-reference.html";f.style.cssText="position:fixed;left:-9999px;width:800px;height:600px";document.body.appendChild(f);tmp=f}
