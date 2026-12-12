@@ -358,3 +358,42 @@
 .create-view .create-player button[data-play].is-playing::before{
   transform:translate(-50%,-50%)!important;
 }
+
+
+/* Custom dropdowns for the creation form */
+.create-view .cv-select{position:relative;width:100%;min-width:0}
+.create-view .cv-select-native{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;inset:auto!important;padding:0!important;border:0!important}
+.create-view .cv-select-trigger{
+ width:100%;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:12px;
+ padding:12px 15px;border:1px solid rgba(105,151,220,.24);border-radius:15px;
+ background:linear-gradient(145deg,#111d2d,#0a111c);color:#f3f7ff;
+ font:500 12px Montserrat,sans-serif;text-align:left;cursor:pointer;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 7px 20px rgba(0,0,0,.16);
+ transition:border-color .2s,background .2s,box-shadow .2s;
+}
+.create-view .cv-select-trigger:hover,.create-view .cv-select.is-open .cv-select-trigger{
+ border-color:rgba(78,145,255,.65);background:linear-gradient(145deg,#14243a,#0b1422);
+ box-shadow:0 0 0 3px rgba(57,136,255,.09),0 8px 24px rgba(0,0,0,.2)
+}
+.create-view .cv-select-value{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:0}
+.create-view .cv-select-arrow{width:9px;height:9px;flex:0 0 9px;border-right:1.7px solid #8fbaff;border-bottom:1.7px solid #8fbaff;transform:rotate(45deg) translateY(-2px);transition:transform .22s}
+.create-view .cv-select.is-open .cv-select-arrow{transform:rotate(225deg) translate(-2px,-1px)}
+.create-view .cv-select-menu{
+ position:absolute;z-index:1000;left:0;right:0;top:calc(100% + 8px);padding:6px;
+ display:grid;gap:3px;max-height:250px;overflow:auto;
+ border:1px solid rgba(105,151,220,.28);border-radius:16px;
+ background:linear-gradient(155deg,#121e2e,#080e18);
+ box-shadow:0 18px 48px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.04);
+ opacity:0;visibility:hidden;transform:translateY(-6px) scale(.985);transform-origin:top;
+ transition:opacity .16s ease,transform .16s ease,visibility .16s;
+}
+.create-view .cv-select.is-open .cv-select-menu{opacity:1;visibility:visible;transform:translateY(0) scale(1)}
+.create-view .cv-select-option{
+ width:100%;min-height:38px;padding:9px 11px;border:1px solid transparent;border-radius:10px;
+ background:transparent;color:#b9c7da;text-align:left;font:500 11px Montserrat,sans-serif;
+ cursor:pointer;transition:background .15s,color .15s,border-color .15s;
+}
+.create-view .cv-select-option:hover{background:rgba(58,125,225,.13);color:#fff}
+.create-view .cv-select-option.is-selected{background:linear-gradient(100deg,rgba(49,113,220,.25),rgba(49,113,220,.08));border-color:rgba(83,148,255,.24);color:#fff}
+.create-view .cv-select-option.is-selected:after{content:"✓";float:right;color:#75adff}
+@media(prefers-reduced-motion:reduce){.create-view .cv-select-trigger,.create-view .cv-select-arrow,.create-view .cv-select-menu,.create-view .cv-select-option{transition:none!important}}
