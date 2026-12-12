@@ -175,6 +175,17 @@ function canvasBg(effect,w,h,Q){
   return{cv,seek(n){if(frame<0||n<frame)init();if(effect===11){frame=n;step(true);return}while(frame<n){step(effect===12?n-frame<=40:n-frame<=1)}}};
 }
 function makeBg(index,WR,HR,Q,A){
+  if(index>=14&&window.ClipViMotionBackgrounds){
+    const api=window.ClipViMotionBackgrounds,idx=index-14;
+    const stage=document.createElement("div");stage.className="background-stage cv-motion-background";
+    stage.style.cssText="width:"+WR+"px;height:"+HR+"px;aspect-ratio:auto;overflow:hidden";
+    const cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(WR));cv.height=Math.max(1,Math.round(HR));
+    cv.style.cssText="display:block;width:100%;height:100%";stage.appendChild(cv);
+    const g=cv.getContext("2d",{alpha:false}),state=api.init(idx,cv.width,cv.height);let last=-1;
+    const motion={seek(frame){const n=Math.max(0,Math.round(frame));if(n===last)return;last=n;g.fillStyle="#edf3fc";g.fillRect(0,0,cv.width,cv.height);api.draw(idx,g,cv.width,cv.height,n/60,1/60,state);}};
+    motion.seek(0);
+    return{html:stage.outerHTML,node:stage,css:"",canvas:motion};
+  }
   const stage=document.createElement("div");stage.className="background-stage s"+(index+1);stage.style.cssText="width:"+WR+"px;height:"+HR+"px;aspect-ratio:auto";
   if(index<6||index===9){const l=document.createElement("div");l.className="layer";stage.appendChild(l)}
   if(index===3){const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 400 500");svg.setAttribute("preserveAspectRatio","xMidYMid meet");
@@ -269,7 +280,7 @@ async function mount(view,project,audio,playBtn,exportBtn,status){
   const rnd=mulberry(project.title.length*131+7),order=[1,2,3,4,5,6,7,8].map(x=>({x,r:rnd()})).sort((a,b)=>a.r-b.r).map(o=>o.x);
   const base=Math.max(0,["Сетка вниз","Лучи из центра","Точки вниз","Пульс из центра","Диагональные полосы","Плавный градиент","Матрица-лава","Точечная лава","Волновая матрица","Аврора-поток","Волновой перелив","Гиперпрыжок","Бинарный дождь","Линейный дождь"].indexOf((project.libraryPlan||{}).background));
   const accSets=project.script.segments.map(s=>new Set((s.accents||[]).map(a=>strip(a).toLowerCase()).filter(Boolean)));
-  const bgOf=k=>(base+k*5)%14,vertical=W<=H*1.2,square=W===H;
+  const bgOf=k=>Number.isInteger(project.script.segments[k]?.backgroundIndex)?project.script.segments[k].backgroundIndex:(base+k*5)%14,vertical=W<=H*1.2,square=W===H;
   let Q=Math.min(S,1.5),built=0;const mounted=new Map();
   function zones(k){const top=k%2===0;if(!vertical){const L=top;return{el:{x:(L?.04:.52)*WR,y:.14*HR,w:.44*WR,h:.72*HR},sub:{cx:(L?.74:.26)*WR,cy:.5*HR,mw:.44*WR}}}
     const eh=square?.46:.39,ey=top?(square?.03:.06):(square?.51:.55);return{el:{x:.04*WR,y:ey*HR,w:.92*WR,h:eh*HR},sub:{cx:.5*WR,cy:(top?(square?.76:.77):(square?.24:.23))*HR,mw:.92*WR}}}
@@ -294,7 +305,7 @@ async function mount(view,project,audio,playBtn,exportBtn,status){
   const useBg=i=>ensure("bg:"+i,()=>{const b=makeBg(i,WR,HR,Q,A),x=makeItem(b.css,b.node);x.bg=b;return x},0);
   const useEl=k=>{if(plans[k].key==="none"||plans[k].key==="logo")return null;const it=ensure("el:"+k,()=>buildEl(k),segs[k].a);if(!it.placed){fitIn(it,zones(k).el);it.placed=true}return it};
   function useSub(k,ci){const ch=segs[k].ch[ci],g=segs.slice(0,k).reduce((a,x)=>a+x.ch.length,0)+ci;
-    const it=ensure("sub:"+k+":"+ci,()=>makeSub(ch.words,{preset:order[g%8],accent:((k*3+g)%11)+1},A,accSets[k]),ch.a);
+    const segSpec=project.script.segments[k]||{},preset=Number(segSpec.subtitlePreset)||order[g%8],accent=Number(segSpec.subtitleAccent)||((k*3+g)%11)+1;const it=ensure("sub:"+k+":"+ci,()=>makeSub(ch.words,{preset,accent},A,accSets[k]),ch.a);
     if(!it.placed){const z=zonesOf(k).sub,w=it.node.offsetWidth||200,h=it.node.offsetHeight||70,sc=Math.min(1,z.mw/w);place(it,z.cx-w*sc/2,z.cy-h*sc/2,sc,5);it.placed=true;if(it.acc&&it.acc.length){void it.host.offsetWidth;it.acc.forEach(a=>a.classList.add("active"));it.refresh=true}}
     return it}
   function pickRef(it){let r=null;for(const a of it.anims){if(a.playState!=="running")continue;if(!r)r=a;try{if(a.effect.getComputedTiming().endTime===Infinity){r=a;break}}catch(_){}}return r}
