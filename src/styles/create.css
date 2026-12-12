@@ -648,3 +648,25 @@
   justify-content:space-between;
   box-sizing:border-box;
 }
+
+
+/* Compact 16:9 right column to reduce excessive vertical gaps in settings. */
+.create-view.layout-landscape .create-preview{
+  width:min(100%,640px);
+  justify-self:center;
+  aspect-ratio:16/9;
+}
+.create-view.layout-landscape .create-script{
+  width:min(100%,640px);
+  justify-self:center;
+  padding:14px 16px;
+}
+.create-view.layout-landscape .create-script .scene-row{
+  padding:8px 0;
+}
+.create-view.layout-landscape .create-script .scene-row-content{
+  padding:8px 2px 2px;
+}
+.create-view.layout-landscape .create-layout{
+  row-gap:14px;
+}
