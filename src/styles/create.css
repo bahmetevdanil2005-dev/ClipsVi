@@ -847,15 +847,19 @@
 }
 
 
-/* Square 1:1: split the right column evenly between preview and script. */
+/* Square 1:1: keep the preview square and limit it to half the settings-panel height. */
 .create-view.layout-square .create-layout{
   grid-template-rows:minmax(0,1fr) minmax(0,1fr);
 }
 .create-view.layout-square .create-preview{
+  width:auto;
   height:100%;
+  min-width:0;
   min-height:0;
+  max-width:100%;
   max-height:none;
-  aspect-ratio:auto;
+  aspect-ratio:1/1;
+  justify-self:center;
   align-self:stretch;
 }
 .create-view.layout-square .create-script{
