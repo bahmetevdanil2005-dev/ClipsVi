@@ -515,3 +515,63 @@
  .create-view.layout-square .create-preview{width:min(100%,420px);aspect-ratio:1/1}
  .create-view .create-script{height:auto;min-height:0}
 }
+
+
+/* Portrait 9:16: equal-height panels, with script rows filling the card. */
+.create-view.layout-portrait .create-layout{
+  align-items:stretch;
+}
+.create-view.layout-portrait .create-controls,
+.create-view.layout-portrait .create-preview,
+.create-view.layout-portrait .create-script{
+  height:100%;
+  min-height:0;
+  align-self:stretch;
+  box-sizing:border-box;
+}
+.create-view.layout-portrait .create-preview{
+  aspect-ratio:auto;
+}
+.create-view.layout-portrait .create-script{
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+.create-view.layout-portrait .create-script-head{
+  flex:0 0 auto;
+}
+.create-view.layout-portrait .create-segments{
+  flex:1 1 auto;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+}
+.create-view.layout-portrait .create-segments>.scene-row{
+  flex:1 1 0;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+.create-view.layout-portrait .create-segments>.scene-row:last-child{
+  border-bottom:0;
+}
+.create-view.layout-portrait .create-segments>.scene-row.is-open{
+  flex:1.5 1 0;
+  justify-content:flex-start;
+}
+@media(max-width:1050px){
+  .create-view.layout-portrait .create-layout{
+    align-items:start;
+  }
+  .create-view.layout-portrait .create-controls,
+  .create-view.layout-portrait .create-preview,
+  .create-view.layout-portrait .create-script{
+    height:auto;
+    align-self:start;
+  }
+  .create-view.layout-portrait .create-preview{aspect-ratio:9/16}
+  .create-view.layout-portrait .create-script{display:block;overflow:visible}
+  .create-view.layout-portrait .create-segments{display:block}
+  .create-view.layout-portrait .create-segments>.scene-row{display:block}
+}
