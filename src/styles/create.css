@@ -764,3 +764,10 @@
 .create-view.layout-landscape .create-layout{
   column-gap:12px;
 }
+
+
+/* Landscape 16:9: align the right column to the grid edge, removing the artificial inner gap. */
+.create-view.layout-landscape .create-preview,
+.create-view.layout-landscape .create-script{
+  justify-self:start;
+}
