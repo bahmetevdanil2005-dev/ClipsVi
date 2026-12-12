@@ -708,7 +708,7 @@ export function render(){
   for(const card of cards){
    const label=(card.querySelector(".brand-logo-name")?.textContent||card.querySelector(".brand-logo-name-input")?.value||"").trim();
    if(!label)continue;
-   const escaped=label.replace(/[|\\{}()[\]^$+*?.]/g,"\\   const escaped=label.replace(/[.*+?^${}()|[\]\\]/g,"\\ async function prepareAutomaticVisuals(){").replace(/ё/gi,"е");").replace(/ё/gi,"е");
+   const escaped=label.replace(/[|\\{}()[\]^$+*?.]/g,"\\$&").replace(/ё/gi,"е");
    const pattern=new RegExp("(^|[^\\p{L}\\p{N}])"+escaped+"($|[^\\p{L}\\p{N}])","iu");
    if(pattern.test(text))matches.push({card,label,length:label.length});
   }
