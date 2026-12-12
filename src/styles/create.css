@@ -919,3 +919,21 @@
     max-width:420px;
   }
 }
+
+
+/* Square 1:1: let the script card end directly after its scene content. */
+.create-view.layout-square .create-layout{
+  grid-template-rows:auto auto;
+  align-items:start;
+}
+.create-view.layout-square .create-script{
+  height:auto;
+  min-height:0;
+  max-height:none;
+  overflow:visible;
+  align-self:start;
+}
+.create-view.layout-square .create-controls{
+  height:auto;
+  align-self:start;
+}
