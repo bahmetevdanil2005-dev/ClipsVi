@@ -778,3 +778,15 @@
 .create-view.layout-landscape .create-script{
   justify-self:center;
 }
+
+
+/* Landscape: keep the centered right cards close to the settings panel. */
+.create-view.layout-landscape .create-layout{
+  grid-template-columns:minmax(260px,1fr) minmax(0,500px);
+  column-gap:12px;
+}
+.create-view.layout-landscape .create-preview,
+.create-view.layout-landscape .create-script{
+  width:100%;
+  justify-self:center;
+}
