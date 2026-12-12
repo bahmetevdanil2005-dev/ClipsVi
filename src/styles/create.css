@@ -341,3 +341,20 @@
 .create-view .create-player button[data-play].is-playing::before{
   transform:translate(-50%,-50%);
 }
+
+
+/* Player icons: larger, with optically centered play and pause states */
+.create-view .create-player button[data-play]::before{
+  width:22px!important;
+  height:22px!important;
+  left:50%!important;
+  top:50%!important;
+  transform:translate(-50%,-50%)!important;
+}
+.create-view .create-player button[data-play]:not(.is-playing)::before{
+  -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M7 4.5v15l12-7.5z'/%3E%3C/svg%3E")!important;
+  mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M7 4.5v15l12-7.5z'/%3E%3C/svg%3E")!important;
+}
+.create-view .create-player button[data-play].is-playing::before{
+  transform:translate(-50%,-50%)!important;
+}
