@@ -14,7 +14,7 @@ export function render(){
  <div class="create-two"><label class="create-label">Длительность<select data-seconds><option value="15">15 секунд</option><option value="30" selected>30 секунд</option><option value="45">45 секунд</option><option value="60">60 секунд</option><option value="90">90 секунд</option></select></label><label class="create-label">Формат<select data-format><option value="9:16">Вертикальное 9:16</option><option value="16:9">Горизонтальное 16:9</option><option value="1:1">Квадратное 1:1</option></select></label></div>
  <label class="create-label">Тон<select data-tone><option>Живой и уверенный</option><option>Документальный</option><option>Дерзкий</option><option>Спокойный и экспертный</option><option>Интригующий</option></select></label>
  <div class="voice-picker"><label class="create-label">ГОЛОС ОЗВУЧКИ<select data-voice-select><option value="Kore">Kore · твёрдый, уверенный</option><option value="Aoede">Aoede · лёгкий, мягкий</option><option value="Leda">Leda · молодой, спокойный</option><option value="Zephyr">Zephyr · яркий, лёгкий</option><option value="Puck">Puck · энергичный, живой</option><option value="Charon">Charon · информативный, низкий</option><option value="Fenrir">Fenrir · экспрессивный</option><option value="Orus">Orus · твёрдый, ровный</option></select></label><button type="button" class="voice-preview-button" data-voice-preview>▶ Прослушать голос</button></div>
- <div class="create-library-info"><span>Оформление</span><b data-library>Автоматический подбор из библиотеки</b><small>Фоны и стиль субтитров подбираются автоматически для каждой сцены.</small></div>
+ 
  <button class="create-primary" data-script>Создать сценарий <span>→</span></button><button class="create-secondary" data-voice disabled>Сгенерировать озвучку отдельно</button><button class="create-secondary" data-video disabled>Собрать и скачать видео</button><p class="create-message" data-msg>Укажи тему, чтобы начать.</p></div>
  <div class="create-preview-column"><div class="create-preview"><canvas data-canvas width="720" height="1280"></canvas><div class="create-live-stage" data-live-stage></div><div class="create-player" data-player><button type="button" data-play aria-label="Воспроизвести">▶</button><input data-seek type="range" min="0" max="1000" value="0" aria-label="Позиция видео"><span data-time>00:00 / 00:00</span></div></div><div class="create-script"><div class="create-script-head"><b>Сценарий</b><span data-count>Пока пусто</span></div><div data-segments class="create-segments"><p>Здесь появятся реплики.</p></div></div></div></div>
  <div class="scene-editor-modal" data-editor hidden><div class="scene-editor-backdrop" data-editor-close></div><section class="scene-editor-dialog" role="dialog" aria-modal="true" aria-label="Настройка сцены"><header><div><small>НАСТРОЙКА СЦЕНЫ</small><h2 data-editor-title>Оформление сцены</h2></div><button type="button" data-editor-close aria-label="Закрыть">×</button></header><nav class="scene-editor-tabs" data-editor-tabs></nav><div class="scene-editor-body"><div class="scene-editor-live"><canvas data-editor-canvas width="360" height="640"></canvas><p>Предпросмотр выбранного оформления</p></div><div class="scene-editor-library" data-editor-grid></div></div><footer><span data-editor-status>Выбери элемент из библиотеки</span><button type="button" data-editor-apply>Применить к сцене</button></footer></section></div>`;
@@ -40,6 +40,21 @@ export function render(){
  const bgCanvas=document.createElement("canvas"),bgCtx=bgCanvas.getContext("2d",{alpha:false});
  let result=null,audioUrl=null,voiceBlob=null,previewAudio=null,liveStageView=null,liveStageMount=null,voicePreviewUrl=null,playTimer=0,playing=false,scrubbing=false,displayPosition=0,position=0,duration=30,scenes=[],bgStates=new Map(),lastFrame=0,editingScene=-1,editorChoice=null,editorTab="background",assetFrames={},iconCatalog=[],restoring=false,editingProjectId=null,editingProjectCreatedAt=null;
  const say=(t,err=false)=>{$("[data-msg]").textContent=t;$("[data-msg]").classList.toggle("is-error",err);};
+ function autoGrowTextarea(input){
+  if(!input)return;
+  const previous=input.getBoundingClientRect().height;
+  input.style.height="auto";
+  const next=Math.max(input.scrollHeight,84);
+  input.style.height=previous+"px";
+  requestAnimationFrame(()=>{input.style.height=next+"px";});
+ }
+ function bindAutoGrow(input){
+  if(!input||input.dataset.autoGrow)return;
+  input.dataset.autoGrow="1";input.style.overflow="hidden";input.style.resize="none";
+  input.addEventListener("input",()=>autoGrowTextarea(input));
+  autoGrowTextarea(input);
+ }
+ bindAutoGrow($("[data-prompt]"));
  function draftSnapshot(){return {title:result?.title||"",prompt:$("[data-prompt]").value,seconds:Number($("[data-seconds]").value),format:$("[data-format]").value,tone:$("[data-tone]").value,voice:$("[data-voice-select]").value,duration,segments:result?.segments||null,voiceBlob,scenes:scenes.map(scene=>({bg:scene.bg,preset:scene.subtitle?.preset,accent:scene.subtitle?.accent,logoSrc:scene.logoSrc,logoName:scene.logoName,iconId:scene.iconId,iconSrc:scene.iconSrc,iconName:scene.iconName,libraryName:scene.libraryName,libraryHtml:scene.libraryHtml,visualType:scene.visualType,aiVisualType:scene.aiVisualType,visualKeyword:scene.visualKeyword}))};}
  let saveTimer=0;
  function persistDraft(){if(restoring)return;clearTimeout(saveTimer);saveTimer=setTimeout(()=>saveDraft(draftSnapshot()).catch(e=>console.warn("Draft save failed",e)),180);}
@@ -446,10 +461,10 @@ export function render(){
  function renderSegments(){
   $("[data-count]").textContent=result.segments.length+" реплик";
   $("[data-segments]").innerHTML=result.segments.map((seg,i)=>'<article class="scene-row" data-scene-row="'+i+'"><div class="scene-row-top"><span>СЦЕНА '+String(i+1).padStart(2,"0")+'</span></div><textarea data-edit-text="'+i+'" aria-label="Текст реплики '+(i+1)+'">'+esc(seg.text)+'</textarea><small>Ключевые слова заключай в [квадратные скобки]</small><div class="scene-asset-actions">'+[['background','Фон'],['subtitle','Субтитры'],['accent','Акцент'],['ui','UI'],['infographic','Инфографика'],['icon','Иконка'],['logo','Логотип']].map(([k,label])=>'<button type="button" data-pick="'+k+'" data-scene="'+i+'">'+label+'</button>').join("")+'</div></article>').join("");
-  $("[data-segments]").querySelectorAll("[data-edit-text]").forEach(input=>input.addEventListener("input",()=>{
+  $("[data-segments]").querySelectorAll("[data-edit-text]").forEach(input=>{bindAutoGrow(input);input.addEventListener("input",()=>{
    const i=Number(input.dataset.editText),text=input.value;
    result.segments[i].text=text;scenes[i].text=text;makeSceneSubtitle(scenes[i],i);drawAt(position);persistDraft();
-  }));
+  });});
   $("[data-segments]").querySelectorAll("[data-pick]").forEach(button=>button.addEventListener("click",()=>openSceneEditor(Number(button.dataset.scene),button.dataset.pick)));
  }
  function openSceneEditor(index,kind="background"){
