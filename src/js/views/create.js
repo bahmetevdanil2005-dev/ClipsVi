@@ -593,6 +593,7 @@ export function render(){
     const source='<!doctype html><html><head><meta charset="utf-8"><style>'+styles+'</style><style>html,body{width:640px;height:400px;margin:0;padding:0;overflow:hidden;background:transparent!important}body{display:flex;align-items:center;justify-content:center}.stage{width:640px!important;height:400px!important;min-width:0!important;aspect-ratio:auto!important;display:flex!important;align-items:center!important;justify-content:center!important;position:relative!important;box-sizing:border-box!important;background:transparent!important;border:0!important;box-shadow:none!important;overflow:visible!important}.stage>*{max-width:100%;max-height:100%}</style></head><body>'+clean.outerHTML+'</body></html>';
     preview.srcdoc=source;
     const node=assetCard(label,"ui",i,preview,{html:clean.outerHTML});
+    const thumb=node.querySelector(".scene-asset-thumb");thumb.style.position="relative";thumb.style.minHeight="96px";thumb.style.boxSizing="border-box";
     add(node);
    });
   }else if(editorTab==="logo"){
