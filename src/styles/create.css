@@ -890,3 +890,31 @@
   width:100%;
   justify-self:stretch;
 }
+
+
+/* Square 1:1: keep the script card exactly as wide as the video preview. */
+.create-view.layout-square .create-preview,
+.create-view.layout-square .create-script{
+  width:min(100%,480px);
+  max-width:480px;
+  justify-self:center;
+  box-sizing:border-box;
+}
+.create-view.layout-square .create-preview{
+  height:auto;
+  aspect-ratio:1/1;
+}
+@media(max-width:1050px){
+  .create-view.layout-square .create-preview,
+  .create-view.layout-square .create-script{
+    width:min(100%,440px);
+    max-width:440px;
+  }
+}
+@media(max-width:700px){
+  .create-view.layout-square .create-preview,
+  .create-view.layout-square .create-script{
+    width:min(100%,420px);
+    max-width:420px;
+  }
+}
