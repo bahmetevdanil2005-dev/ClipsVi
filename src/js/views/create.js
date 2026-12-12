@@ -700,12 +700,38 @@ export function render(){
  $("[data-voice]").addEventListener("click",async()=>{if(!result)return;const b=$("[data-voice]");b.disabled=true;stop();say("Генерирую озвучку…");try{const text=result.segments.map(s=>cleanNarration(s.text).replace(/\[([^\]]+)\]/g,"$1").replace(/\([^)]*\)/g,"").replace(/^\s*(?:озвучка|диктор|ведущий)\s*:\s*/i,"").trim()).filter(Boolean).join("\n");if(!text)throw Error("В сценарии нет текста для озвучки.");const r=await fetch(WORKER_URL+"/tts",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text,voice:$("[data-voice-select]").value})}),d=await r.json();if(!r.ok)throw Error(d.error||"Ошибка озвучки");voiceBlob=wav(d.audio);persistDraft();if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=URL.createObjectURL(voiceBlob);if(!previewAudio)previewAudio=new Audio();previewAudio.src=audioUrl;previewAudio.load();say("Озвучка готова. Анализирую паузы и длительность речи…");try{const timing=await alignWithAudioPauses(voiceBlob);await mountLivePreview();drawAt(0);say("Готово! Синхронизация построена по реальному аудио и паузам.");}catch(alignError){scenes.forEach(scene=>{delete scene.subtitle.timings;delete scene.subtitle.sceneStart;delete scene.subtitle.sceneEnd;});await mountLivePreview();say("Озвучка готова, но не удалось разобрать тайминг: "+alignError.message,true);}persistDraft();}catch(e){say(e.message||"Ошибка озвучки.",true);}finally{b.disabled=false;}});
  $("[data-voice-select]").addEventListener("change",()=>{if(voiceBlob){voiceBlob=null;if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=null;previewAudio=null;say("Голос изменён. Сгенерируй озвучку заново.");}persistDraft();});
   $("[data-voice-preview]").addEventListener("click",async()=>{const b=$("[data-voice-preview]");b.disabled=true;stop();try{const r=await fetch(WORKER_URL+"/tts",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:"Привет! Это пример звучания выбранного голоса. Так будет звучать озвучка твоего видео.",voice:$("[data-voice-select]").value})}),d=await r.json();if(!r.ok)throw Error(d.error||"Не удалось прослушать голос");voicePreviewUrl=URL.createObjectURL(wav(d.audio));const sample=new Audio(voicePreviewUrl);await sample.play();say("Прослушивание голоса.");sample.addEventListener("ended",()=>{URL.revokeObjectURL(voicePreviewUrl);voicePreviewUrl=null;},{once:true});}catch(e){say(e.message||"Ошибка предпрослушивания голоса.",true);}finally{b.disabled=false;}});
+ async function selectMentionedLogo(scene){
+  const text=String(scene.text||"").toLocaleLowerCase("ru").replace(/ё/g,"е");
+  if(!text.trim())return false;
+  const frame=await logoReady,cards=await waitForLibraryCards(frame,".brand-logo-card");
+  const matches=[];
+  for(const card of cards){
+   const label=(card.querySelector(".brand-logo-name")?.textContent||card.querySelector(".brand-logo-name-input")?.value||"").trim();
+   if(!label)continue;
+   const escaped=label.replace(/[.*+?^${}()|[\]\\]/g,"\\ async function prepareAutomaticVisuals(){").replace(/ё/gi,"е");
+   const pattern=new RegExp("(^|[^\\p{L}\\p{N}])"+escaped+"($|[^\\p{L}\\p{N}])","iu");
+   if(pattern.test(text))matches.push({card,label,length:label.length});
+  }
+  matches.sort((a,b)=>b.length-a.length);
+  const match=matches[0];if(!match)return false;
+  let source=match.card.querySelector("img")?.src||"";
+  try{
+   const resolved=await frame.contentWindow.clipviLogoSources?.(match.label);
+   if(resolved?.user)source=resolved.user;
+   else if(resolved?.urls?.length)source=resolved.urls[0];
+  }catch(error){console.warn("Не удалось получить оригинал логотипа из библиотеки",match.label,error);}
+  if(!source)return false;
+  scene.logoSrc=source;scene.logoName=match.label;scene.visualType="logo";
+  scene.libraryHtml=null;scene.libraryImage=null;scene.iconSrc=null;scene.iconId=null;scene._iconPlayer?.remove();scene._iconPlayer=null;
+  return true;
+ }
  async function prepareAutomaticVisuals(){
   const lib=await libraryReady,frame=await uiReady,doc=frame?.contentDocument,uiStages=[...(doc?.querySelectorAll(".stage")||[])],templates=lib.templates||[];
   if(!uiStages.length||!templates.length)throw Error("Не удалось загрузить исходные библиотеки UI и инфографики.");
   for(let i=0;i<scenes.length;i++){
    const scene=scenes[i];
-   if(!scene.visualType&&!scene.logoSrc&&!scene.iconSrc)selectKeywordLibraryAsset(scene,i,uiStages,templates,lib,doc);
+   const logoMatched=await selectMentionedLogo(scene);
+   if(!logoMatched&&!scene.visualType&&!scene.logoSrc&&!scene.iconSrc)selectKeywordLibraryAsset(scene,i,uiStages,templates,lib,doc);
    // Live stage consumes the original HTML/CSS directly; no screenshot or rasterization.
    if(scene.iconSrc){
     if(!scene._iconPlayer){
