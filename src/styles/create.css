@@ -892,12 +892,13 @@
 }
 
 
-/* Square 1:1: keep the script card exactly as wide as the video preview. */
+/* Square 1:1: keep preview and script equal-width and align them beside settings. */
 .create-view.layout-square .create-preview,
 .create-view.layout-square .create-script{
   width:min(100%,480px);
   max-width:480px;
-  justify-self:center;
+  justify-self:start;
+  margin-left:0;
   box-sizing:border-box;
 }
 .create-view.layout-square .create-preview{
