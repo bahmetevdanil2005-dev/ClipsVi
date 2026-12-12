@@ -397,3 +397,20 @@
 .create-view .cv-select-option.is-selected{background:linear-gradient(100deg,rgba(49,113,220,.25),rgba(49,113,220,.08));border-color:rgba(83,148,255,.24);color:#fff}
 .create-view .cv-select-option.is-selected:after{content:"✓";float:right;color:#75adff}
 @media(prefers-reduced-motion:reduce){.create-view .cv-select-trigger,.create-view .cv-select-arrow,.create-view .cv-select-menu,.create-view .cv-select-option{transition:none!important}}
+
+
+/* Auto-growing text fields without manual resize or inner scrollbars */
+.create-view .create-label textarea,
+.create-view .scene-row textarea{
+ resize:none!important;
+ overflow:hidden!important;
+ min-height:84px;
+ height:auto;
+ max-height:none;
+ scrollbar-width:none;
+ transition:height .22s cubic-bezier(.2,.7,.2,1);
+}
+.create-view .create-label textarea::-webkit-scrollbar,
+.create-view .scene-row textarea::-webkit-scrollbar{display:none}
+.create-view .create-script{max-height:none!important;overflow:visible!important}
+.create-view .create-segments{overflow:visible!important;max-height:none!important}
