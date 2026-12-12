@@ -485,7 +485,24 @@ export function render(){
  function renderSegments(){
   $("[data-count]").textContent=result.segments.length+" реплик";
   $("[data-segments]").innerHTML=result.segments.map((seg,i)=>'<article class="scene-row'+(i===expandedScene?' is-open':'')+'" data-scene-row="'+i+'"><div class="scene-row-top"><button type="button" class="scene-toggle" data-scene-toggle="'+i+'" aria-expanded="'+(i===expandedScene)+'"><span>СЦЕНА '+String(i+1).padStart(2,"0")+'</span><span class="scene-toggle-icon">'+(i===expandedScene?'−':'+')+'</span></button></div><div class="scene-row-content" '+(i===expandedScene?'':'hidden')+'><textarea data-edit-text="'+i+'" aria-label="Текст реплики '+(i+1)+'">'+esc(seg.text)+'</textarea><small>Ключевые слова заключай в [квадратные скобки]</small><div class="scene-asset-actions">'+[['background','Фон'],['subtitle','Субтитры'],['accent','Акцент'],['ui','UI'],['infographic','Инфографика'],['icon','Иконка'],['logo','Логотип']].map(([k,label])=>'<button type="button" data-pick="'+k+'" data-scene="'+i+'">'+label+'</button>').join("")+'</div></div></article>').join("");
-  $("[data-segments]").querySelectorAll("[data-scene-toggle]").forEach(button=>button.addEventListener("click",()=>{const next=Number(button.dataset.sceneToggle);expandedScene=expandedScene===next?-1:next;$("[data-segments]").querySelectorAll("[data-scene-row]").forEach(row=>{const index=Number(row.dataset.sceneRow),open=index===expandedScene,content=row.querySelector(".scene-row-content"),toggle=row.querySelector("[data-scene-toggle]");row.classList.toggle("is-open",open);content.hidden=!open;toggle.setAttribute("aria-expanded",String(open));toggle.querySelector(".scene-toggle-icon").textContent=open?"−":"+";});}));
+  $("[data-segments]").querySelectorAll("[data-scene-toggle]").forEach(button=>button.addEventListener("click",()=>{
+   const controls=$(".create-controls"),script=$(".create-script");
+   const controlsBefore=controls?.getBoundingClientRect(),scriptBefore=script?.getBoundingClientRect();
+   const next=Number(button.dataset.sceneToggle);expandedScene=expandedScene===next?-1:next;
+   $("[data-segments]").querySelectorAll("[data-scene-row]").forEach(row=>{
+    const index=Number(row.dataset.sceneRow),open=index===expandedScene,content=row.querySelector(".scene-row-content"),toggle=row.querySelector("[data-scene-toggle]");
+    row.classList.toggle("is-open",open);content.hidden=!open;toggle.setAttribute("aria-expanded",String(open));toggle.querySelector(".scene-toggle-icon").textContent=open?"−":"+";
+   });
+   requestAnimationFrame(()=>{
+    const animateSize=(el,before)=>{
+     if(!el||!before)return;
+     const after=el.getBoundingClientRect();if(!after.width||!after.height)return;
+     const dx=before.left-after.left,dy=before.top-after.top,sx=before.width/after.width,sy=before.height/after.height;
+     el.animate([{transformOrigin:"top left",transform:`translate(${dx}px,${dy}px) scale(${sx},${sy})`},{transformOrigin:"top left",transform:"translate(0,0) scale(1,1)"}],{duration:420,easing:"cubic-bezier(.22,.75,.25,1)"});
+    };
+    animateSize(controls,controlsBefore);animateSize(script,scriptBefore);
+   });
+  }));
   $("[data-segments]").querySelectorAll("[data-edit-text]").forEach(input=>{bindAutoGrow(input);input.addEventListener("input",()=>{
    const i=Number(input.dataset.editText),text=input.value;
    result.segments[i].text=text;scenes[i].text=text;makeSceneSubtitle(scenes[i],i);drawAt(position);persistDraft();
