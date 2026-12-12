@@ -790,3 +790,30 @@
   width:100%;
   justify-self:center;
 }
+
+
+/* Square 1:1 layout: keep the right stack compact, centered, and close to settings. */
+.create-view.layout-square .create-layout{
+  grid-template-columns:minmax(260px,1fr) minmax(0,500px);
+  column-gap:12px;
+  row-gap:9px;
+}
+.create-view.layout-square .create-preview,
+.create-view.layout-square .create-script{
+  width:100%;
+  justify-self:center;
+}
+.create-view.layout-square .create-preview{
+  aspect-ratio:1/1;
+}
+.create-view.layout-square .create-script{
+  padding:10px 12px;
+}
+.create-view.layout-square .create-script-head{padding-bottom:7px}
+.create-view.layout-square .create-script .scene-row{padding:4px 0}
+.create-view.layout-square .create-script .scene-toggle{padding-top:7px;padding-bottom:7px}
+.create-view.layout-square .create-script .scene-row-content{padding:5px 2px 1px}
+@media(max-width:1050px){
+  .create-view.layout-square .create-layout{align-items:start}
+  .create-view.layout-square .create-controls{height:auto;align-self:start}
+}
