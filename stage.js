@@ -230,7 +230,7 @@ function makeInfo(tpl,A,plan){
   const slots=extractSlots(tpl.name,tpl.html);applySlots(stage,slots,plan.vals||autoVals(tpl.name,slots,plan));
   const it=makeItem(A.info.css,stage);it.local=true;it.dyn=true;return it;
 }
-function makeUi(idx,A,plan){const w=document.createElement("div");w.className="grid";w.style.cssText="display:block;width:250px;perspective:1500px";w.innerHTML=plan.html||A.ui.html[idx];
+function makeUi(idx,A,plan){const w=document.createElement("div");w.className="cv-ui-mount";w.style.cssText="display:block;width:250px;perspective:1500px";w.innerHTML=plan.html||A.ui.html[idx];
   if(plan&&plan.vals)applySlots(w,extractSlots(A.ui.names[idx],A.ui.html[idx]),plan.vals);const it=makeItem(A.ui.css,w);it.local=true;it.ui=true;return it}
 function makeIcon(name,redraw){
   const d=document.createElement("div");d.className="ic";
