@@ -575,3 +575,25 @@
   .create-view.layout-portrait .create-segments{display:block}
   .create-view.layout-portrait .create-segments>.scene-row{display:block}
 }
+
+
+/* Fix portrait accordion overlap: expanded scene uses its full content height. */
+.create-view.layout-portrait .create-segments>.scene-row{
+  flex:1 1 0;
+  min-height:44px;
+  overflow:visible;
+}
+.create-view.layout-portrait .create-segments>.scene-row.is-open{
+  flex:0 0 auto;
+  min-height:0;
+  justify-content:flex-start;
+}
+.create-view.layout-portrait .create-segments>.scene-row.is-open .scene-row-content{
+  flex:0 0 auto;
+  min-height:max-content;
+  overflow:visible;
+}
+.create-view.layout-portrait .create-segments>.scene-row.is-open .scene-asset-actions{
+  position:static;
+  flex-wrap:wrap;
+}
