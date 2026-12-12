@@ -320,3 +320,24 @@
  .create-view .create-player input[type="range"]::-webkit-slider-thumb,
  .create-view .create-player input[type="range"]::-moz-range-thumb{transition:none!important}
 }
+
+/* Final player pointer and icon alignment correction */
+.create-view .create-player button[data-play]{
+  cursor:pointer;
+  transform:none!important;
+  transition:background .25s ease,box-shadow .25s ease,filter .22s ease!important;
+}
+.create-view .create-player button[data-play]:hover{
+  transform:none!important;
+  filter:brightness(1.13);
+}
+.create-view .create-player button[data-play]::before{
+  position:absolute;
+  left:50%;top:50%;
+  width:17px;height:17px;
+  transform:translate(-43%,-50%);
+  transition:transform .28s cubic-bezier(.2,.8,.2,1);
+}
+.create-view .create-player button[data-play].is-playing::before{
+  transform:translate(-50%,-50%);
+}
