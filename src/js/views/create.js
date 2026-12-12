@@ -376,7 +376,7 @@ export function render(){
   if(!result||!scenes.length||!window.ClipViStage?.mount)return;
   const host=$("[data-live-stage]");if(!host)return;
   if(!previewAudio)previewAudio=new Audio();
-  if(audioUrl&&previewAudio.src!==audioUrl)previewAudio.src=audioUrl;
+  if(audioUrl&&previewAudio.src!==audioUrl){previewAudio.src=audioUrl;previewAudio.load();}
   if(liveStageView){liveStageView.remove();liveStageView=null;liveStageMount=null;}
   host.innerHTML="";
   const segments=result.segments.map((segment,index)=>{
