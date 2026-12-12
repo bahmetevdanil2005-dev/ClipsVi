@@ -873,3 +873,13 @@
 .create-view.layout-square .create-controls{
   min-height:0;
 }
+
+
+/* Square 1:1: match the script card width to the square preview and close the column gap. */
+.create-view.layout-square .create-layout{
+  column-gap:0;
+}
+.create-view.layout-square .create-script{
+  width: min(100%, 50cqh);
+  justify-self:center;
+}
