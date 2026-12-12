@@ -845,3 +845,27 @@
 .create-view.layout-square .create-layout{
   grid-template-columns:minmax(0,1fr) minmax(0,2fr);
 }
+
+
+/* Square 1:1: split the right column evenly between preview and script. */
+.create-view.layout-square .create-layout{
+  grid-template-rows:minmax(0,1fr) minmax(0,1fr);
+}
+.create-view.layout-square .create-preview{
+  height:100%;
+  min-height:0;
+  max-height:none;
+  aspect-ratio:auto;
+  align-self:stretch;
+}
+.create-view.layout-square .create-script{
+  height:100%;
+  min-height:0;
+  max-height:none;
+  overflow:auto;
+  align-self:stretch;
+  box-sizing:border-box;
+}
+.create-view.layout-square .create-controls{
+  min-height:0;
+}
