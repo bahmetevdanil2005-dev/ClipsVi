@@ -758,38 +758,3 @@
 .create-view.layout-landscape .create-controls .create-message{
   margin-top:7px;
 }
-
-
-/* Landscape accordion-open state: keep the settings rhythm compact.
-   Do not spread every control across the taller card when a scene expands. */
-.create-view.layout-landscape .create-controls{
-  justify-content:flex-start;
-  gap:12px;
-}
-.create-view.layout-landscape .create-controls .create-label{
-  margin-bottom:0;
-}
-.create-view.layout-landscape .create-controls .create-primary,
-.create-view.layout-landscape .create-controls .create-secondary{
-  margin-top:0;
-}
-.create-view.layout-landscape .create-controls .create-message{
-  margin-top:0;
-}
-.create-view.layout-landscape .create-script .scene-row.is-open textarea{
-  min-height:54px;
-  padding:8px 10px;
-  line-height:1.45;
-}
-.create-view.layout-landscape .create-script .scene-row.is-open .scene-row-content{
-  padding-top:5px;
-  padding-bottom:0;
-}
-.create-view.layout-landscape .create-script .scene-row.is-open .scene-row-content small{
-  margin-top:4px;
-}
-.create-view.layout-landscape .create-script .scene-row.is-open .scene-asset-actions,
-.create-view.layout-landscape .create-script .scene-row.is-open [class*="asset"],
-.create-view.layout-landscape .create-script .scene-row.is-open [class*="chip"]{
-  gap:5px;
-}
