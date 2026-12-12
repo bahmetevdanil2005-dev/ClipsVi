@@ -670,3 +670,46 @@
 .create-view.layout-landscape .create-layout{
   row-gap:14px;
 }
+
+
+/* Landscape refinement: reduce right-column footprint so controls need less
+   vertical distribution, while keeping the left card aligned to script bottom. */
+.create-view.layout-landscape .create-preview,
+.create-view.layout-landscape .create-script{
+  width:min(100%,560px);
+}
+.create-view.layout-landscape .create-script{
+  padding:12px 14px;
+}
+.create-view.layout-landscape .create-script-head{
+  padding-bottom:10px;
+}
+.create-view.layout-landscape .create-script .scene-row{
+  padding:6px 0;
+}
+.create-view.layout-landscape .create-script .scene-row-content{
+  padding:6px 2px 2px;
+}
+.create-view.layout-landscape .create-script .scene-toggle{
+  padding-top:9px;
+  padding-bottom:9px;
+}
+.create-view.layout-landscape .create-layout{
+  row-gap:12px;
+}
+.create-view.layout-landscape .create-controls{
+  padding:18px;
+}
+.create-view.layout-landscape .create-controls .create-label{
+  margin-bottom:13px;
+  gap:7px;
+}
+.create-view.layout-landscape .create-controls .create-primary,
+.create-view.layout-landscape .create-controls .create-secondary{
+  margin-top:9px;
+  padding-top:13px;
+  padding-bottom:13px;
+}
+.create-view.layout-landscape .create-controls .create-message{
+  margin-top:9px;
+}
