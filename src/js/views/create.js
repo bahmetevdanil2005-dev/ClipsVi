@@ -462,7 +462,19 @@ export function render(){
   root.classList.toggle("layout-landscape",format==="16:9");
   root.classList.toggle("layout-square",format==="1:1");
  }
- $("[data-format]").addEventListener("change",async()=>{syncFormatLayout();resize();if(result){await mountLivePreview();drawAt(position);}});
+ function animatePreviewFormatChange(before){
+  const preview=$(".create-preview");if(!preview||!before)return;
+  requestAnimationFrame(()=>{
+   const after=preview.getBoundingClientRect();
+   if(!after.width||!after.height)return;
+   const dx=before.left-after.left,dy=before.top-after.top,sx=before.width/after.width,sy=before.height/after.height;
+   preview.animate([
+    {transform:`translate(${dx}px,${dy}px) scale(${sx},${sy})`,transformOrigin:"top left",borderRadius:"20px"},
+    {transform:"translate(0,0) scale(1,1)",transformOrigin:"top left",borderRadius:"20px"}
+   ],{duration:620,easing:"cubic-bezier(.22,.75,.25,1)"});
+  });
+ }
+ $("[data-format]").addEventListener("change",async()=>{const preview=$(".create-preview"),before=preview?.getBoundingClientRect();syncFormatLayout();resize();animatePreviewFormatChange(before);if(result){await mountLivePreview();drawAt(position);}});
  resize();drawAt(0);restoreDraft();syncFormatLayout();
  function renderSegments(){
   $("[data-count]").textContent=result.segments.length+" реплик";
