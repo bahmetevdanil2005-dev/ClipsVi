@@ -456,8 +456,14 @@ export function render(){
  seekControl.addEventListener("input",e=>{position=Number(e.target.value)/1000*duration;displayPosition=position;e.target.style.setProperty("--seek-progress",e.target.value/10+"%");if(previewAudio&&Number.isFinite(previewAudio.duration)&&previewAudio.duration>0)previewAudio.currentTime=position/duration*previewAudio.duration;drawAt(position);syncPlayerPosition(position);});
  seekControl.addEventListener("change",endScrub);
  root.querySelectorAll("[data-prompt],[data-seconds],[data-format],[data-tone]").forEach(el=>{el.addEventListener("input",persistDraft);el.addEventListener("change",persistDraft);});
- $("[data-format]").addEventListener("change",async()=>{resize();if(result){await mountLivePreview();drawAt(position);}});
- resize();drawAt(0);restoreDraft();
+ function syncFormatLayout(){
+  const format=$("[data-format]").value;
+  root.classList.toggle("layout-portrait",format==="9:16");
+  root.classList.toggle("layout-landscape",format==="16:9");
+  root.classList.toggle("layout-square",format==="1:1");
+ }
+ $("[data-format]").addEventListener("change",async()=>{syncFormatLayout();resize();if(result){await mountLivePreview();drawAt(position);}});
+ resize();drawAt(0);restoreDraft();syncFormatLayout();
  function renderSegments(){
   $("[data-count]").textContent=result.segments.length+" реплик";
   $("[data-segments]").innerHTML=result.segments.map((seg,i)=>'<article class="scene-row'+(i===expandedScene?' is-open':'')+'" data-scene-row="'+i+'"><div class="scene-row-top"><button type="button" class="scene-toggle" data-scene-toggle="'+i+'" aria-expanded="'+(i===expandedScene)+'"><span>СЦЕНА '+String(i+1).padStart(2,"0")+'</span><span class="scene-toggle-icon">'+(i===expandedScene?'−':'+')+'</span></button></div><div class="scene-row-content" '+(i===expandedScene?'':'hidden')+'><textarea data-edit-text="'+i+'" aria-label="Текст реплики '+(i+1)+'">'+esc(seg.text)+'</textarea><small>Ключевые слова заключай в [квадратные скобки]</small><div class="scene-asset-actions">'+[['background','Фон'],['subtitle','Субтитры'],['accent','Акцент'],['ui','UI'],['infographic','Инфографика'],['icon','Иконка'],['logo','Логотип']].map(([k,label])=>'<button type="button" data-pick="'+k+'" data-scene="'+i+'">'+label+'</button>').join("")+'</div></div></article>').join("");
