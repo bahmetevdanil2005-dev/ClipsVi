@@ -97,3 +97,12 @@
 .voice-preview-button:hover{background:rgba(42,94,174,.3);border-color:#438cff}
 .voice-preview-button:disabled{opacity:.45;cursor:wait}
 @media(max-width:560px){.voice-picker{grid-template-columns:1fr}.voice-preview-button{width:100%}}
+
+
+/* Original live ClipVi stage preview */
+.create-preview{position:relative;display:block;overflow:hidden;aspect-ratio:9/16}
+.create-preview>canvas{display:none!important}
+.create-live-stage{position:absolute;inset:0 0 57px;display:grid;place-items:center;overflow:hidden;background:#edf3fc}
+.create-live-stage-view{width:100%!important;height:100%!important;max-width:none!important;aspect-ratio:auto!important;margin:0!important;overflow:hidden!important}
+.create-live-stage-view>.cv-world{width:100%;height:100%}
+.create-player{position:absolute;z-index:20;left:0;right:0;bottom:0}
