@@ -627,3 +627,11 @@
   .create-view.layout-landscape .create-layout{align-items:start}
   .create-view.layout-landscape .create-controls{height:auto;align-self:start}
 }
+
+
+/* Landscape: settings card should wrap its content, not stretch across both rows. */
+.create-view.layout-landscape .create-controls{
+  height:auto;
+  min-height:0;
+  align-self:start;
+}
