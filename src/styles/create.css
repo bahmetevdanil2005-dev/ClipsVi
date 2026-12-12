@@ -817,3 +817,24 @@
   .create-view.layout-square .create-layout{align-items:start}
   .create-view.layout-square .create-controls{height:auto;align-self:start}
 }
+
+
+/* Square 1:1: stretch the settings panel to the full preview + script stack. */
+.create-view.layout-square .create-layout{
+  align-items:stretch;
+  grid-template-rows:auto auto;
+}
+.create-view.layout-square .create-controls{
+  grid-row:1 / span 2;
+  height:100%;
+  min-height:0;
+  align-self:stretch;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  box-sizing:border-box;
+}
+@media(max-width:1050px){
+  .create-view.layout-square .create-layout{align-items:start}
+  .create-view.layout-square .create-controls{height:auto;align-self:start}
+}
