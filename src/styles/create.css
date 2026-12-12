@@ -771,3 +771,10 @@
 .create-view.layout-landscape .create-script{
   justify-self:start;
 }
+
+
+/* Center the landscape preview and script cards within their right-hand column. */
+.create-view.layout-landscape .create-preview,
+.create-view.layout-landscape .create-script{
+  justify-self:center;
+}
