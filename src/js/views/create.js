@@ -475,10 +475,10 @@ export function render(){
   });
  }
  $("[data-format]").addEventListener("change",async()=>{
-  const preview=$(".create-preview"),script=$(".create-script");
-  const previewBefore=preview?.getBoundingClientRect(),scriptBefore=script?.getBoundingClientRect();
+  const controls=$(".create-controls"),preview=$(".create-preview"),script=$(".create-script");
+  const controlsBefore=controls?.getBoundingClientRect(),previewBefore=preview?.getBoundingClientRect(),scriptBefore=script?.getBoundingClientRect();
   syncFormatLayout();resize();
-  animateFormatElement(preview,previewBefore);animateFormatElement(script,scriptBefore);
+  animateFormatElement(controls,controlsBefore);animateFormatElement(preview,previewBefore);animateFormatElement(script,scriptBefore);
   if(result){await mountLivePreview();drawAt(position);}
  });
  resize();drawAt(0);restoreDraft();syncFormatLayout();
