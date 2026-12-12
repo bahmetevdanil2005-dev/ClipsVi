@@ -875,11 +875,18 @@
 }
 
 
-/* Square 1:1: match the script card width to the square preview and close the column gap. */
+/* Square 1:1: use the same two-column arrangement as landscape, with a square preview. */
 .create-view.layout-square .create-layout{
-  column-gap:0;
+  column-gap:12px;
+  grid-template-columns:minmax(0,1fr) minmax(0,2fr);
+}
+.create-view.layout-square .create-preview{
+  width:auto;
+  height:100%;
+  aspect-ratio:1/1;
+  justify-self:center;
 }
 .create-view.layout-square .create-script{
-  width: min(100%, 50cqh);
-  justify-self:center;
+  width:100%;
+  justify-self:stretch;
 }
