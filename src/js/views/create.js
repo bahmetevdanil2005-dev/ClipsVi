@@ -582,7 +582,19 @@ export function render(){
    const lib=window.__clipsviVisualLibrary;(lib?.templates||[]).forEach((t,i)=>{const img=makeLibraryThumbnail(t,lib);const node=assetCard(t.name,"infographic",i,img);add(node);});
   }else if(editorTab==="ui"){
    const frame=await uiReady;const doc=frame?.contentDocument;const cards=[...(doc?.querySelectorAll(".stage")||[])];
-   cards.forEach((stage,i)=>{const label=stage.querySelector(".label")?.textContent?.trim()||"UI "+(i+1);const clean=stage.cloneNode(true);clean.querySelector(".label")?.remove();const styles=[...(doc?.querySelectorAll("style")||[])].map(n=>n.textContent).join("\n");const preview=htmlToImage(clean.outerHTML,styles);preview.style.cssText="width:100%;height:100%;object-fit:contain;display:block";const node=assetCard(label,"ui",i,preview,{html:clean.outerHTML});add(node);});
+   const styles=[...(doc?.querySelectorAll("style")||[])].map(n=>n.textContent).join("\n");
+   cards.forEach((stage,i)=>{
+    const label=stage.querySelector(".label")?.textContent?.trim()||"UI "+(i+1);
+    const clean=stage.cloneNode(true);clean.querySelector(".label")?.remove();
+    const preview=document.createElement("iframe");
+    preview.title=label;preview.setAttribute("sandbox","allow-same-origin");
+    preview.loading="lazy";preview.tabIndex=-1;
+    preview.style.cssText="position:absolute;left:50%;top:50%;width:640px;height:400px;max-width:none;max-height:none;flex:none;border:0;pointer-events:none;transform:translate(-50%,-50%) scale(.13);transform-origin:center;background:transparent";
+    const source='<!doctype html><html><head><meta charset="utf-8"><style>'+styles+'</style><style>html,body{width:640px;height:400px;margin:0;padding:0;overflow:hidden;background:transparent!important}body{display:flex;align-items:center;justify-content:center}.stage{width:640px!important;height:400px!important;min-width:0!important;aspect-ratio:auto!important;display:flex!important;align-items:center!important;justify-content:center!important;position:relative!important;box-sizing:border-box!important;background:transparent!important;border:0!important;box-shadow:none!important;overflow:visible!important}.stage>*{max-width:100%;max-height:100%}</style></head><body>'+clean.outerHTML+'</body></html>';
+    preview.srcdoc=source;
+    const node=assetCard(label,"ui",i,preview,{html:clean.outerHTML});
+    add(node);
+   });
   }else if(editorTab==="logo"){
    const frame=await logoReady;await new Promise(resolve=>setTimeout(resolve,350));const doc=frame?.contentDocument;const cards=[...(doc?.querySelectorAll(".brand-logo-card")||[])];
    cards.forEach((card,i)=>{const label=card.querySelector(".brand-logo-name")?.textContent?.trim()||card.querySelector("img")?.alt||"Логотип "+(i+1);const img=card.querySelector("img");let preview=null;if(img?.src){preview=document.createElement("img");preview.src=img.src;}else{preview=document.createElement("span");preview.textContent=card.querySelector(".brand-logo-fallback")?.textContent||label.slice(0,2);}add(assetCard(label,"logo",i,preview,{src:img?.src||"",html:card.outerHTML}));});
