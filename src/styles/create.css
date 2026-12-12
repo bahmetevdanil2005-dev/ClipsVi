@@ -424,3 +424,8 @@
 .create-view .scene-row-content{padding:10px 2px 2px;animation:sceneReveal .2s ease both}
 .create-view .scene-row-content[hidden]{display:none!important}
 @keyframes sceneReveal{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+
+/* Align accordion symbols consistently across all scene rows */
+.create-view .scene-row-top .scene-toggle{box-sizing:border-box;min-height:44px;line-height:1;}
+.create-view .scene-row-top .scene-toggle>span:first-child{display:block;line-height:1.2;}
+.create-view .scene-row-top .scene-toggle .scene-toggle-icon{box-sizing:border-box;flex:0 0 22px;width:22px;height:22px;padding:0;margin:0;display:flex;align-items:center;justify-content:center;align-self:center;font-family:Arial,sans-serif;font-size:16px;font-weight:500;line-height:22px;text-align:center;}
