@@ -255,3 +255,68 @@
   -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M6 5h4v14H6zm8 0h4v14h-4z'/%3E%3C/svg%3E");
   mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M6 5h4v14H6zm8 0h4v14h-4z'/%3E%3C/svg%3E");
 }
+
+
+/* Smooth video player: animated progress track and tactile play control */
+.create-view .create-player input[type="range"]{
+  --seek-progress:0%;
+  height:6px!important;
+  background:linear-gradient(90deg,#3988ff 0%,#69b0ff var(--seek-progress),rgba(130,157,195,.22) var(--seek-progress),rgba(130,157,195,.22) 100%)!important;
+  transition:background .08s linear;
+  touch-action:pan-y;
+}
+.create-view .create-player input[type="range"]::-webkit-slider-thumb{
+  width:14px;height:14px;
+  transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s ease;
+}
+.create-view .create-player input[type="range"]::-moz-range-thumb{
+  transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s ease;
+}
+.create-view .create-player input[type="range"]:hover::-webkit-slider-thumb,
+.create-view .create-player input[type="range"]:active::-webkit-slider-thumb{
+  transform:scale(1.22);
+  box-shadow:0 0 0 6px rgba(57,136,255,.2),0 2px 9px rgba(0,0,0,.4);
+}
+.create-view .create-player input[type="range"]:hover::-moz-range-thumb,
+.create-view .create-player input[type="range"]:active::-moz-range-thumb{
+  transform:scale(1.22);
+  box-shadow:0 0 0 6px rgba(57,136,255,.2),0 2px 9px rgba(0,0,0,.4);
+}
+.create-view .create-player button[data-play]{
+  border-radius:15px;
+  position:relative;
+  isolation:isolate;
+  transition:transform .28s cubic-bezier(.2,.8,.2,1),background .25s ease,box-shadow .25s ease;
+}
+.create-view .create-player button[data-play]::after{
+  content:"";
+  position:absolute;inset:-5px;
+  border:1px solid rgba(105,166,255,0);
+  border-radius:19px;
+  transform:scale(.82);
+  opacity:0;
+  transition:transform .35s ease,opacity .35s ease,border-color .35s ease;
+  pointer-events:none;
+}
+.create-view .create-player button[data-play]::before{
+  transition:transform .28s cubic-bezier(.2,.8,.2,1);
+}
+.create-view .create-player button[data-play]:hover{
+  transform:translateY(-2px) scale(1.04);
+  box-shadow:0 8px 24px rgba(30,99,205,.4),inset 0 1px 0 rgba(255,255,255,.2);
+}
+.create-view .create-player button[data-play]:hover::after{
+  transform:scale(1);opacity:1;border-color:rgba(105,166,255,.38);
+}
+.create-view .create-player button[data-play].is-playing{
+  background:linear-gradient(145deg,#4b91f5,#245fc1);
+  box-shadow:0 0 0 4px rgba(57,136,255,.12),0 6px 20px rgba(30,99,205,.34);
+}
+.create-view .create-player button[data-play].is-playing::before{transform:rotate(180deg) scale(.92)}
+@media(prefers-reduced-motion:reduce){
+ .create-view .create-player button[data-play],
+ .create-view .create-player button[data-play]::before,
+ .create-view .create-player button[data-play]::after,
+ .create-view .create-player input[type="range"]::-webkit-slider-thumb,
+ .create-view .create-player input[type="range"]::-moz-range-thumb{transition:none!important}
+}
