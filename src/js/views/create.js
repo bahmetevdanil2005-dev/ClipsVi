@@ -634,7 +634,7 @@ export function render(){
    if(visualImage?.complete&&visualImage.naturalWidth)drawContained(visualImage,12,70,w-24,180);
    else if(scene.libraryImage?.complete&&scene.libraryImage.naturalWidth)drawContained(scene.libraryImage,12,70,w-24,180);
    if(editorUiShot)drawContained(editorUiShot,12,70,w-24,180);
-   if(uiSource&&now-lastEditorUiCapture>=50&&!editorUiCaptureBusy&&window.html2canvas){
+   if(uiSource&&now-lastEditorUiCapture>=50&&!editorUiCaptureBusy){
     lastEditorUiCapture=now;editorUiCaptureBusy=true;
     rasterizeOriginalUi(uiSource)
      .then(shot=>{editorUiShot=shot;})
