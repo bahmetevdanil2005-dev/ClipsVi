@@ -993,3 +993,15 @@
   display:block;
   line-height:1;
 }
+
+
+/* Lucide SVGs for scene asset actions. */
+.create-view .scene-asset-actions button{
+  font-size:0;
+}
+.create-view .scene-asset-actions button svg{
+  width:17px;
+  height:17px;
+  stroke-width:1.8;
+  display:block;
+}
