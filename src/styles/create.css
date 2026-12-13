@@ -1057,3 +1057,37 @@
  .scene-editor-tabs button,
  .scene-editor-library > *{transition:none!important;animation:none!important}
 }
+
+/* Infographic scene editor layout */
+.scene-editor-library.is-infographic-grid{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  justify-items:center;
+  align-content:start;
+}
+.scene-editor-library.is-infographic-grid>.scene-editor-option{
+  width:100%;
+  max-width:220px;
+  min-width:0;
+}
+.scene-editor-library.is-infographic-grid .scene-asset-thumb{
+  height:100px;
+  min-height:100px;
+  aspect-ratio:16/10;
+  box-sizing:border-box;
+}
+.scene-editor-live{position:sticky;isolation:isolate}
+.scene-editor-infographic-preview{
+  position:absolute;
+  z-index:3;
+  left:8px;
+  right:8px;
+  top:50%;
+  height:124px;
+  transform:translateY(-50%);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  pointer-events:none;
+  background:transparent;
+}
