@@ -585,7 +585,7 @@ export function render(){
    const names=["Линия со свечением","Градиентный текст","Неоновое свечение","Маркер сбоку","Объёмный Pop","Мягкие скобки","Кольцо","Заливка цветом","Классические лучи","Лучи со свечением","Вращающиеся лучи"];
    names.forEach((name,i)=>{const card=document.createElement("div");card.className="accent-card kw-"+(i+1)+" scene-editor-option";card.innerHTML='<span class="kw-text">КЛЮЧЕВОЕ</span><b>'+esc(name)+'</b>';card.addEventListener("click",()=>{grid.querySelectorAll(".is-picked").forEach(n=>n.classList.remove("is-picked"));card.classList.add("is-picked");card.classList.add("is-selected");editorChoice={kind:"accent",value:i+1,label:name};$("[data-editor-status]").textContent="Выбрано: "+name;drawEditorPreview();});add(card);});
   }else if(editorTab==="infographic"){
-   const lib=window.__clipsviVisualLibrary;(lib?.templates||[]).forEach((t,i)=>{const img=await makeLibraryThumbnail(t,lib,i);const node=assetCard(t.name,"infographic",i,img,{previewCanvas:img});add(node);});
+   const lib=window.__clipsviVisualLibrary;for(const [i,t] of (lib?.templates||[]).entries()){const img=await makeLibraryThumbnail(t,lib,i);const node=assetCard(t.name,"infographic",i,img,{previewCanvas:img});add(node);}
   }else if(editorTab==="ui"){
    const frame=await uiReady;const doc=frame?.contentDocument;const cards=[...(doc?.querySelectorAll(".stage")||[])];
    const styles=[...(doc?.querySelectorAll("style")||[])].map(n=>n.textContent).join("\n");
