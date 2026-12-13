@@ -8,7 +8,7 @@ const choose=(n)=>Math.floor(Math.random()*n);
 function cleanNarration(text){return String(text||"").replace(/^\\s*(?:прочитай|прочтите|озвучь|озвучьте)\\s+(?:это\\s+)?(?:естественно[,.]?\\s*)?(?:выразительно[,.]?\\s*)?(?:и\\s+)?без\\s+добавлени\\w*[.!,:;—-]*\\s*/i,"").replace(/^\\s*(?:инструкция|указание|для\\s+диктора)\\s*:[^\\n]*\\n?/i,"").replace(/[—–−-]/g," ").replace(/\\s+/g," ").trim();}
 export function render(){
  const root=document.createElement("section");root.className="view create-view";
- root.innerHTML=`<div class="create-heading"><div><h1 class="view-title">Создать видео</h1></div><span class="create-status">ГОТОВ К РАБОТЕ</span></div>
+ root.innerHTML=`<div class="create-heading"><div></div><span class="create-status">ГОТОВ К РАБОТЕ</span></div>
  <div class="create-layout"><div class="create-controls">
  <label class="create-label">ТЕМА ВИДЕО<textarea data-prompt rows="3" placeholder="Например: как один стартап изменил рынок музыки"></textarea></label>
  <div class="create-two"><label class="create-label">Длительность<select data-seconds><option value="15">15 секунд</option><option value="30" selected>30 секунд</option><option value="45">45 секунд</option><option value="60">60 секунд</option><option value="90">90 секунд</option></select></label><label class="create-label">Формат<select data-format><option value="9:16">Вертикальное 9:16</option><option value="16:9">Горизонтальное 16:9</option><option value="1:1">Квадратное 1:1</option></select></label></div>
