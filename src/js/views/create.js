@@ -543,7 +543,7 @@ export function render(){
  }
  let activeInfographicFrame=null;
  async function renderEditorGrid(){
-  const grid=$("[data-editor-grid]"),tabs=$("[data-editor-tabs]");grid.innerHTML="";tabs.innerHTML="";
+  const grid=$("[data-editor-grid]"),tabs=$("[data-editor-tabs]");grid.innerHTML="";tabs.innerHTML="";grid.classList.toggle("is-infographic-grid",editorTab==="infographic");
   const names={background:"Фоны",subtitle:"Субтитры",accent:"Акцентные субтитры",ui:"UI",infographic:"Инфографика",icon:"Иконки",logo:"Логотипы"};
   const scene=scenes[editingScene],api=window.ClipViMotionBackgrounds;
   Object.entries(names).forEach(([key,label])=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.className=key===editorTab?"is-active":"";b.addEventListener("click",()=>{editorTab=key;editorChoice=null;renderEditorGrid();drawEditorPreview();});tabs.appendChild(b);});
@@ -612,11 +612,30 @@ export function render(){
   }
   if(!grid.children.length)grid.innerHTML='<p class="scene-editor-empty">В этой категории пока нет элементов.</p>';
  }
- let editorPreviewFrame=0;
+ let editorPreviewFrame=0,activeSceneInfographicPreview=null;
  function drawEditorPreview(){
   cancelAnimationFrame(editorPreviewFrame);
   const c=$("[data-editor-canvas]"),cx=c.getContext("2d"),scene=scenes[editingScene];if(!scene)return;
   const w=c.width,h=c.height,choice=editorChoice,api=window.ClipViMotionBackgrounds;
+  const live=$(".scene-editor-live"),infographicLib=window.__clipsviVisualLibrary;
+  if(choice?.kind==="infographic"&&infographicLib?.mount){
+   const tpl=infographicLib.templates?.[choice.value];
+   if(tpl){
+    if(!activeSceneInfographicPreview){
+     const wrap=document.createElement("div");wrap.className="scene-editor-infographic-preview";
+     const frame=document.createElement("iframe");frame.title="Предпросмотр инфографики: "+tpl.name;frame.tabIndex=-1;frame.setAttribute("sandbox","allow-scripts allow-same-origin");frame.style.cssText="width:360px;height:225px;flex:none;border:0;transform:scale(.55);transform-origin:center;pointer-events:none;background:transparent";
+     wrap.appendChild(frame);live.appendChild(wrap);activeSceneInfographicPreview={wrap,frame,index:choice.value};
+     frame.srcdoc='<!doctype html><html><head><meta charset="utf-8"><style>'+String(infographicLib.css||"")+'</style><style>html,body{width:360px!important;height:225px!important;margin:0!important;padding:0!important;overflow:hidden!important;background:transparent!important}.stage{width:360px!important;height:225px!important;min-width:360px!important;max-width:360px!important;aspect-ratio:16/10!important;overflow:hidden!important;margin:0!important;background:transparent!important}</style></head><body><div class="stage"></div></body></html>';
+     frame.addEventListener("load",()=>{try{const stage=frame.contentDocument.querySelector(".stage");if(stage)infographicLib.mount(stage,choice.value);}catch(error){console.warn("Не удалось отобразить инфографику в предпросмотре сцены",error);}}, {once:true});
+    }else if(activeSceneInfographicPreview.index!==choice.value){
+     activeSceneInfographicPreview.wrap.remove();activeSceneInfographicPreview=null;drawEditorPreview();
+    }
+    c.style.visibility="hidden";
+   }
+  }else{
+   if(activeSceneInfographicPreview){activeSceneInfographicPreview.wrap.remove();activeSceneInfographicPreview=null;}
+   c.style.visibility="visible";
+  }
   const bg=choice?.kind==="background"?choice.value:scene.bg;
   const preset=choice?.kind==="subtitle"?choice.value:scene.subtitle.preset;
   const accent=choice?.kind==="accent"?choice.value:scene.subtitle.accent;
