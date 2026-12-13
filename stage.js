@@ -119,7 +119,13 @@ function planEl(seg,i,used,A){
   const iN=A.info?A.info.templates.map(t=>t.name):[],uN=A.ui.names;
   let key=null,vals=null;const nm=String(e.name||"").split(" — ")[0].trim();
   if(e.kind==="none")key="none";else if(e.kind==="icon")key="icon";
-  else if(nm){const ui=uN.findIndex(n=>n===nm||n.replace(/^\d+\.\s*/,"")===nm);
+  else if(e.kind==="infographic"){
+    const tpl=A.info?.templates?.find(t=>t.name===nm||t.name===String(e.name||"").trim());
+    if(tpl&&!EXCLUDE.has(tpl.name)){key="i:"+tpl.name;vals=Array.isArray(e.slots)?e.slots:[];}
+  }else if(e.kind==="ui"){
+    const ui=uN.findIndex(n=>n===nm||n.replace(/^\d+\.\s*/,"")===nm);
+    if(ui>=0){key="u"+(ui+1);if(Array.isArray(e.slots)&&e.slots.length)vals=e.slots;}
+  }else if(nm){const ui=uN.findIndex(n=>n===nm||n.replace(/^\d+\.\s*/,"")===nm);
     if(ui>=0){key="u"+(ui+1);if(Array.isArray(e.slots)&&e.slots.length)vals=e.slots}
     else if(iN.includes(nm)&&!EXCLUDE.has(nm)){const tpl=A.info.templates.find(t=>t.name===nm);
       if(e.html!=null){key="i:"+nm;vals=Array.isArray(e.slots)?e.slots:[]}else if(slotsValid(nm,tpl.html,e.slots,pd)){key="i:"+nm;vals=e.slots}else if(GENERIC.includes(nm)&&(!NEEDNUM.has(nm)||num))key="i:"+nm}}
