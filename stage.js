@@ -234,7 +234,8 @@ function makeSub(words,spec,A,accSet){
 function makeInfo(tpl,A,plan){
   const stage=document.createElement("div");stage.className="stage";stage.style.cssText="width:360px;height:225px;aspect-ratio:16/10;display:grid;place-items:center;overflow:visible;background:transparent;--e:cubic-bezier(.22,1.35,.36,1)";stage.innerHTML=plan.html||tpl.html;
   const slots=extractSlots(tpl.name,tpl.html);applySlots(stage,slots,plan.vals||autoVals(tpl.name,slots,plan));
-  const it=makeItem(A.info.css,stage);it.local=true;it.dyn=true;return it;
+  const infoCss=A.info.css+"\n.stage{width:360px!important;height:225px!important;min-width:360px!important;max-width:360px!important;aspect-ratio:16/10!important;overflow:hidden!important;background:transparent!important;display:grid!important;place-items:center!important}\n.stage *{animation:none!important;transition:none!important;opacity:1!important;visibility:visible!important}\n.stage .dr{stroke-dashoffset:var(--o,0)!important}\n.stage .gx,.stage .gy{transform:none!important}";
+  const it=makeItem(infoCss,stage);it.local=true;it.dyn=true;return it;
 }
 function makeUi(idx,A,plan){const w=document.createElement("div");w.className="grid";w.style.cssText="display:block;width:250px;perspective:1500px";w.innerHTML=A.ui.html[idx];
   if(plan&&plan.vals)applySlots(w,extractSlots(A.ui.names[idx],A.ui.html[idx]),plan.vals);const it=makeItem(A.ui.css,w);it.local=true;return it}
