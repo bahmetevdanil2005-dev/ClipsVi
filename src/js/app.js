@@ -8,6 +8,7 @@ import * as news from './views/news.js';
 import * as settings from './views/settings.js';
 
 const views = { projects, library, create, news, settings };
+const viewTitles = { projects: 'Проекты', create: 'Создать видео', library: 'Библиотека', news: 'Новости', settings: 'Настройки' };
 let activeView = 'projects';
 let navigating = false;
 
@@ -16,6 +17,9 @@ const contentRoot = document.getElementById('app-content');
 const islandRoot = document.getElementById('app-island');
 
 headerRoot.append(renderHeader());
+const sectionTitle = headerRoot.querySelector('[data-header-title]');
+function updateHeaderTitle(view) { if (sectionTitle) sectionTitle.textContent = viewTitles[view] || ''; }
+updateHeaderTitle(activeView);
 
 function paintIsland() {
   const buttons = islandRoot.querySelectorAll('.island-button');
@@ -53,6 +57,7 @@ function navigateTo(nextView) {
     try {
       const next = views[nextView].render();
       activeView = nextView;
+      updateHeaderTitle(activeView);
       next.classList.add('is-entering');
       contentRoot.replaceChildren(next);
       refreshIcons(contentRoot);
