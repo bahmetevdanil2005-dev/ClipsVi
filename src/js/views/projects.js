@@ -3,7 +3,6 @@ import { listProjects, deleteProject, saveDraft } from '../project-store.js';
 export function render() {
  const section=document.createElement('section');section.className='view projects-view';
  section.innerHTML=`
-  <h1 class="view-title">Проекты</h1>
   <div class="projects-list" data-projects><div class="placeholder-panel"><div><div class="placeholder-mark">${icon('projects')}</div><h2 class="placeholder-title">Загружаю проекты…</h2></div></div></div>`;
  const list=section.querySelector('[data-projects]');
  const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
