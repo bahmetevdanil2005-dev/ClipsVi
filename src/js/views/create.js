@@ -422,7 +422,7 @@ export function render(){
    const scene=scenes[index]||{},words=scene.subtitle?.words||[];
    const accents=(scene.subtitle?.keywords||[]).map(i=>words[i]).filter(Boolean);
    let el;
-   if(scene.visualType==="ui"||scene.visualType==="infographic")el={name:scene.libraryName,slots:[],html:scene.libraryHtml||undefined};
+   if(scene.visualType==="ui")el={kind:"ui",name:scene.libraryName,slots:[],html:scene.libraryHtml||undefined};else if(scene.visualType==="infographic")el={kind:"infographic",name:scene.libraryName,slots:[],html:scene.libraryHtml||undefined};
    else if(scene.visualType==="icon")el={kind:"icon",player:scene._iconPlayer};
    else el={kind:"none"};
    return{...segment,el,backgroundIndex:Number(scene.bg)||14,subtitlePreset:scene.subtitle?.preset,subtitleAccent:scene.subtitle?.accent,accents,
@@ -762,8 +762,8 @@ export function render(){
     if(!window.ClipViStage?.mount)throw Error("Не загрузился движок ClipVi 0.4. Обнови страницу.");
     const stageSegments=result.segments.map((segment,index)=>{
       const scene=scenes[index]||{};
-      const el=(scene.visualType==="ui"||scene.visualType==="infographic")
-        ?{name:scene.libraryName,slots:[],html:scene.libraryHtml||undefined}
+      const el=scene.visualType==="ui"?{kind:"ui",name:scene.libraryName,slots:[],html:scene.libraryHtml||undefined}
+        :scene.visualType==="infographic"?{kind:"infographic",name:scene.libraryName,slots:[],html:scene.libraryHtml||undefined}
         :scene.visualType==="icon"?{kind:"icon",player:scene._iconPlayer}
         :scene.logoSrc?{kind:"none"}
         :null;
