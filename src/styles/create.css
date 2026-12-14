@@ -1139,3 +1139,5 @@
   max-height:none!important;
   border:0!important;
 }
+
+.scene-row-top{display:flex;align-items:center;gap:12px}.scene-row-icon-preview{display:block;width:42px;height:42px;flex:0 0 42px;object-fit:contain;pointer-events:none}
