@@ -492,14 +492,6 @@ export function render(){
   $("[data-count]").textContent=result.segments.length+" реплик";
   $("[data-segments]").innerHTML=result.segments.map((seg,i)=>'<article class="scene-row'+(i===expandedScene?' is-open':'')+'" data-scene-row="'+i+'"><div class="scene-row-top"><button type="button" class="scene-toggle" data-scene-toggle="'+i+'" aria-expanded="'+(i===expandedScene)+'"><span>СЦЕНА '+String(i+1).padStart(2,"0")+'</span><span class="scene-toggle-icon">'+(i===expandedScene?'−':'+')+'</span></button></div><div class="scene-row-content" '+(i===expandedScene?'':'hidden')+'><textarea data-edit-text="'+i+'" aria-label="Текст реплики '+(i+1)+'">'+esc(seg.text)+'</textarea><small>Ключевые слова заключай в [квадратные скобки]</small><div class="scene-asset-actions">'+[['background','image','Фон'],['subtitle','captions','Субтитры'],['accent','palette','Акцент'],['ui','panels-top-left','UI'],['infographic','chart-no-axes-column','Инфографика'],['icon','shapes','Иконка'],['logo','badge-check','Логотип']].map(([k,icon,label])=>'<button type="button" data-pick="'+k+'" data-scene="'+i+'" title="'+label+'" aria-label="'+label+'"><i data-lucide="'+icon+'" aria-hidden="true"></i></button>').join("")+'</div></div></article>').join("");
   window.lucide?.createIcons?.();
-  scenes.forEach((scene,index)=>{
-   if(!scene.logoSrc)return;
-   const content=$("[data-segments]").querySelector(`[data-scene-row="${index}"] .scene-row-content`);if(!content)return;
-   const wrap=document.createElement("div");wrap.className="scene-row-logo-preview";
-   const image=document.createElement("img");image.alt=scene.logoName||"Логотип";image.src=scene.logoSrc;wrap.appendChild(image);
-   content.insertBefore(wrap,content.querySelector(".scene-asset-actions"));
-  });
-
   $("[data-segments]").querySelectorAll("[data-scene-toggle]").forEach(button=>button.addEventListener("click",()=>{
    const controls=$(".create-controls"),script=$(".create-script");
    const controlsBefore=controls?.getBoundingClientRect(),scriptBefore=script?.getBoundingClientRect();
@@ -623,14 +615,14 @@ export function render(){
     add(node);
    });
   }else if(editorTab==="logo"){
-   const frame=await logoReady;await new Promise(resolve=>setTimeout(resolve,350));const doc=frame?.contentDocument;const cards=[...(doc?.querySelectorAll(".brand-logo-card")||[])];
+   const frame=await logoReady,doc=frame?.contentDocument,logoApi=frame?.contentWindow?.clipviLogoSources;
+   await new Promise(resolve=>setTimeout(resolve,250));
+   const cards=[...(doc?.querySelectorAll(".brand-logo-card")||[])];
    let activeLogoCard=null;
    cards.forEach((card,i)=>{
-    const label=card.querySelector(".brand-logo-name")?.textContent?.trim()||card.querySelector("img")?.alt||"Логотип "+(i+1);
-    const img=card.querySelector("img"),apiSources=window.clipviLogoSources;
-    const initial=img?.currentSrc||img?.src||"";
+    const label=card.querySelector(".brand-logo-name")?.textContent?.trim()||card.querySelector(".brand-logo-name-input")?.value?.trim()||card.querySelector("img")?.alt||"Логотип "+(i+1);
     const preview=document.createElement("span");preview.className="scene-logo-card-art";
-    const tile=assetCard(label,"logo",i,preview,{src:initial,html:card.outerHTML});add(tile);
+    const tile=assetCard(label,"logo",i,preview,{src:"",html:card.outerHTML});add(tile);
     tile.addEventListener("click",async()=>{
      if(activeLogoCard&&activeLogoCard!==tile){
       activeLogoCard.querySelector(".scene-logo-card-art")?.replaceChildren();
@@ -639,14 +631,20 @@ export function render(){
      if(activeLogoCard===tile){
       preview.replaceChildren();tile.classList.remove("is-logo-playing");activeLogoCard=null;return;
      }
-     let candidates=initial?[initial]:[];
-     try{if(apiSources){const result=await apiSources(label);if(result?.user)candidates=[result.user,...candidates];else if(result?.urls)candidates=[...result.urls,...candidates];}}catch(error){console.warn("Logo source lookup failed",label,error);}
+     let candidates=[];
+     try{
+      const result=await logoApi?.(label);
+      if(result?.user)candidates=[result.user];
+      else if(Array.isArray(result?.urls))candidates=result.urls;
+     }catch(error){console.warn("Logo library lookup failed",label,error);}
      const image=document.createElement("img");image.alt=label;image.loading="eager";image.decoding="async";
-     const trySource=index=>{
-      if(index>=candidates.length){preview.textContent=label;preview.classList.add("is-logo-fallback");return;}
-      image.onerror=()=>trySource(index+1);image.onload=()=>{tile.dataset.logoResolvedSrc=image.src;};image.src=candidates[index];
+     const loadAt=index=>{
+      if(index>=candidates.length){preview.replaceChildren();tile.classList.add("is-logo-error");return;}
+      image.onload=()=>{tile.dataset.logoResolvedSrc=image.currentSrc||image.src;};
+      image.onerror=()=>loadAt(index+1);
+      image.src=candidates[index];
      };
-     preview.replaceChildren(image);trySource(0);
+     preview.replaceChildren(image);loadAt(0);
      tile.classList.add("is-logo-playing");activeLogoCard=tile;
     });
    });
@@ -791,7 +789,7 @@ export function render(){
  editorDialog.addEventListener("transitionend",event=>{if(event.target===editorDialog&&event.propertyName==="opacity"&&!editorModal.classList.contains("is-open"))editorModal.hidden=true;});
  $("[data-editor]").querySelectorAll("[data-editor-close]").forEach(b=>b.addEventListener("click",closeSceneEditor));
 
- $("[data-editor-apply]").addEventListener("click",async()=>{if(!editorChoice||editingScene<0)return;const scene=scenes[editingScene],choice=editorChoice;if(choice.kind==="background")scene.bg=choice.value;if(choice.kind==="subtitle")scene.subtitle.preset=choice.value;if(choice.kind==="accent")scene.subtitle.accent=choice.value;if(choice.kind==="infographic"){const lib=window.__clipsviVisualLibrary,t=lib?.templates?.[choice.value];if(t){scene.libraryImage=null;scene.libraryName=t.name;scene.libraryTemplate=t.name;scene.libraryHtml=t.html;scene.visualType="infographic";scene.logoSrc=null;scene.iconId=null;scene.iconSrc=null;}}if(choice.kind==="ui"){const doc=assetFrames.ui?.contentDocument;const styles=[...(doc?.querySelectorAll("style")||[])].map(n=>n.textContent).join("\n");scene.libraryImage=null;scene.libraryHtml=choice.html;scene.libraryName=choice.label;scene.visualType="ui";scene.logoSrc=null;scene.iconId=null;scene.iconSrc=null;}if(choice.kind==="logo"){const selectedCard=$("[data-editor-grid] .is-picked");const resolved=selectedCard?.dataset.logoResolvedSrc;scene.visualType="logo";scene.libraryName="";scene.libraryHtml=null;scene.iconId=null;scene.iconSrc=null;scene.logoSrc=resolved||choice.src;scene.logoName=choice.label;scene._editorLogoImage=null;scene._logoImage=null;}if(choice.kind==="icon"){scene.visualType="icon";scene.libraryName="";scene.libraryHtml=null;scene.logoSrc=null;scene.iconId=choice.value;scene.iconSrc=choice.src;scene.iconName=choice.label;scene._iconPlayer=choice.player||await createIconPlayer(choice.src);}if(scene._renderStage){scene._renderStage.remove();scene._renderStage=null;scene._renderCanvas=null;scene._renderedAt=0;scene._active=false;}closeSceneEditor();renderSegments();await mountLivePreview();drawAt(position);say("Оригинальный элемент библиотеки назначен сцене.");persistDraft();});
+ $("[data-editor-apply]").addEventListener("click",async()=>{if(!editorChoice||editingScene<0)return;const scene=scenes[editingScene],choice=editorChoice;if(choice.kind==="background")scene.bg=choice.value;if(choice.kind==="subtitle")scene.subtitle.preset=choice.value;if(choice.kind==="accent")scene.subtitle.accent=choice.value;if(choice.kind==="infographic"){const lib=window.__clipsviVisualLibrary,t=lib?.templates?.[choice.value];if(t){scene.libraryImage=null;scene.libraryName=t.name;scene.libraryTemplate=t.name;scene.libraryHtml=t.html;scene.visualType="infographic";scene.logoSrc=null;scene.iconId=null;scene.iconSrc=null;}}if(choice.kind==="ui"){const doc=assetFrames.ui?.contentDocument;const styles=[...(doc?.querySelectorAll("style")||[])].map(n=>n.textContent).join("\n");scene.libraryImage=null;scene.libraryHtml=choice.html;scene.libraryName=choice.label;scene.visualType="ui";scene.logoSrc=null;scene.iconId=null;scene.iconSrc=null;}if(choice.kind==="logo"){const selectedCard=$("[data-editor-grid] .is-picked");const resolved=selectedCard?.dataset.logoResolvedSrc;if(!resolved) {say("Не удалось загрузить логотип из библиотеки. Выбери другой вариант.",true);return;}scene.visualType="logo";scene.libraryName="";scene.libraryHtml=null;scene.iconId=null;scene.iconSrc=null;scene.logoSrc=resolved;scene.logoName=choice.label;scene._editorLogoImage=null;scene._logoImage=null;}if(choice.kind==="icon"){scene.visualType="icon";scene.libraryName="";scene.libraryHtml=null;scene.logoSrc=null;scene.iconId=choice.value;scene.iconSrc=choice.src;scene.iconName=choice.label;scene._iconPlayer=choice.player||await createIconPlayer(choice.src);}if(scene._renderStage){scene._renderStage.remove();scene._renderStage=null;scene._renderCanvas=null;scene._renderedAt=0;scene._active=false;}closeSceneEditor();renderSegments();await mountLivePreview();drawAt(position);say("Оригинальный элемент библиотеки назначен сцене.");persistDraft();});
  
  $("[data-script]").addEventListener("click",async()=>{const prompt=$("[data-prompt]").value.trim();if(!prompt)return say("Напиши тему видео.",true);const b=$("[data-script]");b.disabled=true;say("Загружаю библиотеку UI и инфографики…");try{const visualLibrary=await libraryReady,uiFrame=await uiReady;const uiDoc=uiFrame?.contentDocument;const uiStages=[...(uiDoc?.querySelectorAll(".stage")||[])];const infographicTemplates=visualLibrary.templates||[];if(!uiStages.length||!infographicTemplates.length)throw Error("Не удалось загрузить UI или инфографику из библиотеки. Проверь ui-reference.html и infographic-reference.html.");let r;try{r=await fetch(WORKER_URL+"/script",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,seconds:Number($("[data-seconds]").value),tone:$("[data-tone]").value})});}catch(networkError){throw Error("Не удалось связаться с сервером сценариев: "+(networkError.message||"сетевая ошибка"));}const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||"Ошибка Worker");const raw=d.segments??d.script?.segments??d.data?.segments??[];if(!Array.isArray(raw)||!raw.length)throw Error(d.error||"Worker вернул ответ без реплик.");const normalized=raw.map(s=>({text:s?.text??s?.content??"",accents:s?.accents||[]})).map(s=>({...s,text:cleanNarration(s.text)})).filter(s=>s.text);if(!normalized.length)throw Error("Сценарий пустой.");if(previewAudio){previewAudio.pause();previewAudio.currentTime=0;previewAudio=null;}if(audioUrl){URL.revokeObjectURL(audioUrl);audioUrl=null;}voiceBlob=null;result={title:d.title||prompt,segments:normalized};duration=Number($("[data-seconds]").value);scenes=buildScenes();let uiCount=0,infoCount=0;for(let i=0;i<scenes.length;i++){const scene=scenes[i];const added=selectKeywordLibraryAsset(scene,i,uiStages,infographicTemplates,visualLibrary,uiDoc);if(added==="ui")uiCount++;if(added==="infographic")infoCount++;makeSceneSubtitle(scene,i);}if(scenes.length>1&&(!uiCount||!infoCount)){for(let i=0;i<scenes.length;i++){if((i%2===0&&!uiCount)||(i%2===1&&!infoCount)){const scene=scenes[i];const type=selectKeywordLibraryAsset(scene,i,uiStages,infographicTemplates,visualLibrary,uiDoc,true);if(type==="ui")uiCount++;if(type==="infographic")infoCount++;}}}bgStates.clear();position=0;stop();renderSegments();$("[data-voice]").disabled=$("[data-video]").disabled=false;await prepareAutomaticVisuals();drawAt(0);say("Сценарий готов. В каждой сцене подобран готовый UI или инфографика из библиотеки.");persistDraft();}catch(e){say(e.message||"Ошибка сценария.",true);}finally{b.disabled=false;}});
  $("[data-voice]").addEventListener("click",async()=>{if(!result)return;const b=$("[data-voice]");b.disabled=true;stop();say("Генерирую озвучку…");try{const text=result.segments.map(s=>cleanNarration(s.text).replace(/\[([^\]]+)\]/g,"$1").replace(/\([^)]*\)/g,"").replace(/^\s*(?:озвучка|диктор|ведущий)\s*:\s*/i,"").trim()).filter(Boolean).join("\n");if(!text)throw Error("В сценарии нет текста для озвучки.");const r=await fetch(WORKER_URL+"/tts",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text,voice:$("[data-voice-select]").value})}),d=await r.json();if(!r.ok)throw Error(d.error||"Ошибка озвучки");voiceBlob=wav(d.audio);persistDraft();if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=URL.createObjectURL(voiceBlob);if(!previewAudio)previewAudio=new Audio();previewAudio.src=audioUrl;previewAudio.load();say("Озвучка готова. Анализирую паузы и длительность речи…");try{const timing=await alignWithAudioPauses(voiceBlob);await mountLivePreview();drawAt(0);say("Готово! Синхронизация построена по реальному аудио и паузам.");}catch(alignError){scenes.forEach(scene=>{delete scene.subtitle.timings;delete scene.subtitle.sceneStart;delete scene.subtitle.sceneEnd;});await mountLivePreview();say("Озвучка готова, но не удалось разобрать тайминг: "+alignError.message,true);}persistDraft();}catch(e){say(e.message||"Ошибка озвучки.",true);}finally{b.disabled=false;}});
