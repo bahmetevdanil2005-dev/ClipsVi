@@ -851,14 +851,17 @@ export function render(){
   const iconWords=/иконк|значок|символ|лупа|поиск|уведомлен|колокольчик|сердце|лайк|галочк|камера|музык|таймер|часы/i;
   for(let i=0;i<scenes.length;i++){
    const scene=scenes[i],raw=String(scene.text||""),query=semanticQuery(raw),aiVisual=scene.aiVisual||{};
-   if(aiVisual.kind==="infographic"&&aiVisual.name){const lib=await loadInfographicLibrary(),template=(lib.templates||[]).find(item=>item.name===String(aiVisual.name).split(" — ")[0].trim());if(template&&!usedAutomaticAssets.has("infographic:"+template.name.toLowerCase())){scene.aiVisualName=template.name;scene.aiVisualSlots=Array.isArray(aiVisual.slots)?aiVisual.slots:[];const html=applyLibrarySlots(template.html,scene.aiVisualSlots);scene.libraryImage=null;scene.libraryHtml=html;scene.libraryName=template.name;scene.libraryTemplate=template.name;scene.visualType="infographic";scene.iconId=null;scene.iconSrc=null;scene.logoSrc=null;usedAutomaticAssets.add("infographic:"+template.name.toLowerCase());continue;}}
-   const brandMention=Object.keys(brandAliases).some(name=>explicitBrandMatch(raw,name,name));
+   if(aiVisual.kind==="infographic"&&aiVisual.name&&Array.isArray(aiVisual.slots)&&aiVisual.slots.some(value=>String(value||"").trim())){const lib=await loadInfographicLibrary(),template=(lib.templates||[]).find(item=>item.name===String(aiVisual.name).split(" — ")[0].trim());if(template&&!usedAutomaticAssets.has("infographic:"+template.name.toLowerCase())){scene.aiVisualName=template.name;scene.aiVisualSlots=aiVisual.slots;const html=applyLibrarySlots(template.html,scene.aiVisualSlots);scene.libraryImage=null;scene.libraryHtml=html;scene.libraryName=template.name;scene.libraryTemplate=template.name;scene.visualType="infographic";scene.iconId=null;scene.iconSrc=null;scene.logoSrc=null;usedAutomaticAssets.add("infographic:"+template.name.toLowerCase());continue;}}
+   const requestedBrand=scene.aiBrands?.find(x=>x?.name)?.name||((aiVisual.kind==="logo"&&aiVisual.name)?aiVisual.name:"");
+   const brandMention=!!requestedBrand||Object.keys(brandAliases).some(name=>explicitBrandMatch(raw,name,name));
    if(brandMention){
     const frame=await loadLogoLibrary(),cards=await waitForLibraryCards(frame,".brand-logo-card");
-    const brand=cards.map(card=>({card,label:(card.dataset.brand||card.querySelector(".brand-logo-name")?.textContent||"").trim(),slug:(card.dataset.brand||card.querySelector(".brand-logo-name")?.textContent||"").trim().toLowerCase()})).filter(x=>x.label&&explicitBrandMatch(raw,x.label,x.slug)).sort((a,b)=>b.label.length-a.label.length)[0];
+    const brand=cards.map(card=>({card,label:(card.dataset.brand||card.querySelector(".brand-logo-name")?.textContent||"").trim(),slug:(card.dataset.brand||card.querySelector(".brand-logo-name")?.textContent||"").trim().toLowerCase()})).filter(x=>x.label&&(requestedBrand?x.label.toLowerCase()===String(requestedBrand).toLowerCase()||explicitBrandMatch(String(requestedBrand),x.label,x.slug):explicitBrandMatch(raw,x.label,x.slug))).sort((a,b)=>b.label.length-a.label.length)[0];
     if(brand&&!usedAutomaticAssets.has("logo:"+brand.slug)){
-     let sources=[];try{const resolved=await frame.contentWindow?.clipviLogoSources?.(brand.label);if(resolved?.user)sources=[resolved.user];if(Array.isArray(resolved?.urls))sources.push(...resolved.urls);}catch(error){console.warn("Logo source lookup failed",brand.label,error);}
-     const source=[...new Set(sources.filter(Boolean))][0]||brand.card.querySelector("img")?.currentSrc||brand.card.querySelector("img")?.src||"";
+     let sources=[];try{const resolved=await frame.contentWindow?.clipviLogoSources?.(brand.label);if(resolved?.user)sources.push(resolved.user);if(Array.isArray(resolved?.urls))sources.push(...resolved.urls);}catch(error){console.warn("Logo source lookup failed",brand.label,error);}
+     const cardImage=brand.card.querySelector("img");if(cardImage?.currentSrc)sources.push(cardImage.currentSrc);if(cardImage?.src)sources.push(cardImage.src);
+     let source="";
+     for(const candidate of [...new Set(sources.filter(Boolean))]){try{const probe=new Image();probe.crossOrigin="anonymous";probe.src=candidate;await Promise.race([probe.decode(),new Promise((_,reject)=>setTimeout(()=>reject(Error("logo timeout")),4500))]);if(probe.naturalWidth>0){source=candidate;break;}}catch(_){}}
      if(source){scene.logoSrc=source;scene.logoName=brand.label;scene.visualType="logo";scene.libraryHtml=null;scene.libraryImage=null;scene.iconSrc=null;scene.iconId=null;usedAutomaticAssets.add("logo:"+brand.slug);continue;}
     }
    }
@@ -872,9 +875,7 @@ export function render(){
     const candidates=stages.map(stage=>{const label=(stage.querySelector(".label")?.textContent||"").trim(),description=(stage.innerText||"").replace(label," ").replace(/\s+/g," ").slice(0,500);return {stage,label,key:"ui:"+label.toLowerCase(),score:semanticScore(query,label+" "+libraryAliases(label)+" "+description)};}).filter(x=>x.label&&!usedAutomaticAssets.has(x.key)).sort((a,b)=>b.score-a.score);
     const match=candidates[0];if(match&&match.score>=1.5){scene.libraryHtml=match.stage.outerHTML;scene.libraryName=match.label;scene.visualType="ui";scene.libraryImage=null;scene.iconId=null;scene.iconSrc=null;scene.logoSrc=null;usedAutomaticAssets.add(match.key);continue;}
    }else{
-    const lib=await loadInfographicLibrary(),templates=lib.templates||[];
-    const candidates=templates.map(item=>{const label=item.name||"",description=String(item.html||"").replace(/<[^>]*>/g," ").replace(/\s+/g," ").slice(0,700);return {item,label,key:"infographic:"+label.toLowerCase(),score:semanticScore(query,label+" "+libraryAliases(label)+" "+description)};}).filter(x=>x.label&&!usedAutomaticAssets.has(x.key)).sort((a,b)=>b.score-a.score);
-    const match=candidates[0];if(match&&match.score>=1.5){scene.libraryName=match.item.name;scene.libraryTemplate=match.item.name;scene.libraryImage=null;scene.libraryHtml=match.item.html;scene.visualType="infographic";scene.iconId=null;scene.iconSrc=null;scene.logoSrc=null;usedAutomaticAssets.add(match.key);}
+    // Не используем шаблон с демонстрационным текстом без заполненных AI-слотов.
    }
   }
   await mountLivePreview();drawAt(position);
