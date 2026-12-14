@@ -620,21 +620,27 @@ export function render(){
    cards.forEach((card,i)=>{const label=card.querySelector(".brand-logo-name")?.textContent?.trim()||card.querySelector("img")?.alt||"Логотип "+(i+1);const img=card.querySelector("img");let preview=null;if(img?.src){preview=document.createElement("img");preview.src=img.src;}else{preview=document.createElement("span");preview.textContent=card.querySelector(".brand-logo-fallback")?.textContent||label.slice(0,2);}add(assetCard(label,"logo",i,preview,{src:img?.src||"",html:card.outerHTML}));});
   }else if(editorTab==="icon"){
    if(!iconCatalog.length){try{const r=await fetch("https://generativeicons.com/catalog.json");const d=await r.json();iconCatalog=d.icons||[];}catch(e){grid.innerHTML='<p class="scene-editor-empty">Каталог иконок не загрузился.</p>';return;}}
-   const iconObserver=typeof IntersectionObserver!=="undefined"?new IntersectionObserver(entries=>entries.forEach(entry=>{
-    if(!entry.isIntersecting)return;
-    const art=entry.target;iconObserver.unobserve(art);
-    const player=document.createElement("dotlottie-wc");player.className="scene-icon-card-player";
-    player.setAttribute("src",art.dataset.iconSrc);player.setAttribute("autoplay","");player.setAttribute("loop","");player.setAttribute("mode","forward");player.setAttribute("speed","1");
-    player.addEventListener("loadError",()=>art.classList.add("is-icon-error"),{once:true});
-    art.appendChild(player);
-   }),{root:$("[data-editor-grid]").parentElement,rootMargin:"180px",threshold:.05}):null;
+   let activeIconCard=null;
    iconCatalog.forEach(icon=>{
     const src="https://generativeicons.com/assets/"+icon.id+".lottie";
-    const preview=document.createElement("span");preview.className="scene-icon-card-art";preview.dataset.iconSrc=src;
+    const preview=document.createElement("span");preview.className="scene-icon-card-art";
     const card=assetCard(icon.label||icon.name||icon.id,"icon",icon.id,preview,{src});
-    add(card);if(iconObserver)iconObserver.observe(preview);else{
-     const player=document.createElement("dotlottie-wc");player.className="scene-icon-card-player";player.setAttribute("src",src);player.setAttribute("autoplay","");player.setAttribute("loop","");preview.appendChild(player);
-    }
+    add(card);
+    card.addEventListener("click",()=>{
+     if(activeIconCard&&activeIconCard!==card){
+      const oldPlayer=activeIconCard.querySelector(".scene-icon-card-player");
+      if(oldPlayer){try{oldPlayer.dotLottie?.pause?.();}catch(_){}oldPlayer.remove();}
+      activeIconCard.classList.remove("is-icon-playing");
+     }
+     if(activeIconCard===card){
+      const oldPlayer=preview.querySelector(".scene-icon-card-player");
+      if(oldPlayer){try{oldPlayer.dotLottie?.pause?.();}catch(_){}oldPlayer.remove();card.classList.remove("is-icon-playing");activeIconCard=null;return;}
+     }
+     const player=document.createElement("dotlottie-wc");player.className="scene-icon-card-player";
+     player.setAttribute("src",src);player.setAttribute("autoplay","");player.setAttribute("loop","");player.setAttribute("mode","forward");player.setAttribute("speed","1");
+     player.addEventListener("loadError",()=>preview.classList.add("is-icon-error"),{once:true});
+     preview.replaceChildren(player);card.classList.add("is-icon-playing");activeIconCard=card;
+    });
    });
   }
   if(!grid.children.length)grid.innerHTML='<p class="scene-editor-empty">В этой категории пока нет элементов.</p>';
