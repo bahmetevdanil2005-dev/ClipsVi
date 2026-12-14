@@ -248,10 +248,35 @@ function makeIcon(name,redraw){
 }
 function makeCanvasIcon(player){
   const d=document.createElement("div");d.className="ic";
-  const c=document.createElement("canvas");c.width=230;c.height=230;c.style.cssText="display:block;width:200px;height:200px";
-  d.appendChild(c);
-  const it=makeItem(".ic{width:230px;height:230px;display:grid;place-items:center}.ic canvas{width:200px;height:200px;display:block}",d);it.local=true;
-  it.paint=()=>{const source=player?.shadowRoot?.querySelector("canvas")||player?.dotLottie?.canvas;if(!source||!source.width||!source.height)return;const x=c.getContext("2d");x.clearRect(0,0,c.width,c.height);x.drawImage(source,0,0,c.width,c.height);};
+  const c=document.createElement("canvas");c.width=230;c.height=230;
+  const x=c.getContext("2d",{willReadFrequently:true});
+  const img=document.createElement("img");img.alt="";img.draggable=false;
+  img.style.cssText="display:block;width:200px;height:200px;object-fit:contain";
+  d.appendChild(img);
+  const it=makeItem(".ic{width:230px;height:230px;display:grid;place-items:center}.ic img{width:200px;height:200px;display:block;object-fit:contain}",d);it.local=true;
+  let lastFrame="";
+  it.paint=()=>{
+    const source=player?.shadowRoot?.querySelector("canvas")||player?.dotLottie?.canvas;
+    if(!source||!source.width||!source.height)return;
+    try{
+      x.clearRect(0,0,c.width,c.height);x.drawImage(source,0,0,c.width,c.height);
+      const frame=x.getImageData(0,0,c.width,c.height),px=frame.data;
+      for(let i=0;i<px.length;i+=4){
+        const r=px[i],g=px[i+1],b=px[i+2],a=px[i+3];
+        if(!a)continue;
+        if(g>r*1.12&&g>b*1.05&&g-r>12){
+          const lum=(r+g+b)/3,shade=Math.max(.48,Math.min(1.12,lum/150));
+          px[i]=Math.round(10*shade);px[i+1]=Math.round(29*shade);px[i+2]=Math.round(59*shade);
+        }
+      }
+      x.putImageData(frame,0,0);
+      const frameUrl=c.toDataURL("image/png");
+      if(frameUrl!==lastFrame){img.src=frameUrl;lastFrame=frameUrl;}
+    }catch(error){
+      // If the source canvas is not readable, retain the original frame rather than breaking export.
+      try{img.src=source.toDataURL("image/png");}catch(_){}
+    }
+  };
   return it;
 }
 function logoTile(name,size,redraw,source){
