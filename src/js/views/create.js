@@ -615,37 +615,28 @@ export function render(){
     add(node);
    });
   }else if(editorTab==="logo"){
-   const frame=await logoReady,doc=frame?.contentDocument,logoApi=frame?.contentWindow?.clipviLogoSources;
+   const frame=await logoReady,doc=frame?.contentDocument;
    await new Promise(resolve=>setTimeout(resolve,250));
    const cards=[...(doc?.querySelectorAll(".brand-logo-card")||[])];
-   let activeLogoCard=null;
    cards.forEach((card,i)=>{
     const label=card.querySelector(".brand-logo-name")?.textContent?.trim()||card.querySelector(".brand-logo-name-input")?.value?.trim()||card.querySelector("img")?.alt||"Логотип "+(i+1);
+    const original=card.querySelector("img");
+    const src=original?.currentSrc||original?.src||"";
     const preview=document.createElement("span");preview.className="scene-logo-card-art";
-    const tile=assetCard(label,"logo",i,preview,{src:"",html:card.outerHTML});add(tile);
-    tile.addEventListener("click",async()=>{
-     if(activeLogoCard&&activeLogoCard!==tile){
-      activeLogoCard.querySelector(".scene-logo-card-art")?.replaceChildren();
-      activeLogoCard.classList.remove("is-logo-playing");
-     }
-     if(activeLogoCard===tile){
-      preview.replaceChildren();tile.classList.remove("is-logo-playing");activeLogoCard=null;return;
-     }
-     let candidates=[];
-     try{
-      const result=await logoApi?.(label);
-      if(result?.user)candidates=[result.user];
-      else if(Array.isArray(result?.urls))candidates=result.urls;
-     }catch(error){console.warn("Logo library lookup failed",label,error);}
-     const image=document.createElement("img");image.alt=label;image.loading="eager";image.decoding="async";
-     const loadAt=index=>{
-      if(index>=candidates.length){preview.replaceChildren();tile.classList.add("is-logo-error");return;}
-      image.onload=()=>{tile.dataset.logoResolvedSrc=image.currentSrc||image.src;};
-      image.onerror=()=>loadAt(index+1);
-      image.src=candidates[index];
-     };
-     preview.replaceChildren(image);loadAt(0);
-     tile.classList.add("is-logo-playing");activeLogoCard=tile;
+    if(src){
+     const image=document.createElement("img");image.alt=label;image.loading="lazy";image.decoding="async";image.src=src;preview.appendChild(image);
+    }else{
+     const fallback=card.querySelector(".brand-logo-fallback")?.textContent?.trim()||"";
+     if(fallback){const mark=document.createElement("span");mark.textContent=fallback;preview.appendChild(mark);}
+    }
+    const tile=assetCard(label,"logo",i,preview,{src,html:card.outerHTML});add(tile);
+    tile.addEventListener("click",()=>{
+     if(!src){say("У этого логотипа нет загруженного изображения.",true);return;}
+     grid.querySelectorAll(".is-picked").forEach(n=>n.classList.remove("is-picked"));
+     tile.classList.add("is-picked");
+     editorChoice={kind:"logo",value:i,src,label};
+     $("[data-editor-status]").textContent="Выбрано: "+label;
+     drawEditorPreview();
     });
    });
   }else if(editorTab==="icon"){
