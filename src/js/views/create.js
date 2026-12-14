@@ -58,14 +58,14 @@ export function render(){
  function draftSnapshot(){return {title:result?.title||"",prompt:$("[data-prompt]").value,seconds:Number($("[data-seconds]").value),format:$("[data-format]").value,tone:$("[data-tone]").value,voice:$("[data-voice-select]").value,duration,segments:result?.segments||null,voiceBlob,scenes:scenes.map(scene=>({bg:scene.bg,preset:scene.subtitle?.preset,accent:scene.subtitle?.accent,logoSrc:scene.logoSrc,logoName:scene.logoName,iconId:scene.iconId,iconSrc:scene.iconSrc,iconName:scene.iconName,libraryName:scene.libraryName,libraryHtml:scene.libraryHtml,visualType:scene.visualType,aiVisualType:scene.aiVisualType,visualKeyword:scene.visualKeyword}))};}
  let saveTimer=0;
  function persistDraft(){if(restoring)return;clearTimeout(saveTimer);saveTimer=setTimeout(()=>saveDraft(draftSnapshot()).catch(e=>console.warn("Draft save failed",e)),180);}
- async function restoreDraft(){try{const draft=await loadDraft();if(!draft)return;restoring=true;editingProjectId=draft.projectId||null;editingProjectCreatedAt=draft.projectCreatedAt||null;$("[data-prompt]").value=draft.prompt||"";$("[data-seconds]").value=String(draft.seconds||30);$("[data-format]").value=draft.format||"9:16";$("[data-tone]").value=draft.tone||"Живой и уверенный";$("[data-voice-select]").value=draft.voice||"Kore";root.querySelectorAll(".create-label select").forEach(select=>select.dispatchEvent(new Event("change")));if(draft.segments?.length){result={title:draft.title||draft.prompt||"Мой проект",segments:draft.segments.map(x=>({text:x.text}))};duration=Number(draft.duration||draft.seconds||30);const lib=await libraryReady;scenes=buildScenes();for(let i=0;i<scenes.length;i++){const scene=scenes[i],saved=draft.scenes?.[i]||{};Object.assign(scene,{bg:saved.bg??scene.bg,logoSrc:saved.logoSrc||null,logoName:saved.logoName||"",iconId:saved.iconId||null,iconSrc:saved.iconSrc||null,iconName:saved.iconName||"",libraryName:saved.libraryName||"",libraryTemplate:saved.libraryTemplate||saved.libraryName||null,visualType:saved.visualType||"",aiVisualType:saved.aiVisualType||"",visualKeyword:saved.visualKeyword||""});if(saved.libraryHtml){const frame=await uiReady,doc=frame?.contentDocument,styles=[...(doc?.querySelectorAll("style")||[])].map(n=>n.textContent).join("\\n");scene.libraryHtml=saved.libraryHtml;scene.libraryImage=null;}else if(saved.libraryName){const t=lib.templates.find(x=>x.name===saved.libraryName);if(t){scene.libraryImage=null;scene.libraryName=t.name;scene.libraryTemplate=t.name;if(saved.visualType==="infographic")scene.libraryHtml=saved.libraryHtml||t.html;}}makeSceneSubtitle(scene,i);scene.subtitle.preset=saved.preset||scene.subtitle.preset;scene.subtitle.accent=saved.accent||scene.subtitle.accent;if(scene.iconSrc){const player=document.createElement("dotlottie-wc");player.setAttribute("src",scene.iconSrc);player.setAttribute("autoplay","");player.setAttribute("loop","");player.style.cssText="position:fixed;left:-10000px;top:0;width:180px;height:180px";document.body.appendChild(player);scene._iconPlayer=player;}}voiceBlob=draft.voiceBlob||null;if(voiceBlob){if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=URL.createObjectURL(voiceBlob);}renderSegments();$("[data-voice]").disabled=$("[data-video]").disabled=false;await prepareAutomaticVisuals();drawAt(0);say("Черновик восстановлен. Продолжай с того же места.");}}catch(e){console.warn("Draft restore failed",e);}finally{restoring=false;}}
+ async function restoreDraft(){try{const draft=await loadDraft();if(!draft)return;restoring=true;editingProjectId=draft.projectId||null;editingProjectCreatedAt=draft.projectCreatedAt||null;$("[data-prompt]").value=draft.prompt||"";$("[data-seconds]").value=String(draft.seconds||30);$("[data-format]").value=draft.format||"9:16";$("[data-tone]").value=draft.tone||"Живой и уверенный";$("[data-voice-select]").value=draft.voice||"Kore";root.querySelectorAll(".create-label select").forEach(select=>select.dispatchEvent(new Event("change")));if(draft.segments?.length){result={title:draft.title||draft.prompt||"Мой проект",segments:draft.segments.map(x=>({text:x.text}))};duration=Number(draft.duration||draft.seconds||30);const lib=await loadInfographicLibrary();scenes=buildScenes();for(let i=0;i<scenes.length;i++){const scene=scenes[i],saved=draft.scenes?.[i]||{};Object.assign(scene,{bg:saved.bg??scene.bg,logoSrc:saved.logoSrc||null,logoName:saved.logoName||"",iconId:saved.iconId||null,iconSrc:saved.iconSrc||null,iconName:saved.iconName||"",libraryName:saved.libraryName||"",libraryTemplate:saved.libraryTemplate||saved.libraryName||null,visualType:saved.visualType||"",aiVisualType:saved.aiVisualType||"",visualKeyword:saved.visualKeyword||""});if(saved.libraryHtml){const frame=await loadUiLibrary(),doc=frame?.contentDocument,styles=[...(doc?.querySelectorAll("style")||[])].map(n=>n.textContent).join("\\n");scene.libraryHtml=saved.libraryHtml;scene.libraryImage=null;}else if(saved.libraryName){const t=lib.templates.find(x=>x.name===saved.libraryName);if(t){scene.libraryImage=null;scene.libraryName=t.name;scene.libraryTemplate=t.name;if(saved.visualType==="infographic")scene.libraryHtml=saved.libraryHtml||t.html;}}makeSceneSubtitle(scene,i);scene.subtitle.preset=saved.preset||scene.subtitle.preset;scene.subtitle.accent=saved.accent||scene.subtitle.accent;if(scene.iconSrc){const player=document.createElement("dotlottie-wc");player.setAttribute("src",scene.iconSrc);player.setAttribute("autoplay","");player.setAttribute("loop","");player.style.cssText="position:fixed;left:-10000px;top:0;width:180px;height:180px";document.body.appendChild(player);scene._iconPlayer=player;}}voiceBlob=draft.voiceBlob||null;if(voiceBlob){if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=URL.createObjectURL(voiceBlob);}renderSegments();$("[data-voice]").disabled=$("[data-video]").disabled=false;await prepareAutomaticVisuals();drawAt(0);say("Черновик восстановлен. Продолжай с того же места.");}}catch(e){console.warn("Draft restore failed",e);}finally{restoring=false;}}
 
 
- const libraryFrame=document.createElement("iframe");libraryFrame.setAttribute("aria-hidden","true");libraryFrame.tabIndex=-1;libraryFrame.style.cssText="position:fixed;left:-10000px;top:0;width:1200px;height:900px;opacity:0;pointer-events:none;border:0";libraryFrame.src=new URL("../../../infographic-reference.html",import.meta.url).href;document.body.appendChild(libraryFrame);
- const libraryReady=new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error("Не удалось загрузить библиотеку визуалов.")),12000);libraryFrame.addEventListener("load",()=>{clearTimeout(timer);const lib=libraryFrame.contentWindow?.clipviInfographicLibrary;if(!lib?.templates?.length){reject(Error("Библиотека визуалов не найдена."));return;}window.__clipsviVisualLibrary=lib;resolve(lib);},{once:true});});
+ let libraryFrame=null,libraryReady=null,uiReady=null,logoReady=null;
+ function loadInfographicLibrary(){if(libraryReady)return libraryReady;libraryFrame=document.createElement("iframe");libraryFrame.setAttribute("aria-hidden","true");libraryFrame.tabIndex=-1;libraryFrame.style.cssText="position:fixed;left:-10000px;top:0;width:1200px;height:900px;opacity:0;pointer-events:none;border:0";libraryFrame.src=new URL("../../../infographic-reference.html",import.meta.url).href;document.body.appendChild(libraryFrame);libraryReady=new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error("Не удалось загрузить библиотеку визуалов.")),12000);libraryFrame.addEventListener("load",()=>{clearTimeout(timer);const lib=libraryFrame.contentWindow?.clipviInfographicLibrary;if(!lib?.templates?.length){reject(Error("Библиотека визуалов не найдена."));return;}window.__clipsviVisualLibrary=lib;resolve(lib);},{once:true});});return libraryReady;}
  function addAssetFrame(key,url){const frame=document.createElement("iframe");frame.title=key;frame.tabIndex=-1;frame.style.cssText="position:fixed;left:-12000px;top:0;width:1200px;height:1200px;opacity:0;pointer-events:none;border:0";frame.src=new URL(url,import.meta.url).href;document.body.appendChild(frame);assetFrames[key]=frame;return new Promise(resolve=>{frame.addEventListener("load",()=>resolve(frame),{once:true});setTimeout(()=>resolve(frame),10000);});}
- const uiReady=addAssetFrame("ui","../../../ui-reference.html");
- const logoReady=addAssetFrame("logos","../../../logos-reference.html");
+ function loadUiLibrary(){return uiReady||(uiReady=addAssetFrame("ui","../../../ui-reference.html"));}
+ function loadLogoLibrary(){return logoReady||(logoReady=addAssetFrame("logos","../../../logos-reference.html"));}
  async function makeLibraryThumbnail(template,lib,index){
   if(!template||!lib||!window.html2canvas)return null;
   const frame=libraryFrame,doc=frame?.contentDocument;
@@ -254,14 +254,14 @@ export function render(){
   try{
    if(type==="infographic")return selectLibraryVisual(scene,index,lib);
    if(type==="ui"){
-    const frame=await uiReady,doc=frame?.contentDocument,stages=[...(doc?.querySelectorAll(".stage")||[])];
+    const frame=await loadUiLibrary(),doc=frame?.contentDocument,stages=[...(doc?.querySelectorAll(".stage")||[])];
     const stage=stages.find(x=>(x.querySelector(".label")?.textContent||"").trim()===name);
     if(!stage)return false;
     const styles=[...(doc.querySelectorAll("style")||[])].map(n=>n.textContent).join("\n");
     const cleanStage=stage.cloneNode(true);cleanStage.querySelector(".label")?.remove();scene.libraryHtml=cleanStage.outerHTML;scene.libraryImage=null;scene.libraryName=name;scene.visualType="ui";return true;
    }
    if(type==="logo"){
-    const frame=await logoReady,cards=await waitForLibraryCards(frame,".brand-logo-card"),chosen=scene.aiBrands?.[0]?.name||name;
+    const frame=await loadLogoLibrary(),cards=await waitForLibraryCards(frame,".brand-logo-card"),chosen=scene.aiBrands?.[0]?.name||name;
     const card=cards.find(x=>(x.querySelector(".brand-logo-name")?.textContent||"").trim().toLowerCase()===String(chosen).toLowerCase());
     const img=card?.querySelector("img");if(!img?.src)return false;
     scene.logoSrc=img.src;scene.logoName=chosen;scene.visualType="logo";return true;
@@ -599,7 +599,7 @@ export function render(){
   }else if(editorTab==="infographic"){
    const lib=window.__clipsviVisualLibrary;for(const [i,t] of (lib?.templates||[]).entries()){const img=await makeLibraryThumbnail(t,lib,i);if(img){img.style.cssText="display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;aspect-ratio:16/10";}const node=assetCard(t.name,"infographic",i,img,{previewCanvas:img,html:t.html});const thumb=node.querySelector(".scene-asset-thumb");thumb.style.cssText="display:block;position:relative;width:100%;height:100px;min-height:100px;max-height:100px;aspect-ratio:16/10;overflow:hidden;padding:5px;box-sizing:border-box";node.addEventListener("click",()=>{activeInfographicFrame?.remove();activeInfographicFrame=null;const frame=document.createElement("iframe");frame.title="Анимированный предпросмотр: "+t.name;frame.tabIndex=-1;frame.style.cssText="position:absolute;left:50%;top:50%;width:360px;height:225px;max-width:none;max-height:none;display:block;border:0;transform:translate(-50%,-50%) scale(.48);transform-origin:center center;pointer-events:none;background:transparent";frame.srcdoc=`<!doctype html><html><head><meta charset="utf-8"><style>${lib.css||""}</style><style>html,body{width:360px!important;height:225px!important;margin:0!important;padding:0!important;overflow:hidden!important;background:transparent!important}.stage{width:360px!important;height:225px!important;min-width:360px!important;aspect-ratio:16/10!important;overflow:hidden!important;margin:0!important;}</style></head><body><div class="stage"></div></body></html>`;thumb.replaceChildren();activeInfographicFrame=frame;frame.addEventListener("load",()=>{try{const stage=frame.contentDocument.querySelector(".stage");if(stage)lib.mount(stage,i);}catch(error){console.warn("Не удалось запустить анимацию инфографики в карточке",error);}}, {once:true});thumb.appendChild(frame);});add(node);}
   }else if(editorTab==="ui"){
-   const frame=await uiReady;const doc=frame?.contentDocument;const cards=[...(doc?.querySelectorAll(".stage")||[])];
+   const frame=await loadUiLibrary();const doc=frame?.contentDocument;const cards=[...(doc?.querySelectorAll(".stage")||[])];
    const styles=[...(doc?.querySelectorAll("style")||[])].map(n=>n.textContent).join("\n");
    cards.forEach((stage,i)=>{
     const label=stage.querySelector(".label")?.textContent?.trim()||"UI "+(i+1);
@@ -615,7 +615,7 @@ export function render(){
     add(node);
    });
   }else if(editorTab==="logo"){
-   const frame=await logoReady,doc=frame?.contentDocument,logoApi=frame?.contentWindow?.clipviLogoSources;
+   const frame=await loadLogoLibrary(),doc=frame?.contentDocument,logoApi=frame?.contentWindow?.clipviLogoSources;
    await new Promise(resolve=>setTimeout(resolve,250));
    const cards=[...(doc?.querySelectorAll(".brand-logo-card")||[])];
    cards.forEach((card,i)=>{
@@ -847,56 +847,38 @@ export function render(){
   return iconCatalog;
  }
  async function prepareAutomaticVisuals(){
-  const lib=await libraryReady,uiFrame=await uiReady,uiDoc=uiFrame?.contentDocument;
-  const uiStages=[...(uiDoc?.querySelectorAll(".stage")||[])],templates=lib.templates||[];
-  const logoFrame=await logoReady,logoCards=await waitForLibraryCards(logoFrame,".brand-logo-card");
-  const icons=await loadIconCatalog();
   usedAutomaticAssets.clear();
+  const iconWords=/иконк|значок|символ|лупа|поиск|уведомлен|колокольчик|сердце|лайк|галочк|камера|музык|таймер|часы/i;
   for(let i=0;i<scenes.length;i++){
    const scene=scenes[i],raw=String(scene.text||""),query=semanticQuery(raw);
-   const brand=logoCards.map(card=>({card,label:(card.dataset.brand||card.querySelector(".brand-logo-name")?.textContent||"").trim(),slug:(card.dataset.brand||card.querySelector(".brand-logo-name")?.textContent||"").trim().toLowerCase()})).filter(x=>x.label&&explicitBrandMatch(raw,x.label,x.slug)).sort((a,b)=>b.label.length-a.label.length)[0];
-   if(brand){
-    const key="logo:"+brand.slug;
-    if(!usedAutomaticAssets.has(key)){
-     let sources=[];try{const resolved=await logoFrame.contentWindow?.clipviLogoSources?.(brand.label);if(resolved?.user)sources=[resolved.user];if(Array.isArray(resolved?.urls))sources.push(...resolved.urls);}catch(error){console.warn("Logo source lookup failed",brand.label,error);}
+   const brandMention=Object.keys(brandAliases).some(name=>explicitBrandMatch(raw,name,name));
+   if(brandMention){
+    const frame=await loadLogoLibrary(),cards=await waitForLibraryCards(frame,".brand-logo-card");
+    const brand=cards.map(card=>({card,label:(card.dataset.brand||card.querySelector(".brand-logo-name")?.textContent||"").trim(),slug:(card.dataset.brand||card.querySelector(".brand-logo-name")?.textContent||"").trim().toLowerCase()})).filter(x=>x.label&&explicitBrandMatch(raw,x.label,x.slug)).sort((a,b)=>b.label.length-a.label.length)[0];
+    if(brand&&!usedAutomaticAssets.has("logo:"+brand.slug)){
+     let sources=[];try{const resolved=await frame.contentWindow?.clipviLogoSources?.(brand.label);if(resolved?.user)sources=[resolved.user];if(Array.isArray(resolved?.urls))sources.push(...resolved.urls);}catch(error){console.warn("Logo source lookup failed",brand.label,error);}
      const source=[...new Set(sources.filter(Boolean))][0]||brand.card.querySelector("img")?.currentSrc||brand.card.querySelector("img")?.src||"";
-     if(source){scene.logoSrc=source;scene.logoName=brand.label;scene.visualType="logo";scene.libraryHtml=null;scene.libraryImage=null;scene.iconSrc=null;scene.iconId=null;usedAutomaticAssets.add(key);continue;}
+     if(source){scene.logoSrc=source;scene.logoName=brand.label;scene.visualType="logo";scene.libraryHtml=null;scene.libraryImage=null;scene.iconSrc=null;scene.iconId=null;usedAutomaticAssets.add("logo:"+brand.slug);continue;}
     }
    }
-   const pool=[];
-   for(const stage of uiStages){
-    const label=(stage.querySelector(".label")?.textContent||"").trim();if(!label)continue;
-    const aliases=libraryAliases(label),description=(stage.innerText||"").replace(label," ").replace(/\s+/g," ").slice(0,500);
-    const key="ui:"+label.toLowerCase();if(usedAutomaticAssets.has(key))continue;
-    pool.push({type:"ui",item:stage,label,key,score:semanticScore(query,label+" "+aliases+" "+description)+(/приложен|интерфейс|экран|смартфон|телефон|кнопк|сайт|сервис|аккаунт|компьютер/i.test(raw)?3:0)});
+   if(iconWords.test(raw)){
+    const icons=await loadIconCatalog(),candidates=icons.map(icon=>({icon,label:[icon.label,icon.name,icon.id,icon.intent,...(icon.aliases||[]),icon.category].filter(Boolean).join(" "),key:"icon:"+icon.id})).filter(x=>!usedAutomaticAssets.has(x.key)).map(x=>({...x,score:semanticScore(query,x.label)})).sort((a,b)=>b.score-a.score);
+    const match=candidates[0];if(match&&match.score>=3){const icon=match.icon;scene.iconId=icon.id;scene.iconSrc="https://generativeicons.com/assets/"+icon.id+".lottie";scene.iconName=icon.label||icon.name||icon.id;scene.visualType="icon";try{scene._iconPlayer=await createIconPlayer(scene.iconSrc);usedAutomaticAssets.add(match.key);continue;}catch(error){console.warn("Не удалось загрузить иконку",icon.id,error);scene.iconId=null;scene.iconSrc=null;scene.visualType="";}}
    }
-   for(const template of templates){
-    const label=template.name||"";if(!label)continue;
-    const aliases=libraryAliases(label),description=String(template.html||"").replace(/<[^>]*>/g," ").replace(/\s+/g," ").slice(0,700);
-    const key="infographic:"+label.toLowerCase();if(usedAutomaticAssets.has(key))continue;
-    pool.push({type:"infographic",item:template,label,key,score:semanticScore(query,label+" "+aliases+" "+description)+(/процент|статист|данн|цифр|числ|рост|сравнен|график|показател|рейтинг|этап|шаг|процесс|год|время|рынок|компан|страна/i.test(raw)?3:0)});
-   }
-   for(const icon of icons){
-    const label=[icon.label,icon.name,icon.id,icon.intent,...(icon.aliases||[]),icon.category].filter(Boolean).join(" ");
-    const key="icon:"+icon.id;if(usedAutomaticAssets.has(key))continue;
-    pool.push({type:"icon",item:icon,label,key,score:semanticScore(query,label)+(/поиск|уведом|лайк|сердц|провер|готов|видео|музык|камера|звук|таймер|время/i.test(raw)?2:0)});
-   }
-   pool.sort((a,b)=>b.score-a.score);
-   const match=pool[0];if(!match||match.score<4.2)continue;
-   if(match.type==="ui"){
-    const label=(match.item.querySelector(".label")?.textContent||"").trim();
-    scene.libraryHtml=match.item.outerHTML;scene.libraryName=label;scene.visualType="ui";scene.libraryImage=null;scene.iconId=null;scene.iconSrc=null;scene.logoSrc=null;usedAutomaticAssets.add(match.key);
-   }else if(match.type==="infographic"){
-    scene.libraryName=match.item.name;scene.libraryTemplate=match.item.name;scene.libraryImage=null;scene.libraryHtml=match.item.html;scene.visualType="infographic";scene.iconId=null;scene.iconSrc=null;scene.logoSrc=null;usedAutomaticAssets.add(match.key);
-   }else if(match.type==="icon"){
-    const icon=match.item;scene.iconId=icon.id;scene.iconSrc="https://generativeicons.com/assets/"+icon.id+".lottie";scene.iconName=icon.label||icon.name||icon.id;scene.visualType="icon";
-    try{scene._iconPlayer=await createIconPlayer(scene.iconSrc);}catch(error){console.warn("Не удалось загрузить иконку",icon.id,error);scene.iconId=null;scene.iconSrc=null;scene.visualType="";continue;}
-    usedAutomaticAssets.add(match.key);
+   const kind=keywordCategory(raw,i);
+   if(kind==="ui"){
+    const frame=await loadUiLibrary(),doc=frame?.contentDocument,stages=[...(doc?.querySelectorAll(".stage")||[])];
+    const candidates=stages.map(stage=>{const label=(stage.querySelector(".label")?.textContent||"").trim(),description=(stage.innerText||"").replace(label," ").replace(/\s+/g," ").slice(0,500);return {stage,label,key:"ui:"+label.toLowerCase(),score:semanticScore(query,label+" "+libraryAliases(label)+" "+description)};}).filter(x=>x.label&&!usedAutomaticAssets.has(x.key)).sort((a,b)=>b.score-a.score);
+    const match=candidates[0];if(match&&match.score>=1.5){scene.libraryHtml=match.stage.outerHTML;scene.libraryName=match.label;scene.visualType="ui";scene.libraryImage=null;scene.iconId=null;scene.iconSrc=null;scene.logoSrc=null;usedAutomaticAssets.add(match.key);continue;}
+   }else{
+    const lib=await loadInfographicLibrary(),templates=lib.templates||[];
+    const candidates=templates.map(item=>{const label=item.name||"",description=String(item.html||"").replace(/<[^>]*>/g," ").replace(/\s+/g," ").slice(0,700);return {item,label,key:"infographic:"+label.toLowerCase(),score:semanticScore(query,label+" "+libraryAliases(label)+" "+description)};}).filter(x=>x.label&&!usedAutomaticAssets.has(x.key)).sort((a,b)=>b.score-a.score);
+    const match=candidates[0];if(match&&match.score>=1.5){scene.libraryName=match.item.name;scene.libraryTemplate=match.item.name;scene.libraryImage=null;scene.libraryHtml=match.item.html;scene.visualType="infographic";scene.iconId=null;scene.iconSrc=null;scene.logoSrc=null;usedAutomaticAssets.add(match.key);}
    }
   }
-  await mountLivePreview();
-  drawAt(position);
+  await mountLivePreview();drawAt(position);
  }
+
  $("[data-video]").addEventListener("click",async()=>{
   if(!result)return;
   const button=$("[data-video]"),status=$("[data-msg]");
