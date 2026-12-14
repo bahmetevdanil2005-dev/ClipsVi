@@ -617,7 +617,29 @@ export function render(){
    });
   }else if(editorTab==="logo"){
    const frame=await logoReady;await new Promise(resolve=>setTimeout(resolve,350));const doc=frame?.contentDocument;const cards=[...(doc?.querySelectorAll(".brand-logo-card")||[])];
-   cards.forEach((card,i)=>{const label=card.querySelector(".brand-logo-name")?.textContent?.trim()||card.querySelector("img")?.alt||"Логотип "+(i+1);const img=card.querySelector("img");let preview=null;if(img?.src){preview=document.createElement("img");preview.src=img.src;}else{preview=document.createElement("span");preview.textContent=card.querySelector(".brand-logo-fallback")?.textContent||label.slice(0,2);}add(assetCard(label,"logo",i,preview,{src:img?.src||"",html:card.outerHTML}));});
+   let activeLogoCard=null;
+   cards.forEach((card,i)=>{
+    const label=card.querySelector(".brand-logo-name")?.textContent?.trim()||card.querySelector("img")?.alt||"Логотип "+(i+1);
+    const img=card.querySelector("img"),src=img?.src||"";
+    const preview=document.createElement("span");preview.className="scene-logo-card-art";
+    const fallback=card.querySelector(".brand-logo-fallback")?.textContent||label.slice(0,2);
+    const tile=assetCard(label,"logo",i,preview,{src,html:card.outerHTML});add(tile);
+    tile.addEventListener("click",()=>{
+     if(activeLogoCard&&activeLogoCard!==tile){
+      activeLogoCard.querySelector(".scene-logo-card-art")?.replaceChildren();
+      activeLogoCard.classList.remove("is-logo-playing");
+     }
+     if(activeLogoCard===tile){
+      preview.replaceChildren();tile.classList.remove("is-logo-playing");activeLogoCard=null;return;
+     }
+     if(src){
+      const image=document.createElement("img");image.alt=label;image.loading="lazy";image.decoding="async";image.src=src;preview.appendChild(image);
+     }else{
+      const mark=document.createElement("span");mark.textContent=fallback;preview.appendChild(mark);
+     }
+     tile.classList.add("is-logo-playing");activeLogoCard=tile;
+    });
+   });
   }else if(editorTab==="icon"){
    if(!iconCatalog.length){try{const r=await fetch("https://generativeicons.com/catalog.json");const d=await r.json();iconCatalog=d.icons||[];}catch(e){grid.innerHTML='<p class="scene-editor-empty">Каталог иконок не загрузился.</p>';return;}}
    let activeIconCard=null;
