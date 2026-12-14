@@ -520,14 +520,12 @@ export function render(){
   editingScene=index;editorChoice=null;editorTab=kind;
   $("[data-editor-title]").textContent="Сцена "+String(index+1).padStart(2,"0")+" · "+({background:"Фон",subtitle:"Субтитры",accent:"Акцент",ui:"UI",infographic:"Инфографика",icon:"Иконка",logo:"Логотип"}[kind]||kind);
   const modal=$("[data-editor]"),dialog=modal.querySelector(".scene-editor-dialog");
-  const rect=anchor?.getBoundingClientRect();
-  const width=Math.min(620,window.innerWidth-24),height=Math.min(dialog.scrollHeight||520,window.innerHeight*.75);
-  let left=rect?rect.left:Math.max(12,(window.innerWidth-width)/2);
-  let top=rect?rect.bottom+8:Math.max(12,(window.innerHeight-height)/2);
-  left=Math.max(12,Math.min(left,window.innerWidth-width-12));
-  if(top+height>window.innerHeight-12)top=rect?Math.max(12,rect.top-height-8):Math.max(12,window.innerHeight-height-12);
-  dialog.style.left=left+"px";dialog.style.top=top+"px";
-  modal.hidden=false;modal.classList.remove("is-open");requestAnimationFrame(()=>{if(!modal.hidden)modal.classList.add("is-open");});renderEditorGrid();drawEditorPreview();
+  // Модальное окно всегда открывается по центру экрана, независимо от сцены,
+  // на которую нажали. Содержимое при нехватке высоты прокручивается внутри.
+  dialog.style.left="50%";dialog.style.top="50%";
+  modal.hidden=false;modal.classList.remove("is-open");
+  renderEditorGrid();drawEditorPreview();
+  requestAnimationFrame(()=>{if(!modal.hidden)modal.classList.add("is-open");});
  }
  async function createIconPlayer(src){
   await customElements.whenDefined("dotlottie-wc");
