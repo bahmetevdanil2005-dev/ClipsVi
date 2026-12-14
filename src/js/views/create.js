@@ -492,7 +492,16 @@ export function render(){
   $("[data-count]").textContent=result.segments.length+" реплик";
   $("[data-segments]").innerHTML=result.segments.map((seg,i)=>'<article class="scene-row'+(i===expandedScene?' is-open':'')+'" data-scene-row="'+i+'"><div class="scene-row-top"><button type="button" class="scene-toggle" data-scene-toggle="'+i+'" aria-expanded="'+(i===expandedScene)+'"><span>СЦЕНА '+String(i+1).padStart(2,"0")+'</span><span class="scene-toggle-icon">'+(i===expandedScene?'−':'+')+'</span></button></div><div class="scene-row-content" '+(i===expandedScene?'':'hidden')+'><textarea data-edit-text="'+i+'" aria-label="Текст реплики '+(i+1)+'">'+esc(seg.text)+'</textarea><small>Ключевые слова заключай в [квадратные скобки]</small><div class="scene-asset-actions">'+[['background','image','Фон'],['subtitle','captions','Субтитры'],['accent','palette','Акцент'],['ui','panels-top-left','UI'],['infographic','chart-no-axes-column','Инфографика'],['icon','shapes','Иконка'],['logo','badge-check','Логотип']].map(([k,icon,label])=>'<button type="button" data-pick="'+k+'" data-scene="'+i+'" title="'+label+'" aria-label="'+label+'"><i data-lucide="'+icon+'" aria-hidden="true"></i></button>').join("")+'</div></div></article>').join("");
   window.lucide?.createIcons?.();
-  scenes.forEach((scene,index)=>{if(!scene.iconSrc)return;const row=$("[data-segments]").querySelector(`[data-scene-row="${index}"] .scene-row-top`);if(!row)return;const preview=document.createElement("dotlottie-wc");preview.setAttribute("src",scene.iconSrc);preview.setAttribute("autoplay","");preview.setAttribute("loop","");preview.className="scene-row-icon-preview";preview.setAttribute("aria-label",scene.iconName||"Иконка сцены");row.appendChild(preview);});
+  scenes.forEach((scene,index)=>{
+   if(!scene.iconSrc)return;
+   const content=$("[data-segments]").querySelector(`[data-scene-row="${index}"] .scene-row-content`);
+   if(!content)return;
+   const slot=document.createElement("div");slot.className="scene-row-icon-slot";
+   const caption=document.createElement("span");caption.textContent=scene.iconName||"Иконка сцены";
+   const preview=document.createElement("dotlottie-wc");preview.setAttribute("src",scene.iconSrc);preview.setAttribute("autoplay","");preview.setAttribute("loop","");
+   preview.className="scene-row-icon-preview";preview.setAttribute("aria-label",scene.iconName||"Иконка сцены");
+   slot.append(caption,preview);content.insertBefore(slot,content.querySelector(".scene-asset-actions"));
+  });
   $("[data-segments]").querySelectorAll("[data-scene-toggle]").forEach(button=>button.addEventListener("click",()=>{
    const controls=$(".create-controls"),script=$(".create-script");
    const controlsBefore=controls?.getBoundingClientRect(),scriptBefore=script?.getBoundingClientRect();
@@ -683,7 +692,7 @@ export function render(){
    if(logo){const img=scene._editorLogoImage||(scene._editorLogoImage=new Image());if(img.src!==logo){img.src=logo;img.onload=()=>drawEditorPreview();}if(img.complete&&img.naturalWidth)cx.drawImage(img,w/2-34,h*.16,68,68);}
    const iconPlayer=choice?.kind==="icon"?(choice.player||null):scene._iconPlayer;
    const iconCanvas=iconPlayer?.shadowRoot?.querySelector("canvas")||iconPlayer?.dotLottie?.canvas;
-   if(iconCanvas){const size=82;cx.drawImage(iconCanvas,w/2-size/2,h*.2,size,size);}
+   if(iconCanvas){const size=82;cx.save();cx.filter="hue-rotate(105deg) saturate(1.25) brightness(.62)";cx.drawImage(iconCanvas,w/2-size/2,h*.2,size,size);cx.restore();}
    else if(selectedIcon){cx.fillStyle="#102b55";cx.font="900 18px Montserrat,Arial";cx.textAlign="center";cx.fillText(choice?.label||scene.iconName||"ICON",w/2,h*.28);}
    const words=scene.subtitle.words||[],fullWords=words.length?words:["ПРЕДПРОСМОТР"];
    const fontSize=22,wordDuration=Math.max(.32,(duration/scenes.length)/fullWords.length);
