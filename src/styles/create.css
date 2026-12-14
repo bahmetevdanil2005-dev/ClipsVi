@@ -1142,4 +1142,4 @@
 
 .scene-row-top{display:flex;align-items:center;gap:12px}.scene-row-icon-preview{display:block;width:42px;height:42px;flex:0 0 42px;object-fit:contain;pointer-events:none}
 
-.scene-row-icon-slot{display:flex;align-items:center;gap:12px;min-height:54px;margin:10px 0 12px;padding:8px 12px;border:1px solid rgba(72,112,169,.22);border-radius:12px;background:rgba(13,29,52,.42)}.scene-row-icon-slot>span{font-size:12px;color:var(--muted);font-weight:600}.scene-row-icon-preview{display:block;width:44px;height:44px;flex:0 0 44px;object-fit:contain;pointer-events:none}
+.scene-row-icon-slot{display:flex;align-items:center;gap:12px;min-height:54px;margin:10px 0 12px;padding:8px 12px;border:1px solid rgba(72,112,169,.22);border-radius:12px;background:rgba(13,29,52,.42)}.scene-row-icon-slot>span{font-size:12px;color:var(--muted);font-weight:600}.scene-row-icon-preview{display:block;width:44px;height:44px;flex:0 0 44px;object-fit:contain;pointer-events:none;filter:hue-rotate(105deg) saturate(1.25) brightness(.62)}
