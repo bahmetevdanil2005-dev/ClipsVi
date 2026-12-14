@@ -11,7 +11,7 @@ async function requestGemini(models,body,env){
  let errors=[],quotaRetry="";
  for(const model of [...new Set(models.filter(Boolean))]){
   try{
-   const r=await fetch(API+model+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":env.GEMINI_API_KEY},body:JSON.stringify(body),signal:AbortSignal.timeout(90000)});
+   const r=await fetch(API+model+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":env.GEMINI_API_KEY},body:JSON.stringify(body),signal:AbortSignal.timeout(20000)});
    const d=await r.json().catch(()=>({}));
    if(r.ok)return {data:d,model};
    const message=String(d.error?.message||"ошибка");
@@ -60,7 +60,7 @@ async function script(body,env){
   text:{type:"STRING"},brands:{type:"ARRAY",items:{type:"OBJECT",properties:{name:{type:"STRING"},domain:{type:"STRING"}},required:["name","domain"]}},
   accents:{type:"ARRAY",items:{type:"STRING"}},el:{type:"OBJECT",properties:{kind:{type:"STRING",enum:["infographic","ui","icon","logo","none"]},name:{type:"STRING"},title:{type:"STRING"},value:{type:"STRING"},icon:{type:"STRING"},slots:{type:"ARRAY",items:{type:"STRING"}},items:{type:"ARRAY",items:{type:"STRING"}}},required:["kind","name","title","value","icon","items","slots"]}
  },required:["text","brands","accents","el"]}}},required:["title","segments"]};
- const result=await requestGemini([env.SCRIPT_MODEL,...SCRIPT_MODELS],{systemInstruction:{parts:[{text:ASSET_SYSTEM}]},contents:[{role:"user",parts:[{text:userText}]}],generationConfig:{responseMimeType:"application/json",responseSchema:schema,temperature:.75,maxOutputTokens:8192}},env);
+ const result=await requestGemini([env.SCRIPT_MODEL,...SCRIPT_MODELS],{systemInstruction:{parts:[{text:ASSET_SYSTEM}]},contents:[{role:"user",parts:[{text:userText}]}],generationConfig:{responseMimeType:"application/json",responseSchema:schema,temperature:.75,maxOutputTokens:4096}},env);
  let out;try{out=JSON.parse(text(result.data));}catch{throw new Error("ИИ вернул некорректный сценарий");}
  const segments=(out.segments||[]).map(s=>({text:String(s.text||"").replace(/[—–−-]/g," ").replace(/\s+/g," ").trim(),brands:Array.isArray(s.brands)?s.brands.filter(x=>x&&x.name).map(x=>({name:String(x.name),domain:String(x.domain||"")})):[],accents:Array.isArray(s.accents)?s.accents.slice(0,2):[],el:{kind:["infographic","ui","icon","logo","none"].includes(s.el?.kind)?s.el.kind:"none",name:String(s.el?.name||"").slice(0,100),title:String(s.el?.title||"").slice(0,40),value:String(s.el?.value||"").slice(0,20),icon:String(s.el?.icon||"").slice(0,80),slots:Array.isArray(s.el?.slots)?s.el.slots.slice(0,14).map(x=>String(x||"").slice(0,80)):[],items:Array.isArray(s.el?.items)?s.el.items.slice(0,4).map(x=>String(x||"").slice(0,40)):[]}})).filter(s=>s.text).slice(0,80);
  if(!segments.length)throw new Error("ИИ не вернул реплики сценария");
