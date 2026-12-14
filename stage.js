@@ -255,8 +255,17 @@ function makeCanvasIcon(player){
   d.appendChild(img);
   const it=makeItem(".ic{width:230px;height:230px;display:grid;place-items:center}.ic img{width:200px;height:200px;display:block;object-fit:contain}",d);it.local=true;
   let lastFrame="";
-  it.paint=()=>{
-    const source=player?.shadowRoot?.querySelector("canvas")||player?.dotLottie?.canvas;
+  it.paint=(seconds=0)=>{
+    const animation=player?.dotLottie;
+    if(animation){
+      try{
+        const fps=Number(animation.frameRate)||30,total=Number(animation.totalFrames)||Math.max(1,Math.round((Number(animation.duration)||1)*fps));
+        const frame=((Math.floor(Math.max(0,seconds)*fps)%total)+total)%total;
+        animation.pause?.();
+        animation.setFrame?.(frame);
+      }catch(_){}
+    }
+    const source=player?.shadowRoot?.querySelector("canvas")||animation?.canvas;
     if(!source||!source.width||!source.height)return;
     try{
       x.clearRect(0,0,c.width,c.height);x.drawImage(source,0,0,c.width,c.height);
