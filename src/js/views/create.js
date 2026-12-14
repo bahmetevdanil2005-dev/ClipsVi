@@ -790,52 +790,108 @@ export function render(){
 
  $("[data-editor-apply]").addEventListener("click",async()=>{if(!editorChoice||editingScene<0)return;const scene=scenes[editingScene],choice=editorChoice;if(choice.kind==="background")scene.bg=choice.value;if(choice.kind==="subtitle")scene.subtitle.preset=choice.value;if(choice.kind==="accent")scene.subtitle.accent=choice.value;if(choice.kind==="infographic"){const lib=window.__clipsviVisualLibrary,t=lib?.templates?.[choice.value];if(t){scene.libraryImage=null;scene.libraryName=t.name;scene.libraryTemplate=t.name;scene.libraryHtml=t.html;scene.visualType="infographic";scene.logoSrc=null;scene.iconId=null;scene.iconSrc=null;}}if(choice.kind==="ui"){const doc=assetFrames.ui?.contentDocument;const styles=[...(doc?.querySelectorAll("style")||[])].map(n=>n.textContent).join("\n");scene.libraryImage=null;scene.libraryHtml=choice.html;scene.libraryName=choice.label;scene.visualType="ui";scene.logoSrc=null;scene.iconId=null;scene.iconSrc=null;}if(choice.kind==="logo"){const selectedCard=$("[data-editor-grid] .is-picked");const resolved=selectedCard?.dataset.logoResolvedSrc;if(!resolved) {say("Не удалось загрузить логотип из библиотеки. Выбери другой вариант.",true);return;}scene.visualType="logo";scene.libraryName="";scene.libraryHtml=null;scene.iconId=null;scene.iconSrc=null;scene.logoSrc=resolved;scene.logoName=choice.label;scene._editorLogoImage=null;scene._logoImage=null;}if(choice.kind==="icon"){scene.visualType="icon";scene.libraryName="";scene.libraryHtml=null;scene.logoSrc=null;scene.iconId=choice.value;scene.iconSrc=choice.src;scene.iconName=choice.label;scene._iconPlayer=choice.player||await createIconPlayer(choice.src);}if(scene._renderStage){scene._renderStage.remove();scene._renderStage=null;scene._renderCanvas=null;scene._renderedAt=0;scene._active=false;}closeSceneEditor();renderSegments();await mountLivePreview();drawAt(position);say("Оригинальный элемент библиотеки назначен сцене.");persistDraft();});
  
- $("[data-script]").addEventListener("click",async()=>{const prompt=$("[data-prompt]").value.trim();if(!prompt)return say("Напиши тему видео.",true);const b=$("[data-script]");b.disabled=true;say("Загружаю библиотеку UI и инфографики…");try{const visualLibrary=await libraryReady,uiFrame=await uiReady;const uiDoc=uiFrame?.contentDocument;const uiStages=[...(uiDoc?.querySelectorAll(".stage")||[])];const infographicTemplates=visualLibrary.templates||[];if(!uiStages.length||!infographicTemplates.length)throw Error("Не удалось загрузить UI или инфографику из библиотеки. Проверь ui-reference.html и infographic-reference.html.");let r;try{r=await fetch(WORKER_URL+"/script",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,seconds:Number($("[data-seconds]").value),tone:$("[data-tone]").value})});}catch(networkError){throw Error("Не удалось связаться с сервером сценариев: "+(networkError.message||"сетевая ошибка"));}const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||"Ошибка Worker");const raw=d.segments??d.script?.segments??d.data?.segments??[];if(!Array.isArray(raw)||!raw.length)throw Error(d.error||"Worker вернул ответ без реплик.");const normalized=raw.map(s=>({text:s?.text??s?.content??"",accents:s?.accents||[]})).map(s=>({...s,text:cleanNarration(s.text)})).filter(s=>s.text);if(!normalized.length)throw Error("Сценарий пустой.");if(previewAudio){previewAudio.pause();previewAudio.currentTime=0;previewAudio=null;}if(audioUrl){URL.revokeObjectURL(audioUrl);audioUrl=null;}voiceBlob=null;result={title:d.title||prompt,segments:normalized};duration=Number($("[data-seconds]").value);scenes=buildScenes();let uiCount=0,infoCount=0;for(let i=0;i<scenes.length;i++){const scene=scenes[i];const added=selectKeywordLibraryAsset(scene,i,uiStages,infographicTemplates,visualLibrary,uiDoc);if(added==="ui")uiCount++;if(added==="infographic")infoCount++;makeSceneSubtitle(scene,i);}if(scenes.length>1&&(!uiCount||!infoCount)){for(let i=0;i<scenes.length;i++){if((i%2===0&&!uiCount)||(i%2===1&&!infoCount)){const scene=scenes[i];const type=selectKeywordLibraryAsset(scene,i,uiStages,infographicTemplates,visualLibrary,uiDoc,true);if(type==="ui")uiCount++;if(type==="infographic")infoCount++;}}}bgStates.clear();position=0;stop();renderSegments();$("[data-voice]").disabled=$("[data-video]").disabled=false;await prepareAutomaticVisuals();drawAt(0);say("Сценарий готов. В каждой сцене подобран готовый UI или инфографика из библиотеки.");persistDraft();}catch(e){say(e.message||"Ошибка сценария.",true);}finally{b.disabled=false;}});
+ $("[data-script]").addEventListener("click",async()=>{const prompt=$("[data-prompt]").value.trim();if(!prompt)return say("Напиши тему видео.",true);const b=$("[data-script]");b.disabled=true;say("Загружаю библиотеку UI и инфографики…");try{const visualLibrary=await libraryReady,uiFrame=await uiReady;const uiDoc=uiFrame?.contentDocument;const uiStages=[...(uiDoc?.querySelectorAll(".stage")||[])];const infographicTemplates=visualLibrary.templates||[];if(!uiStages.length||!infographicTemplates.length)throw Error("Не удалось загрузить UI или инфографику из библиотеки. Проверь ui-reference.html и infographic-reference.html.");let r;try{r=await fetch(WORKER_URL+"/script",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,seconds:Number($("[data-seconds]").value),tone:$("[data-tone]").value})});}catch(networkError){throw Error("Не удалось связаться с сервером сценариев: "+(networkError.message||"сетевая ошибка"));}const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||"Ошибка Worker");const raw=d.segments??d.script?.segments??d.data?.segments??[];if(!Array.isArray(raw)||!raw.length)throw Error(d.error||"Worker вернул ответ без реплик.");const normalized=raw.map(s=>({text:s?.text??s?.content??"",accents:s?.accents||[]})).map(s=>({...s,text:cleanNarration(s.text)})).filter(s=>s.text);if(!normalized.length)throw Error("Сценарий пустой.");if(previewAudio){previewAudio.pause();previewAudio.currentTime=0;previewAudio=null;}if(audioUrl){URL.revokeObjectURL(audioUrl);audioUrl=null;}voiceBlob=null;result={title:d.title||prompt,segments:normalized};duration=Number($("[data-seconds]").value);scenes=buildScenes();for(let i=0;i<scenes.length;i++)makeSceneSubtitle(scenes[i],i);bgStates.clear();position=0;stop();renderSegments();$("[data-voice]").disabled=$("[data-video]").disabled=false;await prepareAutomaticVisuals();drawAt(0);say("Сценарий готов. Визуальные элементы подобраны по смыслу из библиотеки без ИИ.");persistDraft();}catch(e){say(e.message||"Ошибка сценария.",true);}finally{b.disabled=false;}});
  $("[data-voice]").addEventListener("click",async()=>{if(!result)return;const b=$("[data-voice]");b.disabled=true;stop();say("Генерирую озвучку…");try{const text=result.segments.map(s=>cleanNarration(s.text).replace(/\[([^\]]+)\]/g,"$1").replace(/\([^)]*\)/g,"").replace(/^\s*(?:озвучка|диктор|ведущий)\s*:\s*/i,"").trim()).filter(Boolean).join("\n");if(!text)throw Error("В сценарии нет текста для озвучки.");const r=await fetch(WORKER_URL+"/tts",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text,voice:$("[data-voice-select]").value})}),d=await r.json();if(!r.ok)throw Error(d.error||"Ошибка озвучки");voiceBlob=wav(d.audio);persistDraft();if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=URL.createObjectURL(voiceBlob);if(!previewAudio)previewAudio=new Audio();previewAudio.src=audioUrl;previewAudio.load();say("Озвучка готова. Анализирую паузы и длительность речи…");try{const timing=await alignWithAudioPauses(voiceBlob);await mountLivePreview();drawAt(0);say("Готово! Синхронизация построена по реальному аудио и паузам.");}catch(alignError){scenes.forEach(scene=>{delete scene.subtitle.timings;delete scene.subtitle.sceneStart;delete scene.subtitle.sceneEnd;});await mountLivePreview();say("Озвучка готова, но не удалось разобрать тайминг: "+alignError.message,true);}persistDraft();}catch(e){say(e.message||"Ошибка озвучки.",true);}finally{b.disabled=false;}});
  $("[data-voice-select]").addEventListener("change",()=>{if(voiceBlob){voiceBlob=null;if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=null;previewAudio=null;say("Голос изменён. Сгенерируй озвучку заново.");}persistDraft();});
   $("[data-voice-preview]").addEventListener("click",async()=>{const b=$("[data-voice-preview]");b.disabled=true;stop();try{const r=await fetch(WORKER_URL+"/tts",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:"Привет! Это пример звучания выбранного голоса. Так будет звучать озвучка твоего видео.",voice:$("[data-voice-select]").value})}),d=await r.json();if(!r.ok)throw Error(d.error||"Не удалось прослушать голос");voicePreviewUrl=URL.createObjectURL(wav(d.audio));const sample=new Audio(voicePreviewUrl);await sample.play();say("Прослушивание голоса.");sample.addEventListener("ended",()=>{URL.revokeObjectURL(voicePreviewUrl);voicePreviewUrl=null;},{once:true});}catch(e){say(e.message||"Ошибка предпрослушивания голоса.",true);}finally{b.disabled=false;}});
- async function selectMentionedLogo(scene){
-  const text=String(scene.text||"").toLocaleLowerCase("ru").replace(/ё/g,"е");
-  if(!text.trim())return false;
-  const frame=await logoReady,cards=await waitForLibraryCards(frame,".brand-logo-card");
-  const matches=[];
-  for(const card of cards){
-   const label=(card.querySelector(".brand-logo-name")?.textContent||card.querySelector(".brand-logo-name-input")?.value||"").trim();
-   if(!label)continue;
-   const escaped=label.replace(/[|\\{}()[\]^$+*?.]/g,"\\$&").replace(/ё/gi,"е");
-   const pattern=new RegExp("(^|[^\\p{L}\\p{N}])"+escaped+"($|[^\\p{L}\\p{N}])","iu");
-   if(pattern.test(text))matches.push({card,label,length:label.length});
+ const usedAutomaticAssets=new Set();
+ const brandAliases={
+  "apple":["эпл","эппл"],"microsoft":["майкрософт","микрософт"],"google":["гугл"],"amazon":["амазон"],"adobe":["адоб","адоби"],"facebook":["фейсбук"],"instagram":["инстаграм"],"tiktok":["тикток"],"youtube":["ютуб","ютьюб"],"netflix":["нетфликс"],"spotify":["спотифай"],"telegram":["телеграм","телеграмм"],"whatsapp":["ватсап","вотсап"],"discord":["дискорд"],"github":["гитхаб"],"openai":["опенаи","опен аи","чатгпт","chatgpt"],"nvidia":["нвидиа"],"samsung":["самсунг"],"sony":["сони"],"playstation":["плейстейшен"],"xbox":["иксбокс"],"nike":["найк"],"adidas":["адидас"],"coca-cola":["кока кола"],"mcdonald's":["макдоналдс","макдональдс"],"starbucks":["старбакс"],"uber":["убер"],"airbnb":["эйрбиэнби"],"tesla":["тесла"],"toyota":["тойота"],"mastercard":["мастеркард"],"visa":["виза"],"paypal":["пейпал"],"yandex":["яндекс"],"vk":["вк","вконтакте"],"ozon":["озон"],"wildberries":["вайлдберриз"],"sber":["сбер","сбербанк"],"т-банк":["т банк","тинькофф"],"mts":["мтс"],"beeline":["билайн"],"megafon":["мегафон"],"rostelecom":["ростелеком"],"gosuslugi":["госуслуги"],"rutube":["рутуб"],"kinopoisk":["кинопоиск"]
+ };
+ const semanticRules=[
+  [/процент|статист|данн|цифр|числ|рост|паден|сниз|увелич|доля|выруч|доход|прибыл|убыт|сравнен|разниц|рейтинг|топ|рынок|эконом|инвестиц|бюджет|цен|стоим|миллион|тысяч|млрд|млн/i,"график диаграмма статистика аналитика данные показатели сравнение рост динамика проценты финансы экономика рейтинг цифры"],
+  [/этап|шаг|процесс|последователь|сначала|затем|после этого|план|путь|развит|истор|год|век|месяц|день|время|причин|последств/i,"этапы шаги таймлайн хронология процесс последовательность дорожная карта история"],
+  [/приложен|интерфейс|сервис|сайт|платформ|аккаунт|экран|настройк|кнопк|телефон|смартфон|компьютер|windows|ios|android|мессенджер|сообщен|чат|пользоват|вход|регистрац|профил|подписк|браузер|программ|систем|операцион/i,"интерфейс приложение экран смартфон компьютер окно настройки кнопки меню аккаунт"],
+  [/заряд|батаре|аккумулятор|энерг|питани/i,"батарея заряд аккумулятор энергия питание процент"],
+  [/безопас|защит|парол|биометр|лиц|распознав/i,"безопасность защита пароль лицо сканирование биометрия"],
+  [/папк|файл|документ|хранилищ/i,"папка файлы документы хранилище"],
+  [/поиск|найти|искать/i,"поиск лупа search"],
+  [/уведом|оповещ|сообщен|звонок/i,"уведомление колокольчик сообщение звонок"],
+  [/лайк|нрав|сердц|любов/i,"сердце лайк избранное любовь"],
+  [/провер|готов|успеш|подтверж|галоч/i,"галочка проверка успех подтверждение"],
+  [/видео|ролик|съемк|монтаж|камера/i,"видео камера монтаж воспроизведение"],
+  [/музык|песн|аудио|звук/i,"музыка аудио звук ноты"],
+  [/дизайн|макет|рисован|график|иллюстрац/i,"дизайн рисование кисть палитра вектор"],
+  [/корзин|покуп|заказ|доставк|магазин/i,"покупки корзина доставка магазин ecommerce"],
+  [/время|час|таймер|дата|расписан/i,"часы время таймер календарь расписание"]
+ ];
+ function semanticQuery(text){
+  const value=String(text||"").toLocaleLowerCase("ru").replace(/ё/g,"е");
+  return value+" "+semanticRules.filter(([re])=>re.test(value)).map(([,words])=>words).join(" ");
+ }
+ function semanticScore(query,label){
+  const q=assetWords(query),a=assetWords(label);if(!q.length||!a.length)return 0;
+  const unique=[...new Set(q)];let score=0,matched=0;
+  for(const word of unique){
+   if(a.some(x=>x===word)){score+=3;matched++;}
+   else if(word.length>3&&a.some(x=>x.length>3&&(x.startsWith(word)||word.startsWith(x)))){score+=1.35;matched++;}
   }
-  matches.sort((a,b)=>b.length-a.length);
-  const match=matches[0];if(!match)return false;
-  let source=match.card.querySelector("img")?.src||"";
-  try{
-   const resolved=await frame.contentWindow.clipviLogoSources?.(match.label);
-   if(resolved?.user)source=resolved.user;
-   else if(resolved?.urls?.length)source=resolved.urls[0];
-  }catch(error){console.warn("Не удалось получить оригинал логотипа из библиотеки",match.label,error);}
-  if(!source)return false;
-  scene.logoSrc=source;scene.logoName=match.label;scene.visualType="logo";
-  scene.libraryHtml=null;scene.libraryImage=null;scene.iconSrc=null;scene.iconId=null;scene._iconPlayer?.remove();scene._iconPlayer=null;
-  return true;
+  const phrase=String(label||"").toLocaleLowerCase("ru").replace(/ё/g,"е");
+  const normalized=String(query||"").toLocaleLowerCase("ru").replace(/ё/g,"е");
+  if(phrase.length>3&&normalized.includes(phrase))score+=8;
+  return score+(matched>=2?matched*.35:0);
+ }
+ function explicitBrandMatch(text,label,slug){
+  const source=String(text||"").toLocaleLowerCase("ru").replace(/ё/g,"е");
+  const names=[label,slug,...(brandAliases[String(slug||"").toLowerCase()]||[]),...(brandAliases[String(label||"").toLowerCase()]||[])].filter(Boolean);
+  for(const name of names){
+   const value=String(name).toLocaleLowerCase("ru").replace(/ё/g,"е").trim();if(value.length<2)continue;
+   const escaped=value.replace(/[.*+?^\${}()|[\]\\]/g,"\\$&").replace(/[-_]+/g,"[\\s-]*");
+   if(new RegExp("(^|[^\\p{L}\\p{N}])"+escaped+"($|[^\\p{L}\\p{N}])","iu").test(source))return true;
+  }
+  return false;
+ }
+ async function loadIconCatalog(){
+  if(iconCatalog.length)return iconCatalog;
+  try{const response=await fetch("https://generativeicons.com/catalog.json");if(!response.ok)throw Error("Каталог иконок недоступен");const data=await response.json();iconCatalog=data.icons||[];}catch(error){console.warn("Не удалось загрузить каталог иконок для автоподбора",error);}
+  return iconCatalog;
  }
  async function prepareAutomaticVisuals(){
-  const lib=await libraryReady,frame=await uiReady,doc=frame?.contentDocument,uiStages=[...(doc?.querySelectorAll(".stage")||[])],templates=lib.templates||[];
-  if(!uiStages.length||!templates.length)throw Error("Не удалось загрузить исходные библиотеки UI и инфографики.");
+  const lib=await libraryReady,uiFrame=await uiReady,uiDoc=uiFrame?.contentDocument;
+  const uiStages=[...(uiDoc?.querySelectorAll(".stage")||[])],templates=lib.templates||[];
+  const logoFrame=await logoReady,logoCards=await waitForLibraryCards(logoFrame,".brand-logo-card");
+  const icons=await loadIconCatalog();
+  usedAutomaticAssets.clear();
   for(let i=0;i<scenes.length;i++){
-   const scene=scenes[i];
-   const logoMatched=await selectMentionedLogo(scene);
-   if(!logoMatched&&!scene.visualType&&!scene.logoSrc&&!scene.iconSrc)selectKeywordLibraryAsset(scene,i,uiStages,templates,lib,doc);
-   // Live stage consumes the original HTML/CSS directly; no screenshot or rasterization.
-   if(scene.iconSrc){
-    if(!scene._iconPlayer){
-     await customElements.whenDefined("dotlottie-wc");
-     const player=document.createElement("dotlottie-wc");player.setAttribute("src",scene.iconSrc);player.setAttribute("autoplay","");player.setAttribute("loop","");
-     player.style.cssText="position:fixed;left:-10000px;top:0;width:180px;height:180px;opacity:.01;pointer-events:none";
-     document.body.appendChild(player);scene._iconPlayer=player;
+   const scene=scenes[i],raw=String(scene.text||""),query=semanticQuery(raw);
+   const brand=logoCards.map(card=>({card,label:(card.dataset.brand||card.querySelector(".brand-logo-name")?.textContent||"").trim(),slug:(card.dataset.brand||card.querySelector(".brand-logo-name")?.textContent||"").trim().toLowerCase()})).filter(x=>x.label&&explicitBrandMatch(raw,x.label,x.slug)).sort((a,b)=>b.label.length-a.label.length)[0];
+   if(brand){
+    const key="logo:"+brand.slug;
+    if(!usedAutomaticAssets.has(key)){
+     let sources=[];try{const resolved=await logoFrame.contentWindow?.clipviLogoSources?.(brand.label);if(resolved?.user)sources=[resolved.user];if(Array.isArray(resolved?.urls))sources.push(...resolved.urls);}catch(error){console.warn("Logo source lookup failed",brand.label,error);}
+     const source=[...new Set(sources.filter(Boolean))][0]||brand.card.querySelector("img")?.currentSrc||brand.card.querySelector("img")?.src||"";
+     if(source){scene.logoSrc=source;scene.logoName=brand.label;scene.visualType="logo";scene.libraryHtml=null;scene.libraryImage=null;scene.iconSrc=null;scene.iconId=null;usedAutomaticAssets.add(key);continue;}
     }
-    const player=scene._iconPlayer;
-    if(!player.dotLottie?.canvas&&!player.shadowRoot?.querySelector("canvas"))await new Promise(resolve=>{player.addEventListener("load",resolve,{once:true});setTimeout(resolve,4000);});
+   }
+   const pool=[];
+   for(const stage of uiStages){
+    const label=(stage.querySelector(".label")?.textContent||"").trim();if(!label)continue;
+    const aliases=libraryAliases(label),description=(stage.innerText||"").replace(label," ").replace(/\s+/g," ").slice(0,500);
+    const key="ui:"+label.toLowerCase();if(usedAutomaticAssets.has(key))continue;
+    pool.push({type:"ui",item:stage,label,key,score:semanticScore(query,label+" "+aliases+" "+description)+(/приложен|интерфейс|экран|смартфон|телефон|кнопк|сайт|сервис|аккаунт|компьютер/i.test(raw)?3:0)});
+   }
+   for(const template of templates){
+    const label=template.name||"";if(!label)continue;
+    const aliases=libraryAliases(label),description=String(template.html||"").replace(/<[^>]*>/g," ").replace(/\s+/g," ").slice(0,700);
+    const key="infographic:"+label.toLowerCase();if(usedAutomaticAssets.has(key))continue;
+    pool.push({type:"infographic",item:template,label,key,score:semanticScore(query,label+" "+aliases+" "+description)+(/процент|статист|данн|цифр|числ|рост|сравнен|график|показател|рейтинг|этап|шаг|процесс|год|время|рынок|компан|страна/i.test(raw)?3:0)});
+   }
+   for(const icon of icons){
+    const label=[icon.label,icon.name,icon.id,icon.intent,...(icon.aliases||[]),icon.category].filter(Boolean).join(" ");
+    const key="icon:"+icon.id;if(usedAutomaticAssets.has(key))continue;
+    pool.push({type:"icon",item:icon,label,key,score:semanticScore(query,label)+(/поиск|уведом|лайк|сердц|провер|готов|видео|музык|камера|звук|таймер|время/i.test(raw)?2:0)});
+   }
+   pool.sort((a,b)=>b.score-a.score);
+   const match=pool[0];if(!match||match.score<4.2)continue;
+   if(match.type==="ui"){
+    const label=(match.item.querySelector(".label")?.textContent||"").trim();
+    scene.libraryHtml=match.item.outerHTML;scene.libraryName=label;scene.visualType="ui";scene.libraryImage=null;scene.iconId=null;scene.iconSrc=null;scene.logoSrc=null;usedAutomaticAssets.add(match.key);
+   }else if(match.type==="infographic"){
+    scene.libraryName=match.item.name;scene.libraryTemplate=match.item.name;scene.libraryImage=null;scene.libraryHtml=match.item.html;scene.visualType="infographic";scene.iconId=null;scene.iconSrc=null;scene.logoSrc=null;usedAutomaticAssets.add(match.key);
+   }else if(match.type==="icon"){
+    const icon=match.item;scene.iconId=icon.id;scene.iconSrc="https://generativeicons.com/assets/"+icon.id+".lottie";scene.iconName=icon.label||icon.name||icon.id;scene.visualType="icon";
+    try{scene._iconPlayer=await createIconPlayer(scene.iconSrc);}catch(error){console.warn("Не удалось загрузить иконку",icon.id,error);scene.iconId=null;scene.iconSrc=null;scene.visualType="";continue;}
+    usedAutomaticAssets.add(match.key);
    }
   }
   await mountLivePreview();
