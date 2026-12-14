@@ -739,7 +739,7 @@ export function render(){
      .finally(()=>{editorUiCaptureBusy=false;});
    }
    const logo=selectedLogo;
-   if(logo){const img=scene._editorLogoImage||(scene._editorLogoImage=new Image());if(img.src!==logo){img.onload=null;img.onerror=()=>{scene._editorLogoImage=null;};img.src=logo;img.onload=()=>drawEditorPreview();}if(img.complete&&img.naturalWidth)cx.drawImage(img,w/2-34,h*.16,68,68);}
+   if(logo){const img=scene._editorLogoImage||(scene._editorLogoImage=new Image());if(img.src!==logo){img.onload=null;img.onerror=()=>{scene._editorLogoImage=null;};img.src=logo;img.onload=()=>drawEditorPreview();}if(img.complete&&img.naturalWidth){const size=w*.16;cx.drawImage(img,(w-size)/2,h*.13,size,size);}}
 
    const words=scene.subtitle.words||[],fullWords=words.length?words:["ПРЕДПРОСМОТР"];
    const fontSize=22,wordDuration=Math.max(.32,(duration/scenes.length)/fullWords.length);
