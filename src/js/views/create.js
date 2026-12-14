@@ -849,15 +849,26 @@ export function render(){
  async function prepareAutomaticVisuals(){
   usedAutomaticAssets.clear();
   const iconWords=/иконк|значок|символ|лупа|поиск|уведомлен|колокольчик|сердце|лайк|галочк|камера|музык|таймер|часы/i;
+  const uiFrame=await loadUiLibrary().catch(()=>null);
   for(let i=0;i<scenes.length;i++){
    const scene=scenes[i],raw=String(scene.text||""),query=semanticQuery(raw),aiVisual=scene.aiVisual||{};
-   if(aiVisual.kind==="infographic"&&aiVisual.name&&Array.isArray(aiVisual.slots)&&aiVisual.slots.some(value=>String(value||"").trim())){const lib=await loadInfographicLibrary(),template=(lib.templates||[]).find(item=>item.name===String(aiVisual.name).split(" — ")[0].trim());if(template&&!usedAutomaticAssets.has("infographic:"+template.name.toLowerCase())){scene.aiVisualName=template.name;scene.aiVisualSlots=aiVisual.slots;const html=applyLibrarySlots(template.html,scene.aiVisualSlots);scene.libraryImage=null;scene.libraryHtml=html;scene.libraryName=template.name;scene.libraryTemplate=template.name;scene.visualType="infographic";scene.iconId=null;scene.iconSrc=null;scene.logoSrc=null;usedAutomaticAssets.add("infographic:"+template.name.toLowerCase());continue;}}
+   // Инфографика: используем только выбранный ИИ шаблон с заполненными слотами.
+   if(aiVisual.kind==="infographic"&&aiVisual.name&&Array.isArray(aiVisual.slots)&&aiVisual.slots.length){
+    const lib=await loadInfographicLibrary(),template=(lib.templates||[]).find(item=>item.name===String(aiVisual.name).split(" — ")[0].trim());
+    const slots=aiVisual.slots.filter(value=>String(value||"").trim());
+    if(template&&slots.length===aiVisual.slots.length&&!usedAutomaticAssets.has("infographic:"+template.name.toLowerCase())){
+     scene.aiVisualName=template.name;scene.aiVisualSlots=slots;
+     scene.libraryImage=null;scene.libraryHtml=applyLibrarySlots(template.html,slots);scene.libraryName=template.name;scene.libraryTemplate=template.name;scene.visualType="infographic";
+     scene.iconId=null;scene.iconSrc=null;scene.logoSrc=null;usedAutomaticAssets.add("infographic:"+template.name.toLowerCase());continue;
+    }
+   }
+   // Логотип показываем только в первой сцене — один раз в начале ролика.
    const requestedBrand=scene.aiBrands?.find(x=>x?.name)?.name||((aiVisual.kind==="logo"&&aiVisual.name)?aiVisual.name:"");
    const brandMention=!!requestedBrand||Object.keys(brandAliases).some(name=>explicitBrandMatch(raw,name,name));
-   if(brandMention){
+   if(i===0&&brandMention){
     const frame=await loadLogoLibrary(),cards=await waitForLibraryCards(frame,".brand-logo-card");
     const brand=cards.map(card=>({card,label:(card.dataset.brand||card.querySelector(".brand-logo-name")?.textContent||"").trim(),slug:(card.dataset.brand||card.querySelector(".brand-logo-name")?.textContent||"").trim().toLowerCase()})).filter(x=>x.label&&(requestedBrand?x.label.toLowerCase()===String(requestedBrand).toLowerCase()||explicitBrandMatch(String(requestedBrand),x.label,x.slug):explicitBrandMatch(raw,x.label,x.slug))).sort((a,b)=>b.label.length-a.label.length)[0];
-    if(brand&&!usedAutomaticAssets.has("logo:"+brand.slug)){
+    if(brand){
      let sources=[];try{const resolved=await frame.contentWindow?.clipviLogoSources?.(brand.label);if(resolved?.user)sources.push(resolved.user);if(Array.isArray(resolved?.urls))sources.push(...resolved.urls);}catch(error){console.warn("Logo source lookup failed",brand.label,error);}
      const cardImage=brand.card.querySelector("img");if(cardImage?.currentSrc)sources.push(cardImage.currentSrc);if(cardImage?.src)sources.push(cardImage.src);
      let source="";
@@ -865,17 +876,20 @@ export function render(){
      if(source){scene.logoSrc=source;scene.logoName=brand.label;scene.visualType="logo";scene.libraryHtml=null;scene.libraryImage=null;scene.iconSrc=null;scene.iconId=null;usedAutomaticAssets.add("logo:"+brand.slug);continue;}
     }
    }
-   if(iconWords.test(raw)){
-    const icons=await loadIconCatalog(),candidates=icons.map(icon=>({icon,label:[icon.label,icon.name,icon.id,icon.intent,...(icon.aliases||[]),icon.category].filter(Boolean).join(" "),key:"icon:"+icon.id})).filter(x=>!usedAutomaticAssets.has(x.key)).map(x=>({...x,score:semanticScore(query,x.label)})).sort((a,b)=>b.score-a.score);
-    const match=candidates[0];if(match&&match.score>=3){const icon=match.icon;scene.iconId=icon.id;scene.iconSrc="https://generativeicons.com/assets/"+icon.id+".lottie";scene.iconName=icon.label||icon.name||icon.id;scene.visualType="icon";try{scene._iconPlayer=await createIconPlayer(scene.iconSrc);usedAutomaticAssets.add(match.key);continue;}catch(error){console.warn("Не удалось загрузить иконку",icon.id,error);scene.iconId=null;scene.iconSrc=null;scene.visualType="";}}
+   // Иконка: сначала точный выбор ИИ, затем смысловой подбор по реплике.
+   if(aiVisual.kind==="icon"||iconWords.test(raw)){
+    const icons=await loadIconCatalog(),requested=[aiVisual.name,aiVisual.icon].filter(Boolean).join(" ");
+    const candidates=icons.map(icon=>({icon,label:[icon.label,icon.name,icon.id,icon.intent,...(icon.aliases||[]),icon.category].filter(Boolean).join(" "),key:"icon:"+icon.id}))
+     .filter(x=>!usedAutomaticAssets.has(x.key)).map(x=>({...x,score:Math.max(semanticScore(query,x.label),requested?semanticScore(requested,x.label):0),exact:requested&&assetWords(requested).some(w=>assetWords(x.label).includes(w))}));
+    candidates.sort((a,b)=>(Number(b.exact)-Number(a.exact))||b.score-a.score);
+    const match=candidates[0];if(match&&match.score>=2.5){const icon=match.icon;scene.iconId=icon.id;scene.iconSrc="https://generativeicons.com/assets/"+icon.id+".lottie";scene.iconName=icon.label||icon.name||icon.id;scene.visualType="icon";try{scene._iconPlayer=await createIconPlayer(scene.iconSrc);usedAutomaticAssets.add(match.key);continue;}catch(error){console.warn("Не удалось загрузить иконку",icon.id,error);scene.iconId=null;scene.iconSrc=null;scene.visualType="";}}
    }
-   const kind=keywordCategory(raw,i);
+   // UI: учитываем название, выбранное ИИ, а не только эвристики по тексту.
+   const kind=aiVisual.kind==="ui"?"ui":keywordCategory(raw,i);
    if(kind==="ui"){
-    const frame=await loadUiLibrary(),doc=frame?.contentDocument,stages=[...(doc?.querySelectorAll(".stage")||[])];
-    const candidates=stages.map(stage=>{const label=(stage.querySelector(".label")?.textContent||"").trim(),description=(stage.innerText||"").replace(label," ").replace(/\s+/g," ").slice(0,500);return {stage,label,key:"ui:"+label.toLowerCase(),score:semanticScore(query,label+" "+libraryAliases(label)+" "+description)};}).filter(x=>x.label&&!usedAutomaticAssets.has(x.key)).sort((a,b)=>b.score-a.score);
-    const match=candidates[0];if(match&&match.score>=1.5){scene.libraryHtml=match.stage.outerHTML;scene.libraryName=match.label;scene.visualType="ui";scene.libraryImage=null;scene.iconId=null;scene.iconSrc=null;scene.logoSrc=null;usedAutomaticAssets.add(match.key);continue;}
-   }else{
-    // Не используем шаблон с демонстрационным текстом без заполненных AI-слотов.
+    const doc=uiFrame?.contentDocument,stages=[...(doc?.querySelectorAll(".stage")||[])],requested=String(aiVisual.name||"").trim();
+    const candidates=stages.map(stage=>{const label=(stage.querySelector(".label")?.textContent||"").trim(),description=(stage.innerText||"").replace(label," ").replace(/\s+/g," ").slice(0,500);return {stage,label,key:"ui:"+label.toLowerCase(),score:Math.max(semanticScore(query,label+" "+libraryAliases(label)+" "+description),requested?semanticScore(requested,label):0),exact:requested&&label.toLowerCase()===requested.toLowerCase()};}).filter(x=>x.label&&!usedAutomaticAssets.has(x.key)).sort((a,b)=>(Number(b.exact)-Number(a.exact))||b.score-a.score);
+    const match=candidates[0];if(match&&(match.exact||match.score>=1.5)){scene.libraryHtml=match.stage.outerHTML;scene.libraryName=match.label;scene.visualType="ui";scene.libraryImage=null;scene.iconId=null;scene.iconSrc=null;scene.logoSrc=null;usedAutomaticAssets.add(match.key);continue;}
    }
   }
   await mountLivePreview();drawAt(position);
