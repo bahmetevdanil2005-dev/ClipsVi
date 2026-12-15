@@ -223,7 +223,9 @@ function colorDistance(a,b) {
   const y=[1,3,5].map(i=>parseInt(b.slice(i,i+2),16));
   return Math.sqrt(x.reduce((sum,n,i)=>sum+(n-y[i])**2,0));
 }
-function contrastColor(hex){const n=parseInt(hex.slice(1),16),r=n>>16,g=(n>>8)&255,b=n&255;return (r*.299+g*.587+b*.114)>150?'#111722':'#f7f9fc';}\nfunction shadeColor(hex,amount){const n=parseInt(hex.slice(1),16),f=v=>Math.max(0,Math.min(255,v+amount)).toString(16).padStart(2,'0');return '#'+f(n>>16)+f((n>>8)&255)+f(n&255);}\nfunction shiftHue(hex, degrees) {
+function contrastColor(hex){const n=parseInt(hex.slice(1),16),r=n>>16,g=(n>>8)&255,b=n&255;return (r*.299+g*.587+b*.114)>150?'#111722':'#f7f9fc';}
+function shadeColor(hex,amount){const n=parseInt(hex.slice(1),16),f=v=>Math.max(0,Math.min(255,v+amount)).toString(16).padStart(2,'0');return '#'+f(n>>16)+f((n>>8)&255)+f(n&255);}
+function shiftHue(hex, degrees) {
   const n=parseInt(hex.slice(1),16), r=(n>>16)/255, g=((n>>8)&255)/255, b=(n&255)/255;
   const max=Math.max(r,g,b), min=Math.min(r,g,b), d=max-min;
   let h=0, s=max===0?0:d/max, l=(max+min)/2;
