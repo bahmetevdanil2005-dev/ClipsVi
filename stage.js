@@ -225,7 +225,7 @@ function makeSub(words,spec,A,accSet,theme){
   const family=String(colors.font||"Montserrat").replace(/["\\]/g,"");
   const accent=colors.accent||"#438cff";
   const rgb=hex=>{const n=parseInt(String(hex).replace("#",""),16);return (n>>16)+"," + ((n>>8)&255)+","+(n&255)};
-  const css=A.subCss.replace(/#2563eb|rgb\(37,99,235\)/gi,accent).replace(/rgba\(37,99,235,/gi,"rgba("+rgb(accent)+",");
+  const css=A.subCss.replace(/#2563eb|rgb\(37,99,235\)/gi,accent).replace(/rgba\(37,99,235,/gi,"rgba("+rgb(accent)+",").replace(/rgb\(29,78,216\)/gi,colors.secondary||accent);
   const demo=document.createElement("div");demo.className="subtitle-demo anim-"+spec.preset;
   demo.style.cssText="width:max-content;height:auto;overflow:visible;padding:0;display:flex;gap:.28em;align-items:center;justify-content:center;font-family:'"+family+"',sans-serif;font-size:64px;font-weight:900;line-height:1.15;white-space:nowrap;color:"+accent;
   const acc=[];
@@ -347,8 +347,11 @@ async function mount(view,project,audio,playBtn,exportBtn,status){
   try{await Promise.all((project.script.segments||[]).map(seg=>{const src=seg.photo&&seg.photo.dataUrl;if(!src)return Promise.resolve();const im=new Image();im.src=src;return im.decode().catch(()=>{});}));}catch(_){}try{
     const videoFont=String(project.videoTheme?.font||"Montserrat");
     const fontUrl="https://fonts.googleapis.com/css2?family="+encodeURIComponent(videoFont).replace(/%20/g,"+")+":wght@400;500;600;700;800;900&display=swap";
-    if(![...document.querySelectorAll('link[data-clipsvi-video-font]')].some(link=>link.dataset.clipsviVideoFont===videoFont)){
-      const link=document.createElement("link");link.rel="stylesheet";link.href=fontUrl;link.dataset.clipsviVideoFont=videoFont;document.head.appendChild(link);
+    let fontLink=[...document.querySelectorAll('link[data-clipsvi-video-font]')].find(link=>link.dataset.clipsviVideoFont===videoFont);
+    if(!fontLink){
+      fontLink=document.createElement("link");fontLink.rel="stylesheet";fontLink.href=fontUrl;fontLink.dataset.clipsviVideoFont=videoFont;
+      const loaded=new Promise(resolve=>{fontLink.onload=resolve;fontLink.onerror=resolve;setTimeout(resolve,3500);});
+      document.head.appendChild(fontLink);await loaded;
     }
     await Promise.race([Promise.all([500,600,700,800,900].map(w=>document.fonts.load(w+' 40px "'+videoFont+'"','Аб Ab 12'))),sleep(3500)]);
   }catch(_){}
