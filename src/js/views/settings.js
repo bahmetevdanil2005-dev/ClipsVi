@@ -8,11 +8,33 @@ const DEFAULTS = {
   font: 'Montserrat'
 };
 const FONTS = [
-  { name: 'Montserrat', label: 'Montserrat', sample: 'Современный и выразительный' },
-  { name: 'Inter', label: 'Inter', sample: 'Чистый и универсальный' },
-  { name: 'Manrope', label: 'Manrope', sample: 'Мягкий геометричный' },
-  { name: 'Roboto', label: 'Roboto', sample: 'Нейтральный и привычный' },
-  { name: 'Arial', label: 'Arial', sample: 'Системный и лаконичный' }
+  { name: "Montserrat", label: "Montserrat", sample: "Гротеск · геометричный" },
+  { name: "Inter", label: "Inter", sample: "Гротеск · нейтральный" },
+  { name: "Manrope", label: "Manrope", sample: "Гротеск · мягкий" },
+  { name: "Space Grotesk", label: "Space Grotesk", sample: "Гротеск · технологичный" },
+  { name: "Rubik", label: "Rubik", sample: "Гротеск · дружелюбный" },
+  { name: "IBM Plex Sans", label: "IBM Plex Sans", sample: "Гротеск · редакционный" },
+  { name: "Anton", label: "Anton", sample: "Жирный · плакатный" },
+  { name: "Archivo Black", label: "Archivo Black", sample: "Жирный · массивный" },
+  { name: "Russo One", label: "Russo One", sample: "Жирный · спортивный" },
+  { name: "Unbounded", label: "Unbounded", sample: "Дисплейный · футуристичный" },
+  { name: "Bungee", label: "Bungee", sample: "Дисплейный · комиксный" },
+  { name: "Righteous", label: "Righteous", sample: "Дисплейный · округлый" },
+  { name: "Bebas Neue", label: "Bebas Neue", sample: "Узкий · высокий" },
+  { name: "Oswald", label: "Oswald", sample: "Узкий · редакционный" },
+  { name: "Barlow Condensed", label: "Barlow Condensed", sample: "Узкий · современный" },
+  { name: "Teko", label: "Teko", sample: "Узкий · спортивный" },
+  { name: "Roboto Condensed", label: "Roboto Condensed", sample: "Узкий · универсальный" },
+  { name: "Caveat", label: "Caveat", sample: "Рукописный · живой" },
+  { name: "Permanent Marker", label: "Permanent Marker", sample: "Рисованный · маркерный" },
+  { name: "Pacifico", label: "Pacifico", sample: "Рукописный · плавный" },
+  { name: "Lobster", label: "Lobster", sample: "Рукописный · винтажный" },
+  { name: "Comfortaa", label: "Comfortaa", sample: "Округлый · мягкий" },
+  { name: "Playfair Display", label: "Playfair Display", sample: "С засечками · классический" },
+  { name: "Cormorant Garamond", label: "Cormorant Garamond", sample: "С засечками · журнальный" },
+  { name: "Abril Fatface", label: "Abril Fatface", sample: "С засечками · плакатный" },
+  { name: "Press Start 2P", label: "Press Start 2P", sample: "Пиксельный · ретро" },
+  { name: "Arial", label: "Arial", sample: "Системный" }
 ];
 
 function readSettings() {
