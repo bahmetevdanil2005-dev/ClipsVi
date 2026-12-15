@@ -38,6 +38,8 @@ function saveSettings(value) {
   applySettings(value);
 }
 
+export function applySavedTheme() { applySettings(readSettings()); }
+
 export function render() {
   const section = document.createElement('section');
   section.className = 'view settings-view';
