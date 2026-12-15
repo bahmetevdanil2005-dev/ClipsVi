@@ -184,7 +184,8 @@ function canvasBg(effect,w,h,Q,palette){
 function makeBg(index,WR,HR,Q,A,theme){
    const bp=theme?.palettes?.backgrounds;
   if(index>=14&&window.ClipViMotionBackgrounds){
-    const api=window.ClipViMotionBackgrounds,idx=index-14;
+    const api=window.ClipViMotionBackgrounds,idx=index-14,bp=theme?.palettes?.backgrounds;
+    if(bp)api.setPalette({glow:bp.glow||bp.base,soft:bp.soft||bp.glow||bp.base});
     const stage=document.createElement("div");stage.className="background-stage cv-motion-background";
     stage.style.cssText="width:"+WR+"px;height:"+HR+"px;aspect-ratio:auto;overflow:hidden";
     const cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(WR));cv.height=Math.max(1,Math.round(HR));
