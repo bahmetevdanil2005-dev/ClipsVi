@@ -147,7 +147,7 @@ const toDataUrl=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.res
 const WARM=[];
 function getImg(key,loader,done){if(key in IMG)return IMG[key];IMG[key]=null;(async()=>{try{IMG[key]=await loader()||false}catch(_){IMG[key]=false}if(IMG[key]&&String(IMG[key]).startsWith("data:")){const w=new Image();w.src=IMG[key];WARM.push(w);try{await w.decode()}catch(_){}}done&&done()})();return null}
 const SET=()=>typeof ICON_SET!=="undefined"?ICON_SET:"line-md";
-const iconSvg=(n,done)=>getImg("s:"+n,async()=>{const r=await fetch("https://api.iconify.design/"+SET()+"/"+encodeURIComponent(n)+".svg?color=%232563eb");if(!r.ok)return null;const t=await r.text();return /<svg/.test(t)?t.replace(/<svg([^>]*)>/,(m,x)=>"<svg"+x.replace(/\s(width|height)="[^"]*"/g,"")+">"):null},done);
+const iconSvg=(n,done,color="#2563eb")=>getImg("s:"+n+":"+color,async()=>{const r=await fetch("https://api.iconify.design/"+SET()+"/"+encodeURIComponent(n)+".svg?color=%23"+String(color).replace("#",""));if(!r.ok)return null;const t=await r.text();return /<svg/.test(t)?t.replace(/<svg([^>]*)>/,(m,x)=>"<svg"+x.replace(/\s(width|height)="[^"]*"/g,"")+">"):null},done);
 function logoUrl(name,done){return getImg("b:"+name.toLowerCase(),async()=>{
   const r=window.clipviLogoSources?await window.clipviLogoSources(name):null,list=r?(r.user?[r.user]:(r.urls||[])):[],W=typeof WORKER_URL!=="undefined"?WORKER_URL:"";
   for(const u of list){try{const res=await fetch(r.user?u:W+"/logo?u="+encodeURIComponent(u));if(!res.ok)continue;const b=await res.blob(),d=await toDataUrl(b);if(d)return d}catch(_){}}return null},done)}
@@ -180,7 +180,7 @@ function canvasBg(effect,w,h,Q){
   }
   return{cv,seek(n){if(frame<0||n<frame)init();if(effect===11){frame=n;step(true);return}while(frame<n){step(effect===12?n-frame<=40:n-frame<=1)}}};
 }
-function makeBg(index,WR,HR,Q,A){
+function makeBg(index,WR,HR,Q,A,theme){
   if(index>=14&&window.ClipViMotionBackgrounds){
     const api=window.ClipViMotionBackgrounds,idx=index-14;
     const stage=document.createElement("div");stage.className="background-stage cv-motion-background";
@@ -205,11 +205,14 @@ function makeBg(index,WR,HR,Q,A){
       if(index===8){const cx=(cols-1)/2,cy=(rows-1)/2,maxD=Math.hypot(cx,cy)||1,d=Math.hypot(x-cx,y-cy)/maxD;c.style.animationDelay=(-(1-d)*1.25)+"s"}
       m.appendChild(c)}stage.appendChild(m)}
   let cb=null;if(index>=10){cb=canvasBg(index+1,WR,HR,Q);stage.appendChild(cb.cv)}
-  return{html:stage.outerHTML,node:stage,css:A.bgCss,canvas:cb};
+  const bp=theme?.palettes?.backgrounds;
+  let bgCss=A.bgCss;
+  if(bp){bgCss=bgCss.replace(/#2563eb/gi,bp.glow).replace(/#1d4ed8/gi,bp.soft).replace(/rgba\\(37,99,235,/gi,"rgba("+hexRgb(bp.glow)+",").replace(/rgba\\(29,78,216,/gi,"rgba("+hexRgb(bp.soft)+",");}
+  return{html:stage.outerHTML,node:stage,css:bgCss,canvas:cb};
 }
 
 // ---------- узлы сцены ----------
-const SHEETS=new Map();
+function hexRgb(hex){const n=parseInt(String(hex||"#2563eb").replace("#",""),16);return (n>>16)+"," + ((n>>8)&255)+","+(n&255);}\nconst SHEETS=new Map();
 function sheet(css){let h=SHEETS.get(css);if(h===undefined){try{h=new CSSStyleSheet();h.replaceSync(css)}catch(_){h=null}SHEETS.set(css,h)}return h}
 function makeItem(css,node){
   const host=document.createElement("div");host.className="cv-item";host.style.cssText="position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform";
@@ -223,20 +226,20 @@ const UNIQ="width:auto;height:auto;min-width:0;min-height:0;overflow:visible;bor
 function makeSub(words,spec,A,accSet,theme){
   const colors=theme||{accent:"#438cff",secondary:"#2563eb",highlight:"#60a5fa"};
   const family=String(colors.font||"Montserrat").replace(/["\\]/g,"");
-  const accent=colors.accent||"#438cff";
+  const accent=colors.accent||"#438cff";\n  const wordColor=palette?.text||accent,accentColor=palette?.accent||colors.highlight||accent;
   const rgb=hex=>{const n=parseInt(String(hex).replace("#",""),16);return (n>>16)+"," + ((n>>8)&255)+","+(n&255)};
   const css=A.subCss.replace(/#2563eb|rgb\(37,99,235\)/gi,accent).replace(/rgba\(37,99,235,/gi,"rgba("+rgb(accent)+",").replace(/rgb\(29,78,216\)/gi,colors.secondary||accent);
   const demo=document.createElement("div");demo.className="subtitle-demo anim-"+spec.preset;
-  demo.style.cssText="width:max-content;height:auto;overflow:visible;padding:0;display:flex;gap:.28em;align-items:center;justify-content:center;font-family:'"+family+"',sans-serif;font-size:64px;font-weight:900;line-height:1.15;white-space:nowrap;color:"+accent;
+  demo.style.cssText="width:max-content;height:auto;overflow:visible;padding:0;display:flex;gap:.28em;align-items:center;justify-content:center;font-family:'"+family+"',sans-serif;font-size:64px;font-weight:900;line-height:1.15;white-space:nowrap;color:"+wordColor;
   const acc=[];
   words.forEach((w,i)=>{const up=w.toLocaleUpperCase("ru-RU"),k=strip(w).toLowerCase(),isA=accSet.size?accSet.has(k):(/\d/.test(w)||(strip(w).length>=2&&strip(w)===strip(w).toUpperCase()&&/[A-ZА-ЯЁ]/.test(strip(w))));
-    if(isA&&spec.accent){const card=document.createElement("article");card.className="accent-card kw-"+spec.accent;card.style.cssText=UNIQ;const sp=document.createElement("span");sp.className="kw-text subtitle-word";sp.style.cssText="font-family:'"+family+"',sans-serif;font-weight:900;white-space:nowrap;color:"+(colors.highlight||accent);sp.textContent=up;card.appendChild(sp);
+    if(isA&&spec.accent){const card=document.createElement("article");card.className="accent-card kw-"+spec.accent;card.style.cssText=UNIQ;const sp=document.createElement("span");sp.className="kw-text subtitle-word";sp.style.cssText="font-family:'"+family+"',sans-serif;font-weight:900;white-space:nowrap;color:"+accentColor;sp.textContent=up;card.appendChild(sp);
       if(spec.accent>=9&&typeof createAccentRays==="function"){createAccentRays(card,spec.accent);card.querySelectorAll("line,stop").forEach(x=>{["stroke","stop-color"].forEach(a=>{if(x.hasAttribute(a))x.setAttribute(a,colors.highlight||accent)});const f=x.getAttribute("filter");if(f)x.setAttribute("filter",f.replace(/#fff/g,colors.highlight||accent).replace(/rgba\(255,255,255,/g,"rgba("+rgb(colors.highlight||accent)+","))})}demo.appendChild(card);acc.push(card)}
-    else{const sp=document.createElement("span");sp.className="subtitle-word";sp.textContent=up;sp.style.color=accent;demo.appendChild(sp)}
+    else{const sp=document.createElement("span");sp.className="subtitle-word";sp.textContent=up;sp.style.color=wordColor;demo.appendChild(sp)}
     const last=demo.lastChild;if(last&&last.style&&i>0)last.style.animationDelay=(i*.08)+"s"});
   const it=makeItem(css+"\n"+"",demo);it.acc=acc;it.local=true;return it;
 }
-function makeInfo(tpl,A,plan){
+function makeInfo(tpl,A,plan,theme){
   const stage=document.createElement("div");stage.className="stage";stage.style.cssText="width:360px;height:225px;aspect-ratio:16/10;display:grid;place-items:center;overflow:visible;background:transparent;--e:cubic-bezier(.22,1.35,.36,1)";stage.style.setProperty("--h",String(tpl.h??210));stage.innerHTML=plan.html||tpl.html;
   const slots=extractSlots(tpl.name,tpl.html);applySlots(stage,slots,plan.vals||autoVals(tpl.name,slots,plan));
   const infoCss=A.info.css+"\n.stage{width:360px!important;height:225px!important;min-width:360px!important;max-width:360px!important;aspect-ratio:16/10!important;overflow:hidden!important;background:transparent!important;display:grid!important;place-items:center!important}";
@@ -244,11 +247,11 @@ function makeInfo(tpl,A,plan){
 }
 function makeUi(idx,A,plan){const w=document.createElement("div");w.className="grid";w.style.cssText="display:block;width:250px;perspective:1500px";w.innerHTML=A.ui.html[idx];
   if(plan&&plan.vals)applySlots(w,extractSlots(A.ui.names[idx],A.ui.html[idx]),plan.vals);const it=makeItem(A.ui.css,w);it.local=true;return it}
-function makeIcon(name,redraw){
+function makeIcon(name,redraw,theme){
   const d=document.createElement("div");d.className="ic";
   const it=makeItem(".ic{width:230px;height:230px;display:grid;place-items:center}.ic svg{width:200px;height:200px;overflow:visible}",d);it.local=true;
   const put=()=>{const t=IMG["s:"+name];if(t&&!d.firstChild){d.innerHTML=t;it.refresh=true}};
-  const t0=iconSvg(name,()=>{put();redraw&&redraw()});if(t0)put();
+  const iconColor=theme?.palettes?.icons?.primary||"#2563eb";\n   const t0=iconSvg(name,()=>{put();redraw&&redraw()},iconColor);if(t0)put();
   return it;
 }
 function makeCanvasIcon(player){
@@ -370,8 +373,8 @@ async function mount(view,project,audio,playBtn,exportBtn,status){
   function buildEl(k){const p=plans[k],key=p.key;let it;
     if(key==="none"||key==="logo")return null;
     if(key[0]==="u")it=makeUi(+key.slice(1)-1,A,p);
-    else if(key.slice(0,2)==="i:"&&A.info){const tpl=A.info.templates.find(t=>t.name===key.slice(2));it=tpl?makeInfo(tpl,A,p):makeIcon(p.icon,redraw)}
-    else it=p.player?makeCanvasIcon(p.player):makeIcon(p.icon,redraw);
+    else if(key.slice(0,2)==="i:"&&A.info){const tpl=A.info.templates.find(t=>t.name===key.slice(2));it=tpl?makeInfo(tpl,A,p,project.videoTheme):makeIcon(p.icon,redraw,project.videoTheme)}
+    else it=p.player?makeCanvasIcon(p.player):makeIcon(p.icon,redraw,project.videoTheme);
     return it}
   function makePhoto(k){
     const data=project.script.segments[k]&&project.script.segments[k].photo&&project.script.segments[k].photo.dataUrl;
@@ -384,7 +387,7 @@ async function mount(view,project,audio,playBtn,exportBtn,status){
   }
   function fitIn(it,z,cap){const w=it.node.offsetWidth||it.host.offsetWidth||250,h=it.node.offsetHeight||it.host.offsetHeight||250,s=Math.min(z.w/w,z.h/h,cap||1.2);place(it,z.x+(z.w-w*s)/2,z.y+(z.h-h*s)/2,s,3)}
   function ensure(key,factory,t0){let it=mounted.get(key);if(!it){built++;it=factory();it.t0=t0;it.key=key;it.host.style.visibility="hidden";world.appendChild(it.host);mounted.set(key,it)}return it}
-  const useBg=i=>ensure("bg:"+i,()=>{const b=makeBg(i,WR,HR,Q,A),x=makeItem(b.css,b.node);x.bg=b;return x},0);
+  const useBg=i=>ensure("bg:"+i,()=>{const b=makeBg(i,WR,HR,Q,A,project.videoTheme),x=makeItem(b.css,b.node);x.bg=b;return x},0);
   const useEl=k=>{if(plans[k].key==="none"||plans[k].key==="logo")return null;const it=ensure("el:"+k,()=>buildEl(k),segs[k].a);if(!it.placed){fitIn(it,zones(k).el);it.placed=true}return it};
   function useSub(k,ci){const ch=segs[k].ch[ci],g=segs.slice(0,k).reduce((a,x)=>a+x.ch.length,0)+ci;
     const segSpec=project.script.segments[k]||{},preset=Number(segSpec.subtitlePreset)||order[g%8],accent=Number(segSpec.subtitleAccent)||((k*3+g)%11)+1;const it=ensure("sub:"+k+":"+ci,()=>makeSub(ch.words,{preset,accent},A,accSets[k],project.videoTheme),ch.a);
