@@ -16,7 +16,7 @@ const applyBackgroundPalette=()=>{
  if(!style){style=document.createElement("style");style.id="clipsvi-photo-background-palette";section.appendChild(style)}
  style.textContent=".library-background-grid .background-stage .layer:before,.library-background-grid .background-stage .layer:after{--cv-photo-primary:"+primary+"!important;--cv-photo-secondary:"+secondary+"!important}"+
  ".library-background-grid .background-stage.s1 .layer{background-image:linear-gradient(to right,"+primary+"55 2px,transparent 2px),linear-gradient(to bottom,"+primary+"55 2px,transparent 2px)!important}"+
- ".library-background-grid .background-stage.s2{background:radial-gradient(circle at 50% 50%,"+(p.light||"#f3f9ff")+" 0%,"+(p.deep||p.base||"#dbe7f5")+" 100%)!important}"+
+ ".library-background-grid .background-stage.s2{background-image:none!important;background-color:#fff!important}"+
  ".library-background-grid .background-stage.s2 .layer:before{background:repeating-conic-gradient(from 0deg at 50% 50%,"+primary+"55 0deg 1.6deg,transparent 1.6deg 8deg)!important}"+
  ".library-background-grid .background-stage.s3 .layer{background-image:radial-gradient(circle,"+primary+"99 2.4px,transparent 3.1px)!important}"+
  ".library-background-grid .background-stage.s4 svg{stroke:"+primary+"!important}"+
@@ -27,7 +27,7 @@ const applyBackgroundPalette=()=>{
  ".library-background-grid .background-stage.s9 .cell{background:"+primary+"!important}"+
  ".library-background-grid .background-stage.s10 .layer{background:radial-gradient(ellipse 60% 50% at 30% 40%,"+primary+"66,transparent 60%),radial-gradient(ellipse 60% 50% at 70% 60%,"+secondary+"55,transparent 60%)!important}"+
  ".library-background-grid .background-stage.s10 .layer:after{background:radial-gradient(ellipse 40% 30% at 60% 30%,"+primary+"66,transparent 60%),radial-gradient(ellipse 50% 40% at 40% 70%,"+secondary+"55,transparent 60%)!important}"+
- ".library-background-grid .background-stage.s4,.library-background-grid .background-stage.s5,.library-background-grid .background-stage.s6,.library-background-grid .background-stage.s7,.library-background-grid .background-stage.s8,.library-background-grid .background-stage.s9,.library-background-grid .background-stage.s10{background:linear-gradient(145deg,"+(p.light||"#f6f9fd")+","+(p.deep||p.base||"#dbe7f5")+")!important}";
+ ".library-background-grid .background-card .background-stage{background-color:#fff!important;background-image:none!important}";
  ClipViMotionBackgrounds.setPalette({glow:primary,soft:secondary});
 };
 
