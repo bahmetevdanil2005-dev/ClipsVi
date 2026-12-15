@@ -11,10 +11,10 @@ const photoBackgroundPalette=()=>readVideoTheme().palettes?.backgrounds||null;
 const colorRgb=hex=>{const h=String(hex||"#2563eb").replace("#","");return /^[0-9a-f]{6}$/i.test(h)?[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)].join(","):"37,99,235"};
 const applyBackgroundPalette=()=>{
  const p=photoBackgroundPalette();if(!p)return;
- const primary=p.glow||p.base||"#2563eb",secondary=p.soft||p.glow||primary;
+ const background=p.base||"#ffffff",primary=p.glow||p.base||"#2563eb",secondary=p.soft||p.glow||primary;
  let style=section.querySelector("#clipsvi-photo-background-palette");
  if(!style){style=document.createElement("style");style.id="clipsvi-photo-background-palette";section.appendChild(style)}
- style.textContent=".library-background-grid .background-card .background-stage{background:#fff!important;background-image:none!important}"+
+ style.textContent=".library-background-grid .background-card .background-stage{background:"+background+"!important;background-image:none!important}"+
  ".library-background-grid .background-stage .matrix{background:transparent!important}"+
  ".library-background-grid .background-stage .layer:before,.library-background-grid .background-stage .layer:after{--cv-photo-primary:"+primary+"!important;--cv-photo-secondary:"+secondary+"!important}"+
  ".library-background-grid .background-stage.s1 .layer{background-image:linear-gradient(to right,"+primary+"70 2px,transparent 2px),linear-gradient(to bottom,"+primary+"70 2px,transparent 2px)!important}"+
@@ -26,7 +26,7 @@ const applyBackgroundPalette=()=>{
  ".library-background-grid .background-stage.s7 .cell,.library-background-grid .background-stage.s8 .cell,.library-background-grid .background-stage.s9 .cell{background:"+primary+"!important}"+
  ".library-background-grid .background-stage.s10 .layer{background:radial-gradient(ellipse 60% 50% at 30% 40%,"+primary+"88,transparent 60%),radial-gradient(ellipse 60% 50% at 70% 60%,"+secondary+"77,transparent 60%)!important}"+
  ".library-background-grid .background-stage.s10 .layer:after{background:radial-gradient(ellipse 40% 30% at 60% 30%,"+primary+"88,transparent 60%),radial-gradient(ellipse 50% 40% at 40% 70%,"+secondary+"77,transparent 60%)!important}";
- ClipViMotionBackgrounds.setPalette({glow:primary,soft:secondary});
+ ClipViMotionBackgrounds.setPalette({base:background,glow:primary,soft:secondary});
 };
 
 legacyBackgroundNames.forEach((name,index)=>{
@@ -151,7 +151,7 @@ requestAnimationFrame(()=>{
 function startMotionLibraryCanvases(activeIndex){
  stopMotionLibraryCanvases();
  const p=photoBackgroundPalette()||{};
- ClipViMotionBackgrounds.setPalette({glow:p.glow||p.base,soft:p.soft||p.glow||p.base});
+ ClipViMotionBackgrounds.setPalette({base:p.base,glow:p.glow||p.base,soft:p.soft||p.glow||p.base});
  const canvas=motionLibraryCanvases[activeIndex];if(!canvas)return;canvas._active=true;
  const index=activeIndex;
  {const ctx=canvas.getContext("2d");let w=1,h=1,dpr=1,t=0,last=performance.now(),state=null;
