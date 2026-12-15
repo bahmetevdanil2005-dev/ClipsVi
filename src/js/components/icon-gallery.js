@@ -47,6 +47,19 @@ export function createIconGallery(root){
  const grid=root.querySelector(".icon-gallery-grid"),categoryBar=root.querySelector(".icon-gallery-categories");
  const search=root.querySelector(".icon-gallery-search"),more=root.querySelector(".icon-gallery-more"),count=root.querySelector(".icon-gallery-count");
  let allIcons=[],filtered=[],active=null,disposed=false,shown=0,observer=null,selectedCategory="all",query="";
+ const iconTheme=()=>{try{return JSON.parse(localStorage.getItem("clipsvi-theme-settings-v1")||"{}").palettes?.icons||null}catch(_){return null}};
+ const tintFilter=hex=>{
+  const n=parseInt(String(hex||"#438cff").replace("#",""),16),r=n>>16,g=(n>>8)&255,b=n&255;
+  const max=Math.max(r,g,b)/255,min=Math.min(r,g,b)/255,d=max-min;
+  let h=0;if(d){if(max===r/255)h=60*(((g-b)/255/d)%6);else if(max===g/255)h=60*((b-r)/255/d+2);else h=60*((r-g)/255/d+4)}
+  if(h<0)h+=360;
+  return "grayscale(1) sepia(1) saturate(5) hue-rotate("+Math.round(h-35)+"deg)";
+ };
+ const applyIconPalette=tile=>{
+  const p=iconTheme();if(!p)return;
+  const player=tile.querySelector(".icon-lottie-player");
+  if(player)player.style.filter=tintFilter(p.primary||p.accent||"#438cff");
+ };
  const stopObserver=()=>{observer?.disconnect();observer=null;};
  const pauseTile=tile=>{try{tile._player?.dotLottie?.pause();}catch(_){}};
  const playTile=tile=>{const p=tile._player;if(!p?.dotLottie)return;try{p.dotLottie.stop();p.dotLottie.play();}catch(_){}};
@@ -65,6 +78,7 @@ export function createIconGallery(root){
   player.addEventListener("loadError",()=>tile.classList.add("has-error"),{once:true});
   tile.querySelector(".icon-tile-art").appendChild(player);
   tile._player=player;
+  applyIconPalette(tile);
  };
  const attachObserver=()=>{
   stopObserver();
@@ -80,6 +94,7 @@ export function createIconGallery(root){
   if(disposed)return;
   const slice=filtered.slice(0,shown);
   grid.innerHTML=slice.map((icon,i)=>'<button class="icon-tile" type="button" data-icon="'+icon.id+'" aria-label="'+labelFor(icon)+'" aria-pressed="false"><span class="icon-tile-art"><span class="icon-tile-art-inner"></span></span><span class="icon-tile-name">'+labelFor(icon)+'</span><span class="icon-tile-index">'+String(i+1).padStart(3,"0")+'</span></button>').join("");
+  grid.querySelectorAll(".icon-tile").forEach(applyIconPalette);
   count.textContent=filtered.length?("Показано "+slice.length+" из "+filtered.length):"Ничего не найдено";
   more.hidden=shown>=filtered.length;
   attachObserver();
