@@ -127,9 +127,24 @@ async function align(body,env){
  return {words,audioDuration,model:result.model};
 }
 
+async function newsProxy(request,env){
+ const headers={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Methods":"GET,OPTIONS","Access-Control-Allow-Headers":"Content-Type","Content-Type":"application/xml; charset=utf-8","Cache-Control":"public, max-age=300"};
+ const target=new URL(request.url).searchParams.get("url");
+ if(!target)return new Response("Missing url",{status:400,headers});
+ let parsed;try{parsed=new URL(target);}catch{return new Response("Invalid url",{status:400,headers});}
+ const allowed=["news.google.com","3dnews.ru","habr.com","www.theverge.com","techcrunch.com"];
+ if(parsed.protocol!=="https:"||!allowed.includes(parsed.hostname))return new Response("Source is not allowed",{status:403,headers});
+ try{
+  const upstream=await fetch(parsed.toString(),{headers:{"User-Agent":"ClipsVi-NewsRadar/1.0","Accept":"application/rss+xml, application/atom+xml, application/xml, text/xml, */*"},signal:AbortSignal.timeout(12000)});
+  if(!upstream.ok)return new Response("News source HTTP "+upstream.status,{status:upstream.status,headers});
+  return new Response(await upstream.text(),{status:200,headers});
+ }catch(error){return new Response("News source unavailable: "+String(error.message||error).slice(0,160),{status:502,headers});}
+}
+
 export default {async fetch(request,env){
  if(request.method==="OPTIONS")return new Response(null,{status:204,headers:cors(env)});
  const path=new URL(request.url).pathname;
+ if(request.method==="GET"&&new URL(request.url).searchParams.has("url"))return newsProxy(request,env);
  if(path==="/health"&&request.method==="GET")return json({ok:true,service:"ClipsVi Worker",configured:!!env.GEMINI_API_KEY,endpoints:["/script","/tts","/align"]},200,env);
  if(!["/script","/tts","/align"].includes(path))return json({error:"Маршрут не найден"},404,env);
  if(request.method!=="POST")return json({error:"Нужен POST"},405,env);
