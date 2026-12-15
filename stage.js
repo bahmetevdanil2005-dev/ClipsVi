@@ -257,7 +257,8 @@ function makeIcon(name,redraw,theme){
   const it=makeItem(".ic{width:230px;height:230px;display:grid;place-items:center}.ic svg{width:200px;height:200px;overflow:visible}",d);it.local=true;
   const iconColor=theme?.palettes?.icons?.primary||"#2563eb";
    const put=()=>{const t=IMG["s:"+name+":"+iconColor];if(t&&!d.firstChild){d.innerHTML=t;it.refresh=true}};
-  const iconColor=theme?.palettes?.icons?.primary||"#2563eb";\n   const t0=iconSvg(name,()=>{put();redraw&&redraw()},iconColor);if(t0)put();
+  const iconColor=theme?.palettes?.icons?.primary||"#2563eb";
+   const t0=iconSvg(name,()=>{put();redraw&&redraw()},iconColor);if(t0)put();
   return it;
 }
 function makeCanvasIcon(player){
