@@ -3,8 +3,8 @@ import { icon } from '../components/icons.js';
 const STORAGE_KEY = 'clipsvi-theme-settings-v1';
 const DEFAULTS = {
   accent: '#438cff',
-  secondary: '#8b5cf6',
-  highlight: '#28c6b7',
+  secondary: '#2563eb',
+  highlight: '#60a5fa',
   font: 'Montserrat'
 };
 const FONTS = [
@@ -70,7 +70,7 @@ export function render() {
     <div class="settings-heading">
       <div><p class="view-eyebrow">ПЕРСОНАЛИЗАЦИЯ</p><h1 class="view-title">Настройки</h1>
       <p class="view-description">Создай собственный стиль ClipsVi. Изменения можно предварительно посмотреть и в любой момент вернуть стандартную тему.</p></div>
-      <button class="settings-reset" type="button" data-reset>${icon('rotate-ccw')} <span>Сбросить</span></button>
+      <button class="settings-reset" type="button" data-reset>${icon('rotate-ccw')} <span>По умолчанию</span></button>
     </div>
     <div class="settings-layout">
       <div class="settings-main">
@@ -191,11 +191,10 @@ export function render() {
     sync();
   });
   section.querySelector('[data-reset]').addEventListener('click', () => {
-    value = { ...DEFAULTS };
-    localStorage.removeItem(STORAGE_KEY);
+    value = { ...value, accent: DEFAULTS.accent, secondary: DEFAULTS.secondary, highlight: DEFAULTS.highlight };
     sync();
     paletteBox.hidden = true; applyPalette.disabled = true;
-    status.textContent = 'Стандартная тема восстановлена.';
+    status.textContent = 'Исходные цвета ClipsVi восстановлены.';
   });
   sync();
   return section;
