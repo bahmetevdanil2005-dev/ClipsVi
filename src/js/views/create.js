@@ -922,6 +922,7 @@ export function render(){
       format:formatValue==="16:9"?"horizontal":formatValue==="1:1"?"square":"vertical",
       hasVoice:!!voiceBlob,
       audioBlob:voiceBlob||undefined,
+      videoTheme:themeSettings(),
       libraryPlan:{background:"Плавный градиент"},
       script:{segments:stageSegments}
     };
