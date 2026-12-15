@@ -224,7 +224,7 @@ function place(it,x,y,s,z){it.box={x,y,s};it.host.style.transform="translate("+x
 const POP="@keyframes cvpop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}";
 const UNIQ="width:auto;height:auto;min-width:0;min-height:0;overflow:visible;border:0;background:transparent;box-shadow:none;padding:0;display:flex;align-items:center;justify-content:center";
 function makeSub(words,spec,A,accSet,theme){
-  const colors=theme||{accent:"#438cff",secondary:"#2563eb",highlight:"#60a5fa"};
+  const palette=theme?.palettes?.subtitles;\n   const colors=palette?{accent:palette.text,secondary:palette.outline,highlight:palette.accent,font:theme.font}:{...(theme||{accent:"#438cff",secondary:"#2563eb",highlight:"#60a5fa"})};
   const family=String(colors.font||"Montserrat").replace(/["\\]/g,"");
   const accent=colors.accent||"#438cff";\n  const wordColor=palette?.text||accent,accentColor=palette?.accent||colors.highlight||accent;
   const rgb=hex=>{const n=parseInt(String(hex).replace("#",""),16);return (n>>16)+"," + ((n>>8)&255)+","+(n&255)};
@@ -250,7 +250,7 @@ function makeUi(idx,A,plan){const w=document.createElement("div");w.className="g
 function makeIcon(name,redraw,theme){
   const d=document.createElement("div");d.className="ic";
   const it=makeItem(".ic{width:230px;height:230px;display:grid;place-items:center}.ic svg{width:200px;height:200px;overflow:visible}",d);it.local=true;
-  const put=()=>{const t=IMG["s:"+name];if(t&&!d.firstChild){d.innerHTML=t;it.refresh=true}};
+  const iconColor=theme?.palettes?.icons?.primary||"#2563eb";\n   const put=()=>{const t=IMG["s:"+name+":"+iconColor];if(t&&!d.firstChild){d.innerHTML=t;it.refresh=true}};
   const iconColor=theme?.palettes?.icons?.primary||"#2563eb";\n   const t0=iconSvg(name,()=>{put();redraw&&redraw()},iconColor);if(t0)put();
   return it;
 }
