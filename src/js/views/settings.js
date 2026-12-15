@@ -41,15 +41,8 @@ function readSettings() {
   catch { return { ...DEFAULTS }; }
 }
 function validHex(value) { return /^#[0-9a-f]{6}$/i.test(value); }
-function applySettings(value) {
-  const root = document.documentElement;
-  root.style.setProperty('--accent', value.accent);
-  root.style.setProperty('--accent-soft', hexToRgba(value.accent, .15));
-  root.style.setProperty('--theme-secondary', value.secondary);
-  root.style.setProperty('--theme-highlight', value.highlight);
-  root.style.setProperty('--font-main', value.font === 'Arial' ? 'Arial, sans-serif' : "'" + value.font + "', sans-serif");
-  document.body.style.fontFamily = 'var(--font-main)';
-}
+// Настройки персонализируют только видеоряд. Глобальную тему приложения не меняем.
+function applySettings(_value) {}
 function hexToRgba(hex, alpha) {
   const n = parseInt(hex.slice(1), 16);
   return `rgba(${n >> 16}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
