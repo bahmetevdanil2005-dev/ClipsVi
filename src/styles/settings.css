@@ -68,3 +68,12 @@
 .settings-preview-note{font-size:9px;color:var(--muted);line-height:1.6;margin:14px 2px 0}
 @media(max-width:850px){.settings-layout{grid-template-columns:1fr}.settings-preview-card{position:relative;top:auto}.settings-preview{min-height:330px}.settings-preview-art{min-height:330px}.settings-preview-copy{margin-top:42px}}
 @media(max-width:560px){.settings-heading{align-items:flex-start;flex-direction:column;margin-bottom:26px}.settings-reset{align-self:flex-end}.settings-card{padding:18px;border-radius:18px}.settings-card-head{display:block}.settings-card-head p{text-align:left;margin:9px 0 0;max-width:none}.settings-font-option{gap:8px;padding:12px 10px}.settings-font-sample{font-size:12px}.settings-font-meta small{font-size:8px}}
+
+/* Фото-палитры видеоряда: четыре независимые группы */
+.settings-palette{display:grid;gap:16px}
+.settings-palette-group{padding:13px;border:1px solid rgba(130,155,190,.12);border-radius:13px;background:rgba(7,12,19,.38)}
+.settings-palette-group>b{display:block;margin-bottom:11px;font-size:11px;color:#dce6f5}
+.settings-palette-swatches{display:flex;flex-wrap:wrap;gap:9px}
+.settings-role-swatch{display:grid;gap:5px;justify-items:center;min-width:54px;color:var(--muted);font-size:9px}
+.settings-role-swatch i{width:34px;height:28px;border:1px solid rgba(255,255,255,.16);border-radius:7px}
+.settings-role-swatch input{width:30px;height:22px;padding:0;border:0;background:transparent;cursor:pointer}
