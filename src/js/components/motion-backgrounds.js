@@ -92,21 +92,6 @@ const BG=[
 const names=BG.map(x=>x[0]);
 function setPalette(palette){const hex=v=>{const h=String(v||'').replace('#','');return /^[0-9a-f]{6}$/i.test(h)?[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)].join(','):'37,99,235'};A=hex(palette?.glow||palette?.primary||palette?.base);L=hex(palette?.soft||palette?.secondary||palette?.glow||palette?.base);}
 function init(index,w,h){const entry=BG[index];return entry&&entry[2]?entry[2](w,h):null;}
-function draw(index,ctx,w,h,time,dt,state){
- const entry=BG[index];if(!entry)return;
- const cv=draw._cv||(draw._cv=document.createElement('canvas'));if(cv.width!==Math.ceil(w)||cv.height!==Math.ceil(h)){cv.width=Math.ceil(w);cv.height=Math.ceil(h)}
- const off=cv.getContext('2d',{willReadFrequently:true});entry[1](off,w,h,time,dt,state);
- const image=off.getImageData(0,0,cv.width,cv.height),d=image.data,parts=A.split(',').map(Number);
- for(let i=0;i<d.length;i+=4){
-  const r=d[i],g=d[i+1],b=d[i+2],max=Math.max(r,g,b),min=Math.min(r,g,b),sat=max?((max-min)/max):0;
-  if(r>235&&g>235&&b>235){d[i]=d[i+1]=d[i+2]=255;continue}
-  if(sat>.035){
-   const lum=.2126*r+.7152*g+.0722*b,amount=Math.min(.92,Math.max(.12,sat*1.35));
-   const target=parts.map(v=>Math.max(0,Math.min(255,v*(.55+lum/510))));
-   d[i]=Math.round(r*(1-amount)+target[0]*amount);d[i+1]=Math.round(g*(1-amount)+target[1]*amount);d[i+2]=Math.round(b*(1-amount)+target[2]*amount);
-  }
- }
- off.putImageData(image,0,0);ctx.clearRect(0,0,w,h);ctx.drawImage(cv,0,0,w,h);
-}
+function draw(index,ctx,w,h,time,dt,state){const entry=BG[index];if(!entry)return;entry[1](ctx,w,h,time,dt,state);}
 window.ClipViMotionBackgrounds={names,setPalette,init,draw,count:BG.length};
 })();
