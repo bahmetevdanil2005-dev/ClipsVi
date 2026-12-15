@@ -8,33 +8,32 @@ const DEFAULTS = {
   font: 'Montserrat'
 };
 const FONTS = [
-  { name: "Montserrat", label: "Montserrat", sample: "Гротеск · геометричный" },
-  { name: "Inter", label: "Inter", sample: "Гротеск · нейтральный" },
-  { name: "Manrope", label: "Manrope", sample: "Гротеск · мягкий" },
-  { name: "Space Grotesk", label: "Space Grotesk", sample: "Гротеск · технологичный" },
-  { name: "Rubik", label: "Rubik", sample: "Гротеск · дружелюбный" },
-  { name: "IBM Plex Sans", label: "IBM Plex Sans", sample: "Гротеск · редакционный" },
-  { name: "Anton", label: "Anton", sample: "Жирный · плакатный" },
-  { name: "Archivo Black", label: "Archivo Black", sample: "Жирный · массивный" },
-  { name: "Russo One", label: "Russo One", sample: "Жирный · спортивный" },
-  { name: "Unbounded", label: "Unbounded", sample: "Дисплейный · футуристичный" },
-  { name: "Bungee", label: "Bungee", sample: "Дисплейный · комиксный" },
-  { name: "Righteous", label: "Righteous", sample: "Дисплейный · округлый" },
-  { name: "Bebas Neue", label: "Bebas Neue", sample: "Узкий · высокий" },
-  { name: "Oswald", label: "Oswald", sample: "Узкий · редакционный" },
-  { name: "Barlow Condensed", label: "Barlow Condensed", sample: "Узкий · современный" },
-  { name: "Teko", label: "Teko", sample: "Узкий · спортивный" },
-  { name: "Roboto Condensed", label: "Roboto Condensed", sample: "Узкий · универсальный" },
-  { name: "Caveat", label: "Caveat", sample: "Рукописный · живой" },
-  { name: "Permanent Marker", label: "Permanent Marker", sample: "Рисованный · маркерный" },
-  { name: "Pacifico", label: "Pacifico", sample: "Рукописный · плавный" },
-  { name: "Lobster", label: "Lobster", sample: "Рукописный · винтажный" },
-  { name: "Comfortaa", label: "Comfortaa", sample: "Округлый · мягкий" },
-  { name: "Playfair Display", label: "Playfair Display", sample: "С засечками · классический" },
-  { name: "Cormorant Garamond", label: "Cormorant Garamond", sample: "С засечками · журнальный" },
-  { name: "Abril Fatface", label: "Abril Fatface", sample: "С засечками · плакатный" },
-  { name: "Press Start 2P", label: "Press Start 2P", sample: "Пиксельный · ретро" },
-  { name: "Arial", label: "Arial", sample: "Системный" }
+  { name: "Montserrat", label: "Montserrat", sample: "Геометричный универсальный" },
+  { name: "Inter", label: "Inter", sample: "Чистый современный" },
+  { name: "Manrope", label: "Manrope", sample: "Мягкий геометричный" },
+  { name: "Rubik", label: "Rubik", sample: "Округлый выразительный" },
+  { name: "IBM Plex Sans", label: "IBM Plex Sans", sample: "Редакционный технический" },
+  { name: "Roboto", label: "Roboto", sample: "Универсальный нейтральный" },
+  { name: "Open Sans", label: "Open Sans", sample: "Читаемый универсальный" },
+  { name: "PT Sans", label: "PT Sans", sample: "Русский классический гротеск" },
+  { name: "Ubuntu", label: "Ubuntu", sample: "Характерный гуманистический" },
+  { name: "Golos Text", label: "Golos Text", sample: "Современный русский гротеск" },
+  { name: "Fira Sans", label: "Fira Sans", sample: "Технический гротеск" },
+  { name: "Oswald", label: "Oswald", sample: "Узкий высокий" },
+  { name: "Roboto Condensed", label: "Roboto Condensed", sample: "Узкий компактный" },
+  { name: "PT Serif", label: "PT Serif", sample: "Классический с засечками" },
+  { name: "Noto Serif", label: "Noto Serif", sample: "Универсальная антиква" },
+  { name: "Playfair Display", label: "Playfair Display", sample: "Контрастный журнальный" },
+  { name: "Cormorant Garamond", label: "Cormorant Garamond", sample: "Изящный кинематографичный" },
+  { name: "Lora", label: "Lora", sample: "Мягкий книжный" },
+  { name: "Caveat", label: "Caveat", sample: "Рукописный" },
+  { name: "Bad Script", label: "Bad Script", sample: "Рисованный от руки" },
+  { name: "Comfortaa", label: "Comfortaa", sample: "Округлый мягкий" },
+  { name: "Unbounded", label: "Unbounded", sample: "Футуристичный дисплейный" },
+  { name: "Russo One", label: "Russo One", sample: "Жирный спортивный" },
+  { name: "Yeseva One", label: "Yeseva One", sample: "Плакатный с засечками" },
+  { name: "Noto Sans", label: "Noto Sans", sample: "Нейтральный универсальный" },
+  { name: "Noto Sans Mono", label: "Noto Sans Mono", sample: "Моноширинный технический" }
 ];
 
 function readSettings() {
@@ -95,14 +94,14 @@ export function render() {
         <section class="settings-card">
           <div class="settings-card-head"><div><span class="settings-index">03</span><h2>Шрифты</h2></div><p>Выбери гарнитуру и сразу оцени её в предпросмотре</p></div>
           <div class="settings-font-list">
-            ${FONTS.map(font => `<button class="settings-font-option" type="button" data-font="${font.name}"><span class="settings-font-meta"><b>${font.label}</b><small>${font.sample}</small></span><span class="settings-font-sample" style="font-family:'${font.name}',sans-serif">Аа Бб 123</span><span class="settings-font-check">${icon('check')}</span></button>`).join('')}
+            ${FONTS.map(font => `<button class="settings-font-option" type="button" data-font="${font.name}"><span class="settings-font-meta"><b>${font.label}</b><small>${font.sample}</small></span><span class="settings-font-sample" style="font-family:'${font.name}',sans-serif">Жж Яя 123</span><span class="settings-font-check">${icon('check')}</span></button>`).join('')}
           </div>
         </section>
       </div>
       <aside class="settings-preview-card">
         <div class="settings-preview-top"><span>ПРЕДПРОСМОТР</span><span class="settings-live"><i></i> LIVE</span></div>
         <div class="settings-preview" data-preview>
-          <div class="settings-preview-art"><span class="settings-preview-orb"></span><span class="settings-preview-orb second"></span><span class="settings-preview-tag">CLIPSVI / STUDIO</span><div class="settings-preview-copy"><small>ТВОЙ СТИЛЬ</small><h3>Идеи<br>становятся<br><em>видео.</em></h3><p>Создавай. Настраивай. Публикуй.</p></div><div class="settings-preview-button">Начать проект <span>↗</span></div></div>
+          <div class="settings-preview-art"><span class="settings-preview-orb"></span><span class="settings-preview-orb second"></span><span class="settings-preview-tag">CLIPSVI / STUDIO</span><div class="settings-preview-copy"><small>ТВОЙ СТИЛЬ</small><h3>Создавай<br>свои<br><em>истории.</em></h3><p>Создавай. Настраивай. Публикуй.</p></div><div class="settings-preview-button">Начать проект <span>↗</span></div></div>
         </div>
         <p class="settings-preview-note">Предпросмотр обновляется сразу при изменении цветов и шрифта.</p>
       </aside>
