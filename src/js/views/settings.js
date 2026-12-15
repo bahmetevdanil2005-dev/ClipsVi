@@ -152,39 +152,64 @@ export function render() {
       const ctx = canvas.getContext('2d', { willReadFrequently: true });
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
       const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-      const bins = new Map();
+      const samples = [];
       for (let i = 0; i < pixels.length; i += 16) {
         const r=pixels[i], g=pixels[i+1], b=pixels[i+2], a=pixels[i+3];
         if (a < 180) continue;
         const max=Math.max(r,g,b), min=Math.min(r,g,b), sat=max ? (max-min)/max : 0;
-        if (max < 35 || min > 238 || sat < .12) continue;
-        const qr=Math.round(r/24)*24, qg=Math.round(g/24)*24, qb=Math.round(b/24)*24;
-        const key=[Math.min(255,qr),Math.min(255,qg),Math.min(255,qb)].map(x=>x.toString(16).padStart(2,'0')).join('');
+        samples.push({r,g,b,sat,weight:1});
+      }
+      const bins = new Map();
+      for (const p of samples) {
+        const qr=Math.round(p.r/20)*20, qg=Math.round(p.g/20)*20, qb=Math.round(p.b/20)*20;
+        const key=[qr,qg,qb].map(x=>Math.min(255,x).toString(16).padStart(2,'0')).join('');
         bins.set(key,(bins.get(key)||0)+1);
       }
-      extracted = [...bins.entries()].sort((a,b)=>b[1]-a[1]).map(([hex])=>'#'+hex).filter((hex,i,arr)=>arr.every((other,j)=>i===j||colorDistance(hex,other)>52)).slice(0,6);
-      if (!extracted.length) extracted = ['#438cff','#8b5cf6','#28c6b7'];
-      paletteBox.hidden = false;
-      paletteBox.innerHTML = extracted.map((hex,i)=>`<button type="button" class="settings-swatch" data-swatch="${hex}" title="${hex}" aria-label="Выбрать ${hex}"><i style="background:${hex}"></i><small>${hex}</small></button>`).join('');
-      paletteBox.querySelectorAll('[data-swatch]').forEach((swatch,i)=>swatch.addEventListener('click',()=>{
-        value.accent=extracted[i]; sync();
-        paletteBox.querySelectorAll('.settings-swatch').forEach(el=>el.classList.toggle('selected',el===swatch));
-      }));
-      status.textContent = `Найдено оттенков: ${extracted.length}. Выбери один или примени палитру целиком.`;
-      applyPalette.disabled = false;
+      const ranked=[...bins.entries()].sort((a,b)=>b[1]-a[1]).map(([hex])=>'#'+hex);
+      extracted=ranked.filter((hex,i,arr)=>arr.every((other,j)=>i===j||colorDistance(hex,other)>38)).slice(0,8);
+      if(!extracted.length)extracted=['#438cff','#8b5cf6','#28c6b7'];
+      const seed=extracted.slice(0,5);
+      const pick=(i,fallback)=>seed[i]||fallback;
+      const palettes={
+        backgrounds:{base:pick(0,'#17243a'),deep:shadeColor(pick(0,'#17243a'),-42),soft:pick(1,'#526a82'),glow:pick(2,'#8ba9c8'),light:'#f1f4f7'},
+        icons:{primary:pick(0,'#438cff'),secondary:pick(1,'#8b5cf6'),accent:pick(2,'#28c6b7'),outline:pick(3,'#d7e1ed'),contrast:contrastColor(pick(0,'#438cff'))},
+        subtitles:{text:contrastColor(pick(0,'#438cff')),accent:pick(1,'#8b5cf6'),outline:shadeColor(pick(0,'#438cff'),-35),highlight:pick(2,'#28c6b7'),background:'#101722'},
+        infographic:{surface:shadeColor(pick(0,'#438cff'),-48),surfaceAlt:shadeColor(pick(1,'#526a82'),-32),title:contrastColor(pick(0,'#438cff')),text:'#dce6f5',accent:pick(1,'#8b5cf6'),data:pick(2,'#28c6b7'),line:pick(3,'#8ba9c8'),muted:'#9aa9bb'}
+      };
+      value.palettes=palettes;
+      renderGeneratedPalettes();
+      paletteBox.hidden=false;
+      status.textContent='Готово: созданы четыре отдельные палитры для видеоряда.';
+      applyPalette.disabled=false;
     } catch {
       status.textContent = 'Не удалось прочитать изображение. Попробуй другой файл.';
     }
   });
+  function renderGeneratedPalettes(){
+    const groups=[
+      ['backgrounds','Фоны',['base','deep','soft','glow','light']],
+      ['icons','Иконки',['primary','secondary','accent','outline','contrast']],
+      ['subtitles','Субтитры',['text','accent','outline','highlight','background']],
+      ['infographic','Инфографика',['surface','surfaceAlt','title','text','accent','data','line','muted']]
+    ];
+    paletteBox.innerHTML=groups.map(([key,label,roles])=>'<div class="settings-palette-group"><b>'+label+'</b><div class="settings-palette-swatches">'+roles.map(role=>'<label class="settings-role-swatch"><i style="background:'+value.palettes[key][role]+'"></i><small>'+role+'</small><input type="color" data-palette-color="'+key+'.'+role+'" value="'+value.palettes[key][role]+'" aria-label="'+label+' '+role+'"></label>').join('')+'</div></div>').join('');
+    paletteBox.querySelectorAll('[data-palette-color]').forEach(input=>input.addEventListener('input',()=>{
+      const [group,role]=input.dataset.paletteColor.split('.');
+      value.palettes[group][role]=input.value.toLowerCase();
+      input.previousElementSibling.style.background=input.value;
+      saveSettings(value);
+    }));
+  }
   applyPalette.addEventListener('click', () => {
-    if (!extracted.length) return;
-    value.accent = extracted[0];
-    value.secondary = extracted[1] || shiftHue(extracted[0], 125);
-    value.highlight = extracted[2] || shiftHue(extracted[0], 205);
+    if (!value.palettes) return;
+    value.accent=value.palettes.subtitles.accent;
+    value.secondary=value.palettes.icons.secondary;
+    value.highlight=value.palettes.infographic.data;
     sync();
+    renderGeneratedPalettes();
   });
   section.querySelector('[data-reset]').addEventListener('click', () => {
-    value = { ...value, accent: DEFAULTS.accent, secondary: DEFAULTS.secondary, highlight: DEFAULTS.highlight };
+    value = { ...value, accent: DEFAULTS.accent, secondary: DEFAULTS.secondary, highlight: DEFAULTS.highlight, palettes: null };
     sync();
     paletteBox.hidden = true; applyPalette.disabled = true;
     status.textContent = 'Исходные цвета ClipsVi восстановлены.';
@@ -198,7 +223,7 @@ function colorDistance(a,b) {
   const y=[1,3,5].map(i=>parseInt(b.slice(i,i+2),16));
   return Math.sqrt(x.reduce((sum,n,i)=>sum+(n-y[i])**2,0));
 }
-function shiftHue(hex, degrees) {
+function contrastColor(hex){const n=parseInt(hex.slice(1),16),r=n>>16,g=(n>>8)&255,b=n&255;return (r*.299+g*.587+b*.114)>150?'#111722':'#f7f9fc';}\nfunction shadeColor(hex,amount){const n=parseInt(hex.slice(1),16),f=v=>Math.max(0,Math.min(255,v+amount)).toString(16).padStart(2,'0');return '#'+f(n>>16)+f((n>>8)&255)+f(n&255);}\nfunction shiftHue(hex, degrees) {
   const n=parseInt(hex.slice(1),16), r=(n>>16)/255, g=((n>>8)&255)/255, b=(n&255)/255;
   const max=Math.max(r,g,b), min=Math.min(r,g,b), d=max-min;
   let h=0, s=max===0?0:d/max, l=(max+min)/2;
