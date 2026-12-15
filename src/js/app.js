@@ -6,6 +6,7 @@ import * as library from './views/library.js';
 import * as create from './views/create.js';
 import * as news from './views/news.js';
 import * as settings from './views/settings.js';
+settings.applySavedTheme();
 
 const views = { projects, library, create, news, settings };
 const viewTitles = { projects: 'Проекты', create: 'Создать видео', library: 'Библиотека', news: 'Новости', settings: 'Настройки' };
