@@ -212,7 +212,8 @@ function makeBg(index,WR,HR,Q,A,theme){
 }
 
 // ---------- узлы сцены ----------
-function hexRgb(hex){const n=parseInt(String(hex||"#2563eb").replace("#",""),16);return (n>>16)+"," + ((n>>8)&255)+","+(n&255);}\nconst SHEETS=new Map();
+function hexRgb(hex){const n=parseInt(String(hex||"#2563eb").replace("#",""),16);return (n>>16)+"," + ((n>>8)&255)+","+(n&255);}
+const SHEETS=new Map();
 function sheet(css){let h=SHEETS.get(css);if(h===undefined){try{h=new CSSStyleSheet();h.replaceSync(css)}catch(_){h=null}SHEETS.set(css,h)}return h}
 function makeItem(css,node){
   const host=document.createElement("div");host.className="cv-item";host.style.cssText="position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform";
