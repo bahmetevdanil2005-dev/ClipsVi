@@ -220,16 +220,21 @@ function makeItem(css,node){
 function place(it,x,y,s,z){it.box={x,y,s};it.host.style.transform="translate("+x+"px,"+y+"px) scale("+s+")";it.host.style.zIndex=z}
 const POP="@keyframes cvpop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}";
 const UNIQ="width:auto;height:auto;min-width:0;min-height:0;overflow:visible;border:0;background:transparent;box-shadow:none;padding:0;display:flex;align-items:center;justify-content:center";
-function makeSub(words,spec,A,accSet){
+function makeSub(words,spec,A,accSet,theme){
+  const colors=theme||{accent:"#438cff",secondary:"#2563eb",highlight:"#60a5fa"};
+  const family=String(colors.font||"Montserrat").replace(/["\\]/g,"");
+  const accent=colors.accent||"#438cff";
+  const rgb=hex=>{const n=parseInt(String(hex).replace("#",""),16);return (n>>16)+"," + ((n>>8)&255)+","+(n&255)};
+  const css=A.subCss.replace(/#2563eb|rgb\(37,99,235\)/gi,accent).replace(/rgba\(37,99,235,/gi,"rgba("+rgb(accent)+",");
   const demo=document.createElement("div");demo.className="subtitle-demo anim-"+spec.preset;
-  demo.style.cssText="width:max-content;height:auto;overflow:visible;padding:0;display:flex;gap:.28em;align-items:center;justify-content:center;font-family:Montserrat,sans-serif;font-size:64px;font-weight:900;line-height:1.15;white-space:nowrap;color:#0b1220";
+  demo.style.cssText="width:max-content;height:auto;overflow:visible;padding:0;display:flex;gap:.28em;align-items:center;justify-content:center;font-family:'"+family+"',sans-serif;font-size:64px;font-weight:900;line-height:1.15;white-space:nowrap;color:"+accent;
   const acc=[];
   words.forEach((w,i)=>{const up=w.toLocaleUpperCase("ru-RU"),k=strip(w).toLowerCase(),isA=accSet.size?accSet.has(k):(/\d/.test(w)||(strip(w).length>=2&&strip(w)===strip(w).toUpperCase()&&/[A-ZА-ЯЁ]/.test(strip(w))));
-    if(isA&&spec.accent){const card=document.createElement("article");card.className="accent-card kw-"+spec.accent;card.style.cssText=UNIQ;const sp=document.createElement("span");sp.className="kw-text subtitle-word";sp.style.cssText="font-family:Montserrat,sans-serif;font-weight:900;white-space:nowrap";sp.textContent=up;card.appendChild(sp);
-      if(spec.accent>=9&&typeof createAccentRays==="function"){createAccentRays(card,spec.accent);card.querySelectorAll("line,stop").forEach(x=>{["stroke","stop-color"].forEach(a=>{if(x.hasAttribute(a))x.setAttribute(a,"#2563eb")});const f=x.getAttribute("filter");if(f)x.setAttribute("filter",f.replace(/#fff/g,"#2563eb").replace(/rgba\(255,255,255,/g,"rgba(37,99,235,"))})}demo.appendChild(card);acc.push(card)}
-    else{const sp=document.createElement("span");sp.className="subtitle-word";sp.textContent=up;if(!isA&&spec.accent&&false)0;demo.appendChild(sp)}
+    if(isA&&spec.accent){const card=document.createElement("article");card.className="accent-card kw-"+spec.accent;card.style.cssText=UNIQ;const sp=document.createElement("span");sp.className="kw-text subtitle-word";sp.style.cssText="font-family:'"+family+"',sans-serif;font-weight:900;white-space:nowrap;color:"+(colors.highlight||accent);sp.textContent=up;card.appendChild(sp);
+      if(spec.accent>=9&&typeof createAccentRays==="function"){createAccentRays(card,spec.accent);card.querySelectorAll("line,stop").forEach(x=>{["stroke","stop-color"].forEach(a=>{if(x.hasAttribute(a))x.setAttribute(a,colors.highlight||accent)});const f=x.getAttribute("filter");if(f)x.setAttribute("filter",f.replace(/#fff/g,colors.highlight||accent).replace(/rgba\(255,255,255,/g,"rgba("+rgb(colors.highlight||accent)+","))})}demo.appendChild(card);acc.push(card)}
+    else{const sp=document.createElement("span");sp.className="subtitle-word";sp.textContent=up;sp.style.color=accent;demo.appendChild(sp)}
     const last=demo.lastChild;if(last&&last.style&&i>0)last.style.animationDelay=(i*.08)+"s"});
-  const it=makeItem(A.subCss+"\n"+"",demo);it.acc=acc;it.local=true;return it;
+  const it=makeItem(css+"\n"+"",demo);it.acc=acc;it.local=true;return it;
 }
 function makeInfo(tpl,A,plan){
   const stage=document.createElement("div");stage.className="stage";stage.style.cssText="width:360px;height:225px;aspect-ratio:16/10;display:grid;place-items:center;overflow:visible;background:transparent;--e:cubic-bezier(.22,1.35,.36,1)";stage.style.setProperty("--h",String(tpl.h??210));stage.innerHTML=plan.html||tpl.html;
@@ -339,7 +344,14 @@ async function mount(view,project,audio,playBtn,exportBtn,status){
   const world=document.createElement("div");world.className="cv-world";world.style.cssText="position:absolute;left:0;top:0;transform-origin:0 0;width:"+WR+"px;height:"+HR+"px;overflow:hidden";view.appendChild(world);
   const fit=()=>{world.style.transform="scale("+(view.clientWidth/WR)+")"};fit();if(window.ResizeObserver)new ResizeObserver(fit).observe(view);
   const A=await loadAssets();
-  try{await Promise.all((project.script.segments||[]).map(seg=>{const src=seg.photo&&seg.photo.dataUrl;if(!src)return Promise.resolve();const im=new Image();im.src=src;return im.decode().catch(()=>{});}));}catch(_){}try{await Promise.race([Promise.all([500,600,700,800,900].map(w=>document.fonts.load(w+' 40px Montserrat','Аб Ab 12'))),sleep(2500)])}catch(_){}
+  try{await Promise.all((project.script.segments||[]).map(seg=>{const src=seg.photo&&seg.photo.dataUrl;if(!src)return Promise.resolve();const im=new Image();im.src=src;return im.decode().catch(()=>{});}));}catch(_){}try{
+    const videoFont=String(project.videoTheme?.font||"Montserrat");
+    const fontUrl="https://fonts.googleapis.com/css2?family="+encodeURIComponent(videoFont).replace(/%20/g,"+")+":wght@400;500;600;700;800;900&display=swap";
+    if(![...document.querySelectorAll('link[data-clipsvi-video-font]')].some(link=>link.dataset.clipsviVideoFont===videoFont)){
+      const link=document.createElement("link");link.rel="stylesheet";link.href=fontUrl;link.dataset.clipsviVideoFont=videoFont;document.head.appendChild(link);
+    }
+    await Promise.race([Promise.all([500,600,700,800,900].map(w=>document.fonts.load(w+' 40px "'+videoFont+'"','Аб Ab 12'))),sleep(3500)]);
+  }catch(_){}
   const redraw=()=>ctrl&&ctrl.refresh();
   let segs=timeline(project,audio.duration>0&&isFinite(audio.duration)?audio.duration:project.seconds||20,null),sp=null;
   const used=new Set(),plans=project.script.segments.map((s,i)=>planEl(s,i,used,A));
@@ -372,7 +384,7 @@ async function mount(view,project,audio,playBtn,exportBtn,status){
   const useBg=i=>ensure("bg:"+i,()=>{const b=makeBg(i,WR,HR,Q,A),x=makeItem(b.css,b.node);x.bg=b;return x},0);
   const useEl=k=>{if(plans[k].key==="none"||plans[k].key==="logo")return null;const it=ensure("el:"+k,()=>buildEl(k),segs[k].a);if(!it.placed){fitIn(it,zones(k).el);it.placed=true}return it};
   function useSub(k,ci){const ch=segs[k].ch[ci],g=segs.slice(0,k).reduce((a,x)=>a+x.ch.length,0)+ci;
-    const segSpec=project.script.segments[k]||{},preset=Number(segSpec.subtitlePreset)||order[g%8],accent=Number(segSpec.subtitleAccent)||((k*3+g)%11)+1;const it=ensure("sub:"+k+":"+ci,()=>makeSub(ch.words,{preset,accent},A,accSets[k]),ch.a);
+    const segSpec=project.script.segments[k]||{},preset=Number(segSpec.subtitlePreset)||order[g%8],accent=Number(segSpec.subtitleAccent)||((k*3+g)%11)+1;const it=ensure("sub:"+k+":"+ci,()=>makeSub(ch.words,{preset,accent},A,accSets[k],project.videoTheme),ch.a);
     if(!it.placed){const z=zonesOf(k).sub,w=it.node.offsetWidth||200,h=it.node.offsetHeight||70,sc=Math.min(1,z.mw/w);place(it,z.cx-w*sc/2,z.cy-h*sc/2,sc,5);it.placed=true;if(it.acc&&it.acc.length){void it.host.offsetWidth;it.acc.forEach(a=>a.classList.add("active"));it.refresh=true}}
     return it}
   function pickRef(it){let r=null;for(const a of it.anims){if(a.playState!=="running")continue;if(!r)r=a;try{if(a.effect.getComputedTiming().endTime===Infinity){r=a;break}}catch(_){}}return r}
@@ -447,12 +459,18 @@ function drive(it,lt,playing){
 window.ClipViStage={mount,names:async()=>{const A=await loadAssets();return{info:A.info?A.info.templates.filter(t=>!EXCLUDE.has(t.name)).map(t=>lineOf(t.name,extractSlots(t.name,t.html))):[],ui:A.ui.names.map((n,i)=>lineOf(n,extractSlots(n,A.ui.html[i])))}}};
 
 // ---------- экспорт: те же узлы, кадр за кадром, mp4 ----------
-let FONT=null;
-async function fontCss(){
-  if(FONT!==null)return FONT;FONT="";
-  try{const css=await (await fetch("https://fonts.googleapis.com/css2?family=Montserrat:wght@400..900&display=swap",{signal:AbortSignal.timeout(7000)})).text(),re=/\/\*\s*([a-z-]+)\s*\*\/\s*@font-face\s*\{([^}]*)\}/g;let m;
-    while((m=re.exec(css))){if(!/^(cyrillic|latin)$/.test(m[1]))continue;const u=/url\(([^)]+)\)/.exec(m[2]);if(!u)continue;const d=await toDataUrl(await (await fetch(u[1])).blob());FONT+="@font-face{"+m[2].replace(u[0],"url("+d+")")+"}"}}catch(e){console.warn("ClipVi: шрифт Montserrat не встроен",e)}
-  return FONT;
+const FONT_CACHE=new Map();
+async function fontCss(fontName="Montserrat"){
+  const family=String(fontName||"Montserrat");
+  if(FONT_CACHE.has(family))return FONT_CACHE.get(family);
+  let embedded="";
+  try{
+    const query=encodeURIComponent(family).replace(/%20/g,"+");
+    const css=await (await fetch("https://fonts.googleapis.com/css2?family="+query+":wght@400;500;600;700;800;900&display=swap",{signal:AbortSignal.timeout(7000)})).text();
+    const re=/\/\*\s*([a-z-]+)\s*\*\/\s*@font-face\s*\{([^}]*)\}/g;let m;
+    while((m=re.exec(css))){if(!/^(cyrillic|latin)$/.test(m[1]))continue;const u=/url\(([^)]+)\)/.exec(m[2]);if(!u)continue;const d=await toDataUrl(await (await fetch(u[1])).blob());embedded+="@font-face{"+m[2].replace(u[0],"url("+d+")")+"}";}
+  }catch(e){console.warn("ClipVi: не удалось встроить шрифт "+family,e)}
+  FONT_CACHE.set(family,embedded);return embedded;
 }
 function liveEls(it){const out=[];[...it.sr.children].forEach(n=>{if(n.tagName==="STYLE")return;out.push(n);n.querySelectorAll("*").forEach(x=>out.push(x))});return out}
 function animMeta(it){
@@ -503,7 +521,7 @@ async function exportVideo(ctrl,project,audio,btn,status){
   btn.disabled=true;audio.pause();const resume=audio.currentTime||0;
   try{
     const fps=30,dur=audio.duration>0&&isFinite(audio.duration)?audio.duration:project.seconds||20,N=Math.ceil(dur*fps),{W,H}=ctrl;
-    status.textContent="Подготовка шрифтов…";const fonts=await fontCss();ctrl.setQ(ctrl.S);
+    status.textContent="Подготовка шрифтов…";const fonts=await fontCss(project.videoTheme?.font||"Montserrat");ctrl.setQ(ctrl.S);
     let vc=null;for(const c of [{codec:"avc1.640032",mux:"avc"},{codec:"vp09.00.40.08",mux:"vp9"}]){const cfg={codec:c.codec,width:W,height:H,bitrate:8e6,framerate:fps};try{if((await VideoEncoder.isConfigSupported(cfg)).supported){vc={cfg,mux:c.mux};break}}catch(_){}}
     if(!vc)throw new Error("Браузер не умеет кодировать видео");
     let abuf=null;if(project.hasVoice!==false&&window.AudioEncoder){try{abuf=await new OfflineAudioContext(1,1,48000).decodeAudioData(await project.audioBlob.arrayBuffer())}catch(_){}}
