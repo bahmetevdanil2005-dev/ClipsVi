@@ -433,7 +433,7 @@ export function render(){
     ...(scene.logoSrc&&scene.logoName?{brands:[{name:scene.logoName,src:scene.logoSrc}]}:{})};
   });
   const fmt=$("[data-format]").value;
-  const project={title:result.title||"ClipsVi",seconds:duration,format:fmt==="16:9"?"horizontal":fmt==="1:1"?"square":"vertical",hasVoice:!!voiceBlob,audioBlob:voiceBlob||undefined,libraryPlan:{background:"Плавный градиент"},script:{segments}};
+  const project={title:result.title||"ClipsVi",seconds:duration,format:fmt==="16:9"?"horizontal":fmt==="1:1"?"square":"vertical",hasVoice:!!voiceBlob,audioBlob:voiceBlob||undefined,videoTheme:themeSettings(),libraryPlan:{background:"Плавный градиент"},script:{segments}};
   liveStageView=document.createElement("div");liveStageView.className="create-live-stage-view";host.appendChild(liveStageView);
   const proxyPlay=document.createElement("button"),proxyExport=document.createElement("button");
   liveStageMount=window.ClipViStage.mount(liveStageView,project,previewAudio,proxyPlay,proxyExport,$("[data-msg]"));
