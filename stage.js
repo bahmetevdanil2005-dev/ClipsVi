@@ -232,7 +232,7 @@ function makeSub(words,spec,A,accSet,theme){
    const colors=palette?{accent:palette.text,secondary:palette.outline,highlight:palette.accent,font:theme.font}:{...(theme||{accent:"#080808",secondary:"#080808",highlight:"#080808"})};
   const family=String(colors.font||"Montserrat").replace(/["\\]/g,"");
   const accent=colors.accent||"#438cff";
-  const wordColor=palette?.text||accent,accentColor=palette?.accent||colors.highlight||accent;
+  const wordColor=palette?.text||"#080808",accentColor=palette?.accent||colors.highlight||accent;
   const rgb=hex=>{const n=parseInt(String(hex).replace("#",""),16);return (n>>16)+"," + ((n>>8)&255)+","+(n&255)};
   const css=A.subCss.replace(/#2563eb|rgb\(37,99,235\)/gi,accent).replace(/rgba\(37,99,235,/gi,"rgba("+rgb(accent)+",").replace(/rgb\(29,78,216\)/gi,colors.secondary||accent);
   const demo=document.createElement("div");demo.className="subtitle-demo anim-"+spec.preset;
