@@ -1736,9 +1736,11 @@
 @keyframes ul3{ 0%, 70% { opacity: 0; } 71%, 85% { opacity: 1; } 86%, 100% { opacity: 0; } }
 
 
-/* Keep all 22 UI previews inside the same compact card grid. */
-.grid > .stage.iphone-stage{height:250px!important;min-height:250px!important;flex:none!important;aspect-ratio:1/1}
-.grid > .stage.iphone-stage .iphone-wrap{transform:scale(.36);transform-origin:center center}
+/* Only the newly added 22nd card is compact; preserve original card 19 sizing. */
+.grid > .stage:nth-child(22).iphone-stage{height:250px!important;min-height:250px!important;flex:none!important;aspect-ratio:1/1}
+.grid > .stage:nth-child(22).iphone-stage .iphone-wrap{transform:scale(.36);transform-origin:center center}
+/* Keep the server selector fully visible within its card. */
+.grid > .stage:nth-child(21) .v02-wrap{width:100%;max-width:280px;transform:scale(.82);transform-origin:center}
 </style>
 </head>
 <body>
@@ -2018,7 +2020,7 @@
 
   <!-- V01 Connect -->
   <div class="stage">
-    <span class="label">V01 · Connect Button</span>
+    <span class="label">20. Connect Button</span>
     <div class="v01">
       <button class="v01-btn">
         <svg viewBox="0 0 24 24">
@@ -2040,7 +2042,7 @@
 
   <!-- V02 Server Selector -->
   <div class="stage">
-    <span class="label">V02 · Server Selector</span>
+    <span class="label">21. Server Selector</span>
     <div class="v02-wrap">
       <div class="v02-trigger">
         <div class="v02-flag-wrap">
@@ -2080,7 +2082,7 @@
 
   <!-- V03 iPhone DinoVPN -->
   <div class="stage iphone-stage">
-    <span class="label">V03 · iPhone · DinoVPN</span>
+    <span class="label">22. iPhone · DinoVPN</span>
     <div class="iphone-wrap">
       <div class="iphone">
         <div class="iphone-screen">
