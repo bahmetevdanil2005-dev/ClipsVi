@@ -150,6 +150,10 @@ export function render() {
       canvas.width = Math.max(1, Math.round(img.width * scale));
       canvas.height = Math.max(1, Math.round(img.height * scale));
       const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      if (!ctx) throw new Error('Браузер не смог создать canvas для анализа изображения');
+      // Прозрачные участки компонуем на нейтральном фоне, чтобы PNG не давал пустой выборки.
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
       const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
       const bins = new Map();
@@ -182,8 +186,9 @@ export function render() {
       paletteBox.hidden=false;
       status.textContent='Готово: созданы четыре отдельные палитры для видеоряда.';
       applyPalette.disabled=false;
-    } catch {
-      status.textContent = 'Не удалось прочитать изображение. Попробуй другой файл.';
+    } catch (error) {
+      console.error('ClipsVi photo palette analysis failed:', error);
+      status.textContent = 'Не удалось проанализировать изображение: ' + (error?.message || 'неизвестная ошибка');
     }
   });
   function renderGeneratedPalettes(){
