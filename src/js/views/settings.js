@@ -152,29 +152,30 @@ export function render() {
       const ctx = canvas.getContext('2d', { willReadFrequently: true });
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
       const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-      const samples = [];
-      for (let i = 0; i < pixels.length; i += 16) {
-        const r=pixels[i], g=pixels[i+1], b=pixels[i+2], a=pixels[i+3];
-        if (a < 180) continue;
-        const max=Math.max(r,g,b), min=Math.min(r,g,b), sat=max ? (max-min)/max : 0;
-        samples.push({r,g,b,sat,weight:1});
-      }
       const bins = new Map();
-      for (const p of samples) {
-        const qr=Math.round(p.r/20)*20, qg=Math.round(p.g/20)*20, qb=Math.round(p.b/20)*20;
-        const key=[qr,qg,qb].map(x=>Math.min(255,x).toString(16).padStart(2,'0')).join('');
-        bins.set(key,(bins.get(key)||0)+1);
+      let darkest=null, lightest=null, darkY=Infinity, lightY=-Infinity;
+      for(let i=0;i<pixels.length;i+=4){
+        const r=pixels[i],g=pixels[i+1],b=pixels[i+2],a=pixels[i+3];
+        if(a<180)continue;
+        const y=.2126*r+.7152*g+.0722*b;
+        if(y<darkY){darkY=y;darkest={r,g,b};}
+        if(y>lightY){lightY=y;lightest={r,g,b};}
+        const qr=Math.round(r/12)*12,qg=Math.round(g/12)*12,qb=Math.round(b/12)*12;
+        const key=[qr,qg,qb].map(v=>Math.min(255,v).toString(16).padStart(2,'0')).join('');
+        const bin=bins.get(key)||{r:0,g:0,b:0,count:0};
+        bin.r+=r;bin.g+=g;bin.b+=b;bin.count++;bins.set(key,bin);
       }
-      const ranked=[...bins.entries()].sort((a,b)=>b[1]-a[1]).map(([hex])=>'#'+hex);
-      extracted=ranked.filter((hex,i,arr)=>arr.every((other,j)=>i===j||colorDistance(hex,other)>38)).slice(0,8);
-      if(!extracted.length)extracted=['#438cff','#8b5cf6','#28c6b7'];
-      const seed=extracted.slice(0,5);
-      const pick=(i,fallback)=>seed[i]||fallback;
+      const ranked=[...bins.values()].sort((a,b)=>b.count-a.count).map(p=>'#'+[p.r,p.g,p.b].map(v=>Math.round(v/p.count).toString(16).padStart(2,'0')).join(''));
+      extracted=ranked.filter((hex,i,arr)=>arr.every((other,j)=>i===j||colorDistance(hex,other)>34)).slice(0,8);
+      if(!extracted.length)throw new Error('В изображении недостаточно непрозрачных пикселей');
+      const seed=extracted;
+      const pick=(i)=>seed[Math.min(i,seed.length-1)];
+      const darkTone=rgbHex(darkest), lightTone=rgbHex(lightest);
       const palettes={
-        backgrounds:{base:pick(0,'#17243a'),deep:shadeColor(pick(0,'#17243a'),-42),soft:pick(1,'#526a82'),glow:pick(2,'#8ba9c8'),light:'#f1f4f7'},
-        icons:{primary:pick(0,'#438cff'),secondary:pick(1,'#8b5cf6'),accent:pick(2,'#28c6b7'),outline:pick(3,'#d7e1ed'),contrast:contrastColor(pick(0,'#438cff'))},
-        subtitles:{text:contrastColor(pick(0,'#438cff')),accent:pick(1,'#8b5cf6'),outline:shadeColor(pick(0,'#438cff'),-35),highlight:pick(2,'#28c6b7'),background:'#101722'},
-        infographic:{surface:shadeColor(pick(0,'#438cff'),-48),surfaceAlt:shadeColor(pick(1,'#526a82'),-32),title:contrastColor(pick(0,'#438cff')),text:'#dce6f5',accent:pick(1,'#8b5cf6'),data:pick(2,'#28c6b7'),line:pick(3,'#8ba9c8'),muted:'#9aa9bb'}
+        backgrounds:{base:pick(0),deep:shadeColor(pick(0),-32),soft:pick(1),glow:pick(2),light:lightTone},
+        icons:{primary:pick(0),secondary:pick(1),accent:pick(2),outline:lightTone,contrast:darkTone},
+        subtitles:{text:lightTone,accent:pick(1),outline:darkTone,highlight:pick(2),background:darkTone},
+        infographic:{surface:darkTone,surfaceAlt:shadeColor(darkTone,18),title:lightTone,text:lightTone,accent:pick(1),data:pick(2),line:pick(3),muted:shadeColor(lightTone,-28)}
       };
       value.palettes=palettes;
       renderGeneratedPalettes();
@@ -223,6 +224,7 @@ function colorDistance(a,b) {
   const y=[1,3,5].map(i=>parseInt(b.slice(i,i+2),16));
   return Math.sqrt(x.reduce((sum,n,i)=>sum+(n-y[i])**2,0));
 }
+function rgbHex(p){return '#'+[p.r,p.g,p.b].map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');}
 function contrastColor(hex){const n=parseInt(hex.slice(1),16),r=n>>16,g=(n>>8)&255,b=n&255;return (r*.299+g*.587+b*.114)>150?'#111722':'#f7f9fc';}
 function shadeColor(hex,amount){const n=parseInt(hex.slice(1),16),f=v=>Math.max(0,Math.min(255,v+amount)).toString(16).padStart(2,'0');return '#'+f(n>>16)+f((n>>8)&255)+f(n&255);}
 function shiftHue(hex, degrees) {
