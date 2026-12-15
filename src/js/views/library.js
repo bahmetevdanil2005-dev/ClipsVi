@@ -154,10 +154,284 @@ return {start:startBackgroundCanvases,stop:stopBackgroundCanvases,destroy(){stop
 }
 
 
-const vpnMockupsMarkup = `
+
+export function render(){
+ const section=document.createElement('section');section.className='view library-view';
+ section.innerHTML='<div class="library-heading"><span class="library-total"><i data-lucide="layers"></i><b>39</b> фонов</span></div><nav class="library-categories" aria-label="Категории библиотеки">'+categories.map((c,i)=>'<button class="library-category'+(!i?' is-active':'')+'" type="button" data-category="'+c[0]+'" aria-pressed="'+(!i)+'"><i data-lucide="'+c[2]+'"></i><span>'+c[1]+'</span></button>').join('')+'</nav><div class="library-section-heading"><div><h2>Фоны</h2><p>Оригинальные фоны из ClipVi v0.5 без перерисовки</p></div><span class="library-count">39 элементов</span></div><div class="library-background-grid"></div><div class="library-subtitles" hidden><div class="subtitle-presets"></div><div class="accent-presets"></div></div><div class="library-icon-panel" hidden></div><div class="library-ui-panel" hidden><div class="grid ui-cards-grid">
+
+    <!-- 01 -->
+    <div class="stage">
+      <span class="label">01. Watch Activity Ring</span>
+      <div class="ring-3d">
+        <svg viewBox="0 0 120 120">
+          <defs>
+            <linearGradient id="gradPink" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FF375F"/><stop offset="100%" stop-color="#FF2D55"/></linearGradient>
+            <linearGradient id="gradGreen" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#32D74B"/><stop offset="100%" stop-color="#28B841"/></linearGradient>
+            <linearGradient id="gradCyan" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#64D2FF"/><stop offset="100%" stop-color="#0A84FF"/></linearGradient>
+          </defs>
+          <circle class="bg" cx="60" cy="60" r="50"></circle>
+          <circle class="r1" cx="60" cy="60" r="50"></circle>
+          <circle class="r2" cx="60" cy="60" r="35"></circle>
+          <circle class="r3" cx="60" cy="60" r="20"></circle>
+        </svg>
+      </div>
+    </div>
+
+    <!-- 02 -->
+    <div class="stage">
+      <span class="label">02. MagSafe Battery</span>
+      <div class="battery-3d">
+        <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </div>
+    </div>
+
+    <!-- 03 -->
+    <div class="stage">
+      <span class="label">03. Face ID Scan</span>
+      <div class="faceid">
+        <svg viewBox="0 0 100 100">
+          <path class="grid-line" d="M10 10h80v80H10z" fill="none"/>
+          <line class="grid-line" x1="30" y1="10" x2="30" y2="90"/>
+          <line class="grid-line" x1="50" y1="10" x2="50" y2="90"/>
+          <line class="grid-line" x1="70" y1="10" x2="70" y2="90"/>
+          <line class="grid-line" x1="10" y1="30" x2="90" y2="30"/>
+          <line class="grid-line" x1="10" y1="50" x2="90" y2="50"/>
+          <line class="grid-line" x1="10" y1="70" x2="90" y2="70"/>
+          <path class="corner" d="M10 25V10h15 M75 10h15v15 M90 75v15H75 M25 90H10V75" fill="none"/>
+          <line class="scan-line" x1="15" y1="50" x2="85" y2="50"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- 04 -->
+    <div class="stage">
+      <span class="label">04. 3D Toggle</span>
+      <div class="toggle-3d">
+        <div class="toggle-bg-anim"></div>
+        <div class="toggle-knob"></div>
+      </div>
+    </div>
+
+    <!-- 05 -->
+    <div class="stage">
+      <span class="label">05. Siri AI Orb</span>
+      <div class="siri-orb"></div>
+    </div>
+
+    <!-- 06 -->
+    <div class="stage">
+      <span class="label">06. Windows Cursor</span>
+      <div class="win-cursor">
+        <svg viewBox="0 0 32 32">
+          <path d="M7 3 L7 26 L12.5 20.5 L16 29 L20.5 27.2 L17 19 L24.5 19 Z"
+                fill="#ffffff" stroke="#0d0d0d" stroke-width="1.6" stroke-linejoin="round"/>
+        </svg>
+        <span class="cursor-ripple"></span>
+      </div>
+    </div>
+
+    <!-- 07 -->
+    <div class="stage">
+      <span class="label">07. Windows Folder</span>
+      <div class="win-folder">
+        <div class="folder-back"></div>
+        <div class="folder-papers">
+          <span></span>
+          <span></span>
+        </div>
+        <div class="folder-front"></div>
+      </div>
+    </div>
+
+    <!-- 08 -->
+    <div class="stage">
+      <span class="label">08. Windows 11 Window</span>
+      <div class="win-window">
+        <div class="win-titlebar">
+          <span class="win-title">Проводник</span>
+          <div class="win-controls">
+            <div class="win-btn min"></div>
+            <div class="win-btn max"></div>
+            <div class="win-btn close"></div>
+          </div>
+        </div>
+        <div class="win-content">
+          <div class="win-sidebar">
+            <span class="si"></span>
+            <span class="si"></span>
+            <span class="si"></span>
+            <span class="si"></span>
+          </div>
+          <div class="win-grid">
+            <div class="win-tile"></div>
+            <div class="win-tile"></div>
+            <div class="win-tile"></div>
+            <div class="win-tile"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 09. MACBOOK (симметричный) -->
+    <div class="stage">
+      <span class="label">09. MacBook</span>
+      <div class="macbook">
+        <div class="mac-screen">
+          <svg viewBox="0 0 24 24">
+            <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.53 4.08zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/>
+          </svg>
+        </div>
+        <div class="mac-base"></div>
+      </div>
+    </div>
+
+    <!-- 10 -->
+    <div class="stage">
+      <span class="label">10. macOS Dock</span>
+      <div class="mac-dock">
+        <span class="dock-icon"></span>
+        <span class="dock-icon"></span>
+        <span class="dock-icon"></span>
+        <span class="dock-icon"></span>
+        <span class="dock-icon"></span>
+      </div>
+    </div>
+
+    <!-- 11 -->
+    <div class="stage">
+      <span class="label">11. Traffic Lights</span>
+      <div class="traffic">
+        <span class="tl tl-red"></span>
+        <span class="tl tl-yellow"></span>
+        <span class="tl tl-green"></span>
+      </div>
+    </div>
+
+    <!-- 12 -->
+    <div class="stage">
+      <span class="label">12. AirDrop</span>
+      <div class="airdrop">
+        <div class="ad-ring ad-r1"></div>
+        <div class="ad-ring ad-r2"></div>
+        <div class="ad-ring ad-r3"></div>
+        <div class="ad-core">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 3c-2.5 0-4.5 2-4.5 4.5S9.5 12 12 12s4.5-2 4.5-4.5S14.5 3 12 3zm0 7c-1.4 0-2.5-1.1-2.5-2.5S10.6 5 12 5s2.5 1.1 2.5 2.5S13.4 10 12 10zM3 20v-1c0-2.8 2.2-5 5-5h8c2.8 0 5 2.2 5 5v1H3z"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- 13 -->
+    <div class="stage">
+      <span class="label">13. Telegram Send</span>
+      <div class="tg-plane">
+        <svg viewBox="0 0 48 48">
+          <defs>
+            <linearGradient id="planeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#64D2FF"/>
+              <stop offset="100%" stop-color="#0A84FF"/>
+            </linearGradient>
+          </defs>
+          <path d="M44 4L4 22l14 4 4 14 6-8 12 8 4-36z" fill="url(#planeGrad)"/>
+          <path d="M18 26L44 4 22 32l-2 6-2-12z" fill="rgba(255,255,255,0.35)"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- 14 -->
+    <div class="stage">
+      <span class="label">14. Telegram Chat</span>
+      <div class="tg-chat">
+        <div class="tg-bubble tg-in">
+          <span class="typing"><i></i><i></i><i></i></span>
+        </div>
+        <div class="tg-bubble tg-out">Привет! 👋</div>
+      </div>
+    </div>
+
+    <!-- 15 -->
+    <div class="stage">
+      <span class="label">15. Voice Message</span>
+      <div class="tg-voice">
+        <div class="voice-play">
+          <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        </div>
+        <div class="voice-wave">
+          <i></i><i></i><i></i><i></i><i></i><i></i>
+          <i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+        <span class="voice-time">0:12</span>
+      </div>
+    </div>
+
+    <!-- 16 -->
+    <div class="stage">
+      <span class="label">16. Reactions</span>
+      <div class="tg-react">
+        <div class="react-bubble">
+          <span>👍</span><span>❤️</span><span>🔥</span>
+        </div>
+        <span class="float-heart h1"><svg viewBox="0 0 24 24"><path d="M12 21s-8-5-8-11a5 5 0 0 1 8-4 5 5 0 0 1 8 4c0 6-8 11-8 11z"/></svg></span>
+        <span class="float-heart h2"><svg viewBox="0 0 24 24"><path d="M12 21s-8-5-8-11a5 5 0 0 1 8-4 5 5 0 0 1 8 4c0 6-8 11-8 11z"/></svg></span>
+        <span class="float-heart h3"><svg viewBox="0 0 24 24"><path d="M12 21s-8-5-8-11a5 5 0 0 1 8-4 5 5 0 0 1 8 4c0 6-8 11-8 11z"/></svg></span>
+      </div>
+    </div>
+
+    <!-- 17. CLOCK -->
+    <div class="stage">
+      <span class="label">17. Clock</span>
+      <div class="clock">
+        <span class="tick t12"></span>
+        <span class="tick t3"></span>
+        <span class="tick t6"></span>
+        <span class="tick t9"></span>
+        <div class="hand hour"></div>
+        <div class="hand minute"></div>
+        <div class="hand second"></div>
+        <div class="center-dot"></div>
+      </div>
+    </div>
+
+    <!-- 18. WINDOWS MONITOR -->
+    <div class="stage">
+      <span class="label">18. Windows Monitor</span>
+      <div class="monitor">
+        <div class="monitor-screen">
+          <div class="win11-logo">
+            <span></span><span></span><span></span><span></span>
+          </div>
+          <div class="monitor-taskbar">
+            <span class="tb-icon active"></span>
+            <span class="tb-icon"></span>
+            <span class="tb-icon"></span>
+            <span class="tb-icon"></span>
+            <span class="tb-icon"></span>
+          </div>
+        </div>
+        <div class="monitor-stand"></div>
+        <div class="monitor-base"></div>
+      </div>
+    </div>
+
+    <!-- 19. IPHONE -->
+    <div class="stage">
+      <span class="label">19. iPhone</span>
+      <div class="iphone">
+        <div class="iphone-screen">
+          <div class="dynamic-island"></div>
+          <svg class="apple-logo-mini" viewBox="0 0 24 24">
+            <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.53 4.08zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/>
+          </svg>
+          <div class="home-bar"></div>
+        </div>
+      </div>
+    </div>
+
+  
 
   <!-- V01 Connect -->
-  <div class="stage">
+  <div class="stage vpn-stage">
     <span class="label">V01 · Connect Button</span>
     <div class="v01">
       <button class="v01-btn">
@@ -179,7 +453,7 @@ const vpnMockupsMarkup = `
   </div>
 
   <!-- V02 Server Selector -->
-  <div class="stage">
+  <div class="stage vpn-stage">
     <span class="label">V02 · Server Selector</span>
     <div class="v02-wrap">
       <div class="v02-trigger">
@@ -219,7 +493,7 @@ const vpnMockupsMarkup = `
   </div>
 
   <!-- V03 iPhone DinoVPN -->
-  <div class="stage iphone-stage">
+  <div class="stage vpn-stage iphone-stage">
     <span class="label">V03 · iPhone · DinoVPN</span>
     <div class="iphone-wrap">
       <div class="iphone">
@@ -388,12 +662,7 @@ const vpnMockupsMarkup = `
     </div>
   </div>
 
-`;
-
-export function render(){
- const section=document.createElement('section');section.className='view library-view';
- section.innerHTML='<div class="library-heading"><span class="library-total"><i data-lucide="layers"></i><b>39</b> фонов</span></div><nav class="library-categories" aria-label="Категории библиотеки">'+categories.map((c,i)=>'<button class="library-category'+(!i?' is-active':'')+'" type="button" data-category="'+c[0]+'" aria-pressed="'+(!i)+'"><i data-lucide="'+c[2]+'"></i><span>'+c[1]+'</span></button>').join('')+'</nav><div class="library-section-heading"><div><h2>Фоны</h2><p>Оригинальные фоны из ClipVi v0.5 без перерисовки</p></div><span class="library-count">39 элементов</span></div><div class="library-background-grid"></div><div class="library-subtitles" hidden><div class="subtitle-presets"></div><div class="accent-presets"></div></div><div class="library-icon-panel" hidden></div><div class="library-ui-panel" hidden><iframe class="library-reference-frame ui-reference-frame" src="./ui-reference.html" title="Оригинальная коллекция UI-элементов" loading="lazy"></iframe><div class="vpn-mockups-grid"></div>/div><div class="library-logo-panel" hidden><iframe class="library-reference-frame logo-reference-frame" src="./logos-reference.html?v=logo-only-rounded-4" title="Оригинальная коллекция логотипов" loading="lazy"></iframe></div><div class="library-infographic-panel" hidden><iframe class="library-reference-frame infographic-reference-frame" src="./infographic-reference.html" title="Оригинальная коллекция инфографики" loading="lazy"></iframe></div><div class="library-empty-state" hidden><span class="library-empty-icon"><i data-lucide="sparkles"></i></span><h2 class="library-empty-title"></h2><p>Эта категория появится здесь на следующих этапах разработки.</p></div>';
- section.querySelector('.vpn-mockups-grid').innerHTML=vpnMockupsMarkup;
+</div></div><div class="library-logo-panel" hidden><iframe class="library-reference-frame logo-reference-frame" src="./logos-reference.html?v=logo-only-rounded-4" title="Оригинальная коллекция логотипов" loading="lazy"></iframe></div><div class="library-infographic-panel" hidden><iframe class="library-reference-frame infographic-reference-frame" src="./infographic-reference.html" title="Оригинальная коллекция инфографики" loading="lazy"></iframe></div><div class="library-empty-state" hidden><span class="library-empty-icon"><i data-lucide="sparkles"></i></span><h2 class="library-empty-title"></h2><p>Эта категория появится здесь на следующих этапах разработки.</p></div>';
  const grid=section.querySelector('.library-background-grid'),heading=section.querySelector('.library-section-heading'),empty=section.querySelector('.library-empty-state'),total=section.querySelector('.library-total'),subtitles=section.querySelector('.library-subtitles');
  const uiPanel=section.querySelector('.library-ui-panel'),logoPanel=section.querySelector('.library-logo-panel'),infographicPanel=section.querySelector('.library-infographic-panel'),iconPanel=section.querySelector('.library-icon-panel');
  const subtitleControls=createSubtitleLibrary(subtitles.querySelector('.subtitle-presets'));
