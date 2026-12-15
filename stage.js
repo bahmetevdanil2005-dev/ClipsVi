@@ -207,7 +207,7 @@ function makeBg(index,WR,HR,Q,A,theme){
   let cb=null;if(index>=10){cb=canvasBg(index+1,WR,HR,Q);stage.appendChild(cb.cv)}
   const bp=theme?.palettes?.backgrounds;
   let bgCss=A.bgCss;
-  if(bp){bgCss=bgCss.replace(/#2563eb/gi,bp.glow).replace(/#1d4ed8/gi,bp.soft).replace(/rgba\(37,99,235,/gi,"rgba("+hexRgb(bp.glow)+",").replace(/rgba\\(29,78,216,/gi,"rgba("+hexRgb(bp.soft)+",");}
+  if(bp){bgCss=bgCss.replace(/#2563eb/gi,bp.glow).replace(/#1d4ed8/gi,bp.soft).replace(/rgba\(37,99,235,/gi,"rgba("+hexRgb(bp.glow)+",").replace(/rgba\(29,78,216,/gi,"rgba("+hexRgb(bp.soft)+",");}
   return{html:stage.outerHTML,node:stage,css:bgCss,canvas:cb};
 }
 
