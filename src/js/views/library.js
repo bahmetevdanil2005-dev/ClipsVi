@@ -14,20 +14,18 @@ const applyBackgroundPalette=()=>{
  const primary=p.glow||p.base||"#2563eb",secondary=p.soft||p.glow||primary;
  let style=section.querySelector("#clipsvi-photo-background-palette");
  if(!style){style=document.createElement("style");style.id="clipsvi-photo-background-palette";section.appendChild(style)}
- style.textContent=".library-background-grid .background-stage .layer:before,.library-background-grid .background-stage .layer:after{--cv-photo-primary:"+primary+"!important;--cv-photo-secondary:"+secondary+"!important}"+
- ".library-background-grid .background-stage.s1 .layer{background-image:linear-gradient(to right,"+primary+"55 2px,transparent 2px),linear-gradient(to bottom,"+primary+"55 2px,transparent 2px)!important}"+
- ".library-background-grid .background-stage.s2{background-image:none!important;background-color:#fff!important}"+
- ".library-background-grid .background-stage.s2 .layer:before{background:repeating-conic-gradient(from 0deg at 50% 50%,"+primary+"55 0deg 1.6deg,transparent 1.6deg 8deg)!important}"+
+ style.textContent=".library-background-grid .background-card .background-stage{background:#fff!important;background-image:none!important}"+
+ ".library-background-grid .background-stage .matrix{background:transparent!important}"+
+ ".library-background-grid .background-stage .layer:before,.library-background-grid .background-stage .layer:after{--cv-photo-primary:"+primary+"!important;--cv-photo-secondary:"+secondary+"!important}"+
+ ".library-background-grid .background-stage.s1 .layer{background-image:linear-gradient(to right,"+primary+"70 2px,transparent 2px),linear-gradient(to bottom,"+primary+"70 2px,transparent 2px)!important}"+
+ ".library-background-grid .background-stage.s2 .layer:before{background:repeating-conic-gradient(from 0deg at 50% 50%,"+primary+"70 0deg 1.6deg,transparent 1.6deg 8deg)!important}"+
  ".library-background-grid .background-stage.s3 .layer{background-image:radial-gradient(circle,"+primary+"99 2.4px,transparent 3.1px)!important}"+
  ".library-background-grid .background-stage.s4 svg{stroke:"+primary+"!important}"+
- ".library-background-grid .background-stage.s5 .layer:before{background:repeating-linear-gradient(45deg,transparent 0 22px,"+primary+"44 22px 25px,transparent 25px 48px)!important}"+
- ".library-background-grid .background-stage.s6 .layer{background:conic-gradient(from 0deg at 50% 50%,"+primary+"08,"+primary+"55,"+primary+"18,"+primary+"44,"+primary+"08)!important}"+
- ".library-background-grid .background-stage.s7 .cell{background:"+primary+"!important}"+
- ".library-background-grid .background-stage.s8 .cell{background:"+primary+"!important}"+
- ".library-background-grid .background-stage.s9 .cell{background:"+primary+"!important}"+
- ".library-background-grid .background-stage.s10 .layer{background:radial-gradient(ellipse 60% 50% at 30% 40%,"+primary+"66,transparent 60%),radial-gradient(ellipse 60% 50% at 70% 60%,"+secondary+"55,transparent 60%)!important}"+
- ".library-background-grid .background-stage.s10 .layer:after{background:radial-gradient(ellipse 40% 30% at 60% 30%,"+primary+"66,transparent 60%),radial-gradient(ellipse 50% 40% at 40% 70%,"+secondary+"55,transparent 60%)!important}"+
- ".library-background-grid .background-card .background-stage{background-color:#fff!important;background-image:none!important}";
+ ".library-background-grid .background-stage.s5 .layer:before{background:repeating-linear-gradient(45deg,transparent 0 22px,"+primary+"70 22px 25px,transparent 25px 48px)!important}"+
+ ".library-background-grid .background-stage.s6 .layer{background:conic-gradient(from 0deg at 50% 50%,"+primary+"10,"+primary+"65,"+secondary+"25,"+primary+"55,"+primary+"10)!important}"+
+ ".library-background-grid .background-stage.s7 .cell,.library-background-grid .background-stage.s8 .cell,.library-background-grid .background-stage.s9 .cell{background:"+primary+"!important}"+
+ ".library-background-grid .background-stage.s10 .layer{background:radial-gradient(ellipse 60% 50% at 30% 40%,"+primary+"88,transparent 60%),radial-gradient(ellipse 60% 50% at 70% 60%,"+secondary+"77,transparent 60%)!important}"+
+ ".library-background-grid .background-stage.s10 .layer:after{background:radial-gradient(ellipse 40% 30% at 60% 30%,"+primary+"88,transparent 60%),radial-gradient(ellipse 50% 40% at 40% 70%,"+secondary+"77,transparent 60%)!important}";
  ClipViMotionBackgrounds.setPalette({glow:primary,soft:secondary});
 };
 
