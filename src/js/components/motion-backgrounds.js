@@ -90,7 +90,7 @@ const BG=[
  for(let y=s/2;y<h+s;y+=s)for(let x=s/2;x<w+s;x+=s){const a=Math.sin(x*.008+t*.4)*2+Math.cos(y*.01-t*.3)*2+Math.sin((x+y)*.006+t*.2),v=.5+.5*Math.sin(a*1.3+t*.5),l=7+7*v;c.strokeStyle=rg(A,.2+.5*v);line(c,x-Math.cos(a)*l,y-Math.sin(a)*l,x+Math.cos(a)*l,y+Math.sin(a)*l)}}]
 ];
 const names=BG.map(x=>x[0]);
-function setPalette(){A='37,99,235';L='37,99,235';}
+function setPalette(palette){const hex=v=>{const h=String(v||'').replace('#','');return /^[0-9a-f]{6}$/i.test(h)?[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)].join(','):'37,99,235'};A=hex(palette?.glow||palette?.primary||palette?.base);L=hex(palette?.soft||palette?.secondary||palette?.glow||palette?.base);}
 function init(index,w,h){const entry=BG[index];return entry&&entry[2]?entry[2](w,h):null;}
 function draw(index,ctx,w,h,time,dt,state){const entry=BG[index];if(!entry)return;entry[1](ctx,w,h,time,dt,state);}
 window.ClipViMotionBackgrounds={names,setPalette,init,draw,count:BG.length};
