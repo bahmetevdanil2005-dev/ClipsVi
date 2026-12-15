@@ -155,7 +155,241 @@ return {start:startBackgroundCanvases,stop:stopBackgroundCanvases,destroy(){stop
 
 export function render(){
  const section=document.createElement('section');section.className='view library-view';
- section.innerHTML='<div class="library-heading"><span class="library-total"><i data-lucide="layers"></i><b>39</b> фонов</span></div><nav class="library-categories" aria-label="Категории библиотеки">'+categories.map((c,i)=>'<button class="library-category'+(!i?' is-active':'')+'" type="button" data-category="'+c[0]+'" aria-pressed="'+(!i)+'"><i data-lucide="'+c[2]+'"></i><span>'+c[1]+'</span></button>').join('')+'</nav><div class="library-section-heading"><div><h2>Фоны</h2><p>Оригинальные фоны из ClipVi v0.5 без перерисовки</p></div><span class="library-count">39 элементов</span></div><div class="library-background-grid"></div><div class="library-subtitles" hidden><div class="subtitle-presets"></div><div class="accent-presets"></div></div><div class="library-icon-panel" hidden></div><div class="library-ui-panel" hidden><iframe class="library-reference-frame ui-reference-frame" src="./ui-reference.html" title="Оригинальная коллекция UI-элементов" loading="lazy"></iframe><iframe class="library-reference-frame vpn-reference-frame" src="./vpn-mockups.html" title="VPN-мокапы: подключение, выбор сервера и DinoVPN для iPhone" loading="lazy"></iframe></div><div class="library-logo-panel" hidden><iframe class="library-reference-frame logo-reference-frame" src="./logos-reference.html?v=logo-only-rounded-4" title="Оригинальная коллекция логотипов" loading="lazy"></iframe></div><div class="library-infographic-panel" hidden><iframe class="library-reference-frame infographic-reference-frame" src="./infographic-reference.html" title="Оригинальная коллекция инфографики" loading="lazy"></iframe></div><div class="library-empty-state" hidden><span class="library-empty-icon"><i data-lucide="sparkles"></i></span><h2 class="library-empty-title"></h2><p>Эта категория появится здесь на следующих этапах разработки.</p></div>';
+ section.innerHTML='<div class="library-heading"><span class="library-total"><i data-lucide="layers"></i><b>39</b> фонов</span></div><nav class="library-categories" aria-label="Категории библиотеки">'+categories.map((c,i)=>'<button class="library-category'+(!i?' is-active':'')+'" type="button" data-category="'+c[0]+'" aria-pressed="'+(!i)+'"><i data-lucide="'+c[2]+'"></i><span>'+c[1]+'</span></button>').join('')+'</nav><div class="library-section-heading"><div><h2>Фоны</h2><p>Оригинальные фоны из ClipVi v0.5 без перерисовки</p></div><span class="library-count">39 элементов</span></div><div class="library-background-grid"></div><div class="library-subtitles" hidden><div class="subtitle-presets"></div><div class="accent-presets"></div></div><div class="library-icon-panel" hidden></div><div class="library-ui-panel" hidden><iframe class="library-reference-frame ui-reference-frame" src="./ui-reference.html" title="Оригинальная коллекция UI-элементов" loading="lazy"></iframe><div class="vpn-mockups-grid">
+
+  <!-- V01 Connect -->
+  <div class="stage">
+    <span class="label">V01 · Connect Button</span>
+    <div class="v01">
+      <button class="v01-btn">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 3v9"/>
+          <path d="M6.5 6.5a8 8 0 1 0 11 0"/>
+        </svg>
+      </button>
+      <div class="v01-status">
+        <span class="v01-off">Disconnected</span>
+        <span class="v01-conn">Connecting...</span>
+        <span class="v01-on">Connected</span>
+      </div>
+      <div class="v01-server">
+        <span class="flag nl"></span>
+        Amsterdam · 24 ms
+      </div>
+    </div>
+  </div>
+
+  <!-- V02 Server Selector -->
+  <div class="stage">
+    <span class="label">V02 · Server Selector</span>
+    <div class="v02-wrap">
+      <div class="v02-trigger">
+        <div class="v02-flag-wrap">
+          <span class="flag nl v02-flag-old"></span>
+          <span class="flag pl v02-flag-new"></span>
+        </div>
+        <div class="v02-name">
+          <div class="v02-name-main">
+            <span class="v02-old">Netherlands</span>
+            <span class="v02-new">Poland</span>
+          </div>
+          <div class="v02-name-sub">Amsterdam</div>
+        </div>
+        <svg class="v02-chev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="v02-dropdown">
+        <div class="v02-opt o1">
+          <span class="flag nl"></span>
+          <span class="v02-opt-name">Netherlands</span>
+        </div>
+        <div class="v02-opt o2">
+          <span class="flag pl"></span>
+          <span class="v02-opt-name">Poland</span>
+          <svg class="v02-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <div class="v02-opt">
+          <span class="flag de"></span>
+          <span class="v02-opt-name">Germany</span>
+        </div>
+        <div class="v02-opt">
+          <span class="flag ch"></span>
+          <span class="v02-opt-name">Switzerland</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- V03 iPhone DinoVPN -->
+  <div class="stage iphone-stage">
+    <span class="label">V03 · iPhone · DinoVPN</span>
+    <div class="iphone-wrap">
+      <div class="iphone">
+        <div class="iphone-screen">
+
+          <!-- Dynamic Island -->
+          <div class="dynamic-island"></div>
+
+          <!-- Status bar -->
+          <div class="ip-status-bar">
+            <div class="ip-status-left">
+              <span class="ip-time">20:36</span>
+              <svg class="ip-location" viewBox="0 0 24 24"><path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71z"/></svg>
+            </div>
+            <div class="ip-status-right">
+              <svg viewBox="0 0 16 12" fill="currentColor"><rect x="0" y="8" width="2.5" height="4" rx="0.5"/><rect x="3.5" y="6" width="2.5" height="6" rx="0.5"/><rect x="7" y="3" width="2.5" height="9" rx="0.5"/><rect x="10.5" y="0" width="2.5" height="12" rx="0.5"/></svg>
+              <svg viewBox="0 0 16 12" fill="currentColor"><path d="M8 11.5c-.8 0-1.5-.7-1.5-1.5S7.2 8.5 8 8.5s1.5.7 1.5 1.5-0.7 1.5-1.5 1.5zM4.5 7.5C6 6 8 5.5 8 5.5s2 0.5 3.5 2l1.2-1.2C10.5 4.2 8.5 3.5 8 3.5s-2.5 0.7-4.7 2.8L4.5 7.5zM1.3 4.3C3.8 2 6.5 1 8 1s4.2 1 6.7 3.3l1.2-1.2C13.2 0.6 10 0 8 0S2.8 0.6 0.1 3.1L1.3 4.3z"/></svg>
+              <div class="ip-battery"><i></i></div>
+            </div>
+          </div>
+
+          <!-- Header -->
+          <div class="happ-header">
+            <div class="happ-icon-btn">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </div>
+            <div class="happ-icon-btn">
+              <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </div>
+          </div>
+
+          <!-- Power -->
+          <div class="happ-power-wrap">
+            <div class="power-btn">
+              <span class="ripple"></span>
+              <svg viewBox="0 0 24 24">
+                <path d="M12 3v9"/>
+                <path d="M6.5 6.5a8 8 0 1 0 11 0"/>
+              </svg>
+            </div>
+            <div class="hide-all">Скрыть все</div>
+          </div>
+
+          <!-- Status -->
+          <div class="happ-status">
+            <span class="hs-off">Not connected</span>
+            <span class="hs-conn">Connecting...</span>
+            <span class="hs-on">Connected</span>
+          </div>
+
+          <!-- Connection stats (только когда подключено) -->
+          <div class="connection-stats">
+            <div class="conn-stat dl">
+              <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="5 12 12 19 19 12"/></svg>
+              <div class="val">
+                <span>142 KB/s</span>
+                <span>2.4 MB/s</span>
+                <span>1.8 MB/s</span>
+              </div>
+            </div>
+            <div class="conn-stat ul">
+              <svg viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+              <div class="val">
+                <span>34 KB/s</span>
+                <span>512 KB/s</span>
+                <span>680 KB/s</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Subscription -->
+          <div class="sub-card">
+            <div class="sub-header">
+              <svg class="sub-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+              <span class="sub-name">DinoVPN</span>
+              <div class="sub-actions">
+                <svg class="rotating" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+              </div>
+            </div>
+            <div class="sub-meta">22.07.2026 20:30 | Автообновление • 12 ч.</div>
+            <div class="traffic-row">
+              <div class="traffic-info">i</div>
+              <div class="traffic-bar-wrap">
+                <i></i>
+                <span>7 GB/∞</span>
+              </div>
+              <span class="traffic-expires">Истекает: 21.07.2028</span>
+              <svg class="traffic-plane" viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+            </div>
+          </div>
+
+          <!-- Server list -->
+          <div class="server-list">
+            <div class="server-item">
+              <span class="server-flag flag-nl"></span>
+              <div class="server-info">
+                <div class="server-name">Нидерланды VLESS (⚡ Быстрый)</div>
+                <div class="server-desc">VLESS | TCP | Reality</div>
+              </div>
+              <svg class="server-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+            <div class="server-item">
+              <span class="server-flag flag-nl"></span>
+              <div class="server-info">
+                <div class="server-name">Нидерланды XHTTP (⚡ Быстрый)</div>
+                <div class="server-desc">VLESS | xhttp | Reality</div>
+              </div>
+              <svg class="server-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+            <div class="server-item">
+              <span class="server-flag flag-nl"></span>
+              <div class="server-info">
+                <div class="server-name">Нидерланды HY2 (⚡ Быстрый)</div>
+                <div class="server-desc">Hysteria | hysteria | TLS</div>
+              </div>
+              <svg class="server-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+            <div class="server-item">
+              <span class="server-flag flag-br"></span>
+              <div class="server-info">
+                <div class="server-name">Бразилия VLESS (⚡ Быстрый)</div>
+                <div class="server-desc">VLESS | TCP | Reality</div>
+              </div>
+              <svg class="server-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+            <div class="server-item">
+              <span class="server-flag flag-br"></span>
+              <div class="server-info">
+                <div class="server-name">Бразилия XHTTP (⚡ Быстрый)</div>                <div class="server-desc">VLESS | xhttp | Reality</div>
+              </div>
+              <svg class="server-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+            <div class="server-item">
+              <span class="server-flag flag-br"></span>
+              <div class="server-info">
+                <div class="server-name">Бразилия HY2 (⚡ Быстрый)</div>
+                <div class="server-desc">Hysteria | hysteria | TLS</div>
+              </div>
+              <svg class="server-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+            <div class="server-item">
+              <span class="server-flag flag-ru"></span>
+              <div class="server-info">
+                <div class="server-name">Россия VLESS (⚡ Быстрый)</div>
+                <div class="server-desc">VLESS | TCP | Reality</div>
+              </div>
+              <svg class="server-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+            <div class="server-item">
+              <span class="server-flag flag-ru"></span>
+              <div class="server-info">
+                <div class="server-name">Россия XHTTP (⚡ Быстрый)</div>
+                <div class="server-desc">VLESS | xhttp | Reality</div>
+              </div>
+              <svg class="server-chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+          </div>
+
+          <!-- Home indicator -->
+          <div class="home-indicator"></div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div></div><div class="library-logo-panel" hidden><iframe class="library-reference-frame logo-reference-frame" src="./logos-reference.html?v=logo-only-rounded-4" title="Оригинальная коллекция логотипов" loading="lazy"></iframe></div><div class="library-infographic-panel" hidden><iframe class="library-reference-frame infographic-reference-frame" src="./infographic-reference.html" title="Оригинальная коллекция инфографики" loading="lazy"></iframe></div><div class="library-empty-state" hidden><span class="library-empty-icon"><i data-lucide="sparkles"></i></span><h2 class="library-empty-title"></h2><p>Эта категория появится здесь на следующих этапах разработки.</p></div>';
  const grid=section.querySelector('.library-background-grid'),heading=section.querySelector('.library-section-heading'),empty=section.querySelector('.library-empty-state'),total=section.querySelector('.library-total'),subtitles=section.querySelector('.library-subtitles');
  const uiPanel=section.querySelector('.library-ui-panel'),logoPanel=section.querySelector('.library-logo-panel'),infographicPanel=section.querySelector('.library-infographic-panel'),iconPanel=section.querySelector('.library-icon-panel');
  const subtitleControls=createSubtitleLibrary(subtitles.querySelector('.subtitle-presets'));
