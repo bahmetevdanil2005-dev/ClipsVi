@@ -6,6 +6,26 @@ const categories=[['backgrounds','Фоны','layers'],['subtitles','Субтит
 function attachOriginalBackgrounds(grid,section){
 const legacyBackgroundNames=["Сетка вниз","Лучи из центра","Точки вниз","Пульс из центра","Диагональные полосы","Плавный градиент","Матрица-лава","Точечная лава","Волновая матрица","Аврора-поток","Волновой перелив","Гиперпрыжок","Бинарный дождь","Линейный дождь"];
 const backgroundCanvases=[];
+const readVideoTheme=()=>{try{return JSON.parse(localStorage.getItem("clipsvi-theme-settings-v1")||"{}")}catch(_){return {}}};
+const photoBackgroundPalette=()=>readVideoTheme().palettes?.backgrounds||null;
+const colorRgb=hex=>{const h=String(hex||"#2563eb").replace("#","");return /^[0-9a-f]{6}$/i.test(h)?[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)].join(","):"37,99,235"};
+const applyBackgroundPalette=()=>{
+ const p=photoBackgroundPalette();if(!p)return;
+ const primary=p.glow||p.base||"#2563eb",secondary=p.soft||p.glow||primary;
+ let style=section.querySelector("#clipsvi-photo-background-palette");
+ if(!style){style=document.createElement("style");style.id="clipsvi-photo-background-palette";section.appendChild(style)}
+ style.textContent=".library-background-grid .background-stage .layer:before,.library-background-grid .background-stage .layer:after{--cv-photo-primary:"+primary+"!important;--cv-photo-secondary:"+secondary+"!important}"+
+ ".library-background-grid .background-stage.s2 .layer:before{background:repeating-conic-gradient(from 0deg at 50% 50%,"+primary+"55 0deg 1.6deg,transparent 1.6deg 8deg)!important}"+
+ ".library-background-grid .background-stage.s3 .layer{background-image:radial-gradient(circle,"+primary+"99 2.4px,transparent 3.1px)!important}"+
+ ".library-background-grid .background-stage.s4 svg{stroke:"+primary+"!important}"+
+ ".library-background-grid .background-stage.s5 .layer:before{background:repeating-linear-gradient(45deg,transparent 0 22px,"+primary+"44 22px 25px,transparent 25px 48px)!important}"+
+ ".library-background-grid .background-stage.s6 .layer{background:conic-gradient(from 0deg at 50% 50%,"+primary+"08,"+primary+"55,"+primary+"18,"+primary+"44,"+primary+"08)!important}"+
+ ".library-background-grid .background-stage.s7 .cell{background:"+primary+"!important}"+
+ ".library-background-grid .background-stage.s8 .cell{background:"+primary+"!important}"+
+ ".library-background-grid .background-stage.s9 .cell{background:"+primary+"!important}"+
+ ".library-background-grid .background-stage.s10 .layer{background:radial-gradient(ellipse 60% 50% at 30% 40%,"+primary+"66,transparent 60%),radial-gradient(ellipse 60% 50% at 70% 60%,"+secondary+"55,transparent 60%)!important}";
+ ClipViMotionBackgrounds.setPalette({glow:primary,soft:secondary});
+};
 
 legacyBackgroundNames.forEach((name,index)=>{
  const card=document.createElement("article");card.className="background-card";card.dataset.backgroundIndex=String(index);card.tabIndex=0;card.setAttribute("role","button");card.setAttribute("aria-pressed","false");
@@ -56,7 +76,7 @@ function startLegacyBackgroundCanvases(canvasIndex){
    if(!canvas._active)return;
    if(now-lastFrame<33){canvas._raf=requestAnimationFrame(draw);return;}
    lastFrame=now;
-   const c1="#2563eb",c2="#2563eb";
+   const p=photoBackgroundPalette()||{},c1=p.glow||p.base||"#2563eb",c2=p.soft||p.glow||c1;
    const rgb=hex=>{const h=hex.replace("#","");return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)].join(",")};
    if(effect===12||effect===13||effect===14||effect===11)ctx.clearRect(0,0,w,h);
    if(effect===11){
@@ -112,6 +132,7 @@ ClipViMotionBackgrounds.names.forEach((name,index)=>{
  stage.appendChild(label);card.appendChild(stage);grid.appendChild(card);motionLibraryCanvases.push(canvas);
 });
 /* Paint one still frame into every motion preview; animation starts only on click. */
+applyBackgroundPalette();
 requestAnimationFrame(()=>{
  motionLibraryCanvases.forEach((canvas,index)=>{
   const rect=canvas.getBoundingClientRect();
@@ -127,8 +148,8 @@ requestAnimationFrame(()=>{
 });
 function startMotionLibraryCanvases(activeIndex){
  stopMotionLibraryCanvases();
- const palette=(()=>{try{return JSON.parse(localStorage.getItem("clipvi-video-palette")||"[]")}catch(_){return []}})();
- ClipViMotionBackgrounds.setPalette(palette);
+ const p=photoBackgroundPalette()||{};
+ ClipViMotionBackgrounds.setPalette({glow:p.glow||p.base,soft:p.soft||p.glow||p.base});
  const canvas=motionLibraryCanvases[activeIndex];if(!canvas)return;canvas._active=true;
  const index=activeIndex;
  {const ctx=canvas.getContext("2d");let w=1,h=1,dpr=1,t=0,last=performance.now(),state=null;
