@@ -229,7 +229,7 @@ const POP="@keyframes cvpop{from{opacity:0;transform:scale(.4)}to{opacity:1;tran
 const UNIQ="width:auto;height:auto;min-width:0;min-height:0;overflow:visible;border:0;background:transparent;box-shadow:none;padding:0;display:flex;align-items:center;justify-content:center";
 function makeSub(words,spec,A,accSet,theme){
   const palette=theme?.palettes?.subtitles;
-   const colors=palette?{accent:palette.text,secondary:palette.outline,highlight:palette.accent,font:theme.font}:{...(theme||{accent:"#438cff",secondary:"#2563eb",highlight:"#60a5fa"})};
+   const colors=palette?{accent:palette.text,secondary:palette.outline,highlight:palette.accent,font:theme.font}:{...(theme||{accent:"#080808",secondary:"#080808",highlight:"#080808"})};
   const family=String(colors.font||"Montserrat").replace(/["\\]/g,"");
   const accent=colors.accent||"#438cff";
   const wordColor=palette?.text||accent,accentColor=palette?.accent||colors.highlight||accent;
