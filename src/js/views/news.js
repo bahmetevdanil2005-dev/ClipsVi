@@ -1,17 +1,22 @@
 const WORKER='https://video-radar-api.bahmetevdanil2005.workers.dev';
 const KEY='clipsvi.news.v1';
 const SOURCES=[
- {id:'google',name:'Google News',category:'Главное',url:'https://news.google.com/rss?hl=ru&gl=RU&ceid=RU:ru'},
- {id:'tech',name:'Google News · Технологии',category:'Технологии',url:'https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=ru&gl=RU&ceid=RU:ru'},
+ {id:'ai',name:'Google News · Искусственный интеллект',category:'ИИ',url:'https://news.google.com/rss/search?q=(%D0%B8%D1%81%D0%BA%D1%83%D1%81%D1%81%D1%82%D0%B2%D0%B5%D0%BD%D0%BD%D1%8B%D0%B9%20%D0%B8%D0%BD%D1%82%D0%B5%D0%BB%D0%BB%D0%B5%D0%BA%D1%82%20OR%20%D0%BD%D0%B5%D0%B9%D1%80%D0%BE%D1%81%D0%B5%D1%82%D1%8C%20OR%20AI)&hl=ru&gl=RU&ceid=RU:ru'},
+ {id:'ai-global',name:'Google News · AI',category:'ИИ',url:'https://news.google.com/rss/search?q=artificial%20intelligence%20OR%20generative%20AI&hl=ru&gl=RU&ceid=RU:ru'},
  {id:'3dnews',name:'3DNews',category:'Технологии',url:'https://3dnews.ru/news/rss/'},
  {id:'habr',name:'Хабр',category:'Технологии',url:'https://habr.com/ru/rss/news/?fl=ru'},
+ {id:'tech',name:'Google News · Технологии',category:'Технологии',url:'https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=ru&gl=RU&ceid=RU:ru'},
  {id:'business',name:'Google News · Бизнес',category:'Бизнес',url:'https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=ru&gl=RU&ceid=RU:ru'},
  {id:'science',name:'Google News · Наука',category:'Наука',url:'https://news.google.com/rss/headlines/section/topic/SCIENCE?hl=ru&gl=RU&ceid=RU:ru'},
  {id:'world',name:'Google News · Мир',category:'Мир',url:'https://news.google.com/rss/headlines/section/topic/WORLD?hl=ru&gl=RU&ceid=RU:ru'},
+ {id:'russia',name:'Google News · Новости России',category:'Россия',url:'https://news.google.com/rss/search?q=%D0%BD%D0%BE%D0%B2%D0%BE%D1%81%D1%82%D0%B8%20%D0%A0%D0%BE%D1%81%D1%81%D0%B8%D0%B8%20OR%20%D0%A0%D0%BE%D1%81%D1%81%D0%B8%D1%8F&hl=ru&gl=RU&ceid=RU:ru'},
+ {id:'russia-politics',name:'Google News · Россия и государство',category:'Россия',url:'https://news.google.com/rss/search?q=%D0%A0%D0%BE%D1%81%D1%81%D0%B8%D1%8F%20%D0%B7%D0%B0%D0%BA%D0%BE%D0%BD%D1%8B%20OR%20%D1%8D%D0%BA%D0%BE%D0%BD%D0%BE%D0%BC%D0%B8%D0%BA%D0%B0%20OR%20%D0%BE%D0%B1%D1%89%D0%B5%D1%81%D1%82%D0%B2%D0%BE&hl=ru&gl=RU&ceid=RU:ru'},
+ {id:'vpn',name:'Google News · VPN и ВПН',category:'VPN',url:'https://news.google.com/rss/search?q=VPN%20OR%20%D0%92%D0%9F%D0%9D&hl=ru&gl=RU&ceid=RU:ru'},
+ {id:'vpn-access',name:'Google News · Блокировки и доступ',category:'VPN',url:'https://news.google.com/rss/search?q=%D0%B1%D0%BB%D0%BE%D0%BA%D0%B8%D1%80%D0%BE%D0%B2%D0%BA%D0%B0%20VPN%20OR%20%D0%BE%D0%B1%D1%85%D0%BE%D0%B4%20%D0%B1%D0%BB%D0%BE%D0%BA%D0%B8%D1%80%D0%BE%D0%B2%D0%BE%D0%BA%20OR%20VPN%20%D1%81%D0%B5%D1%80%D0%B2%D0%B8%D1%81&hl=ru&gl=RU&ceid=RU:ru'},
  {id:'verge',name:'The Verge',category:'Технологии',url:'https://www.theverge.com/rss/index.xml'},
  {id:'tc',name:'TechCrunch',category:'Технологии',url:'https://techcrunch.com/feed/'}
 ];
-const CATS=['Все','Главное','Технологии','Бизнес','Наука','Мир'];
+const CATS=['Все','ИИ','Россия','VPN','Технологии','Бизнес','Наука','Мир'];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clean=s=>String(s||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/\s+/g,' ').trim();
 const ago=t=>{const m=Math.max(0,Math.floor((Date.now()-t)/60000));return m<60?m+' мин назад':m<1440?Math.floor(m/60)+' ч назад':Math.floor(m/1440)+' дн. назад'};
