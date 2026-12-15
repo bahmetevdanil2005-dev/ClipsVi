@@ -29,28 +29,20 @@ let ASSETS=null;
 function loadAssets(){return ASSETS||(ASSETS=(async()=>{
   const rules=[];for(const sh of document.styleSheets){try{for(const r of sh.cssRules)rules.push(r.cssText)}catch(_){}}
   const BLUE="#2563eb",recolor=r=>/\.kw-|\.accent-/.test(r)?r.replace(/rgba?\(\s*255,\s*255,\s*255(?:,\s*([\d.]+))?\s*\)/gi,(m,al)=>al!==undefined?"rgba(37,99,235,"+al+")":"rgb(37,99,235)").replace(/#fff(?![0-9a-f])|#ffffff|(?<![-\w])white(?![-\w])/gi,BLUE).replace(/rgb\(\s*184,\s*197,\s*216\s*\)|#b8c5d8/gi,"rgb(29,78,216)").replace(/rgb\(\s*8,\s*8,\s*8\s*\)|#080808/gi,"rgb(255,255,255)"):r;
-  const pick=(re,fn)=>rules.filter(r=>re.test(r)).map(fn||(x=>x)).join("
-").replace(/:root/g,":host");
+  const pick=(re,fn)=>rules.filter(r=>re.test(r)).map(fn||(x=>x)).join("\n").replace(/:root/g,":host");
   const bgCss=pick(/\.background-stage|\.background-layer|\.background-canvas|\.background-matrix|\.bg-\d|\.s\d+[\s>{.:,]|\.layer\b|\.matrix\b|\.cell\b|@keyframes/);
   const subCss=pick(/(^|[\s,{])(:root|\.subtitle-demo|\.subtitle-line|\.subtitle-word|\.anim-|\.accent-card|\.kw-|\.accent-rays)|@keyframes/,recolor).replace(/:hover/g,".active");
   let ui={names:[],html:[],css:""};
   try{const doc=new DOMParser().parseFromString(await (await fetch("./ui-reference.html")).text(),"text/html");
-    ui.css=[...doc.querySelectorAll("style")].map(s=>s.textContent).join("
-").replace(/:root/g,":host").replace(/:hover/g,".active")+"
-.stage{background:transparent!important;border:0!important;box-shadow:none!important}
-/* UI library: remove inconsistent decorative shadows without changing layout or animation. */
-*,*::before,*::after{box-shadow:none!important;text-shadow:none!important;filter:none!important}
-svg,svg *{filter:none!important}";
+    ui.css=[...doc.querySelectorAll("style")].map(s=>s.textContent).join("\n").replace(/:root/g,":host").replace(/:hover/g,".active")+"\n.stage{background:transparent!important;border:0!important;box-shadow:none!important}\n/* UI library: remove inconsistent decorative shadows without changing layout or animation. */\n*,*::before,*::after{box-shadow:none!important;text-shadow:none!important;filter:none!important}\nsvg,svg *{filter:none!important}";
     doc.querySelectorAll(".stage").forEach(st=>{const lb=st.querySelector(".label");ui.names.push(lb?lb.textContent.trim():"");if(lb)lb.remove();ui.html.push(st.outerHTML)})}catch(e){console.warn("ClipVi: UI-библиотека недоступна",e)}
   let info=null,created=false,tmp=null;
   try{let f=document.querySelector(".infographic-reference-frame");if(!f){created=true;f=document.createElement("iframe");f.src="./infographic-reference.html";f.style.cssText="position:fixed;left:-9999px;width:800px;height:600px";document.body.appendChild(f);tmp=f}
     for(let i=0;i<120&&!info;i++){try{const l=f.contentWindow.clipviInfographicLibrary;if(l&&l.templates&&l.templates.length)info=l}catch(_){}if(!info)await sleep(100)}}catch(_){}
   if(info){let css=info.css;try{const f=document.querySelector(".infographic-reference-frame")||[...document.querySelectorAll("iframe")].find(x=>{try{return x.contentWindow.clipviInfographicLibrary}catch(_){return false}});
-      css=[...f.contentDocument.querySelectorAll("style")].map(n=>n.textContent).join("
-")}catch(_){}
+      css=[...f.contentDocument.querySelectorAll("style")].map(n=>n.textContent).join("\n")}catch(_){}
     if(tmp)tmp.remove();
-    info={templates:info.templates,css:css.replace(/:root/g,":host")+"
-.stage{background:transparent!important;border:0!important;box-shadow:none!important}"}}
+    info={templates:info.templates,css:css.replace(/:root/g,":host")+"\n.stage{background:transparent!important;border:0!important;box-shadow:none!important}"}}
   return{bgCss,subCss,ui,info};
 })())}
 
@@ -220,15 +212,12 @@ function makeBg(index,WR,HR,Q,A,theme){
 }
 
 // ---------- узлы сцены ----------
-function hexRgb(hex){const n=parseInt(String(hex||"#2563eb").replace("#",""),16);return (n>>16)+"," + ((n>>8)&255)+","+(n&255);}
-const SHEETS=new Map();
+function hexRgb(hex){const n=parseInt(String(hex||"#2563eb").replace("#",""),16);return (n>>16)+"," + ((n>>8)&255)+","+(n&255);}\nconst SHEETS=new Map();
 function sheet(css){let h=SHEETS.get(css);if(h===undefined){try{h=new CSSStyleSheet();h.replaceSync(css)}catch(_){h=null}SHEETS.set(css,h)}return h}
 function makeItem(css,node){
   const host=document.createElement("div");host.className="cv-item";host.style.cssText="position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform";
-  const sr=host.attachShadow({mode:"open"}),sh=sheet(css+"
-:host{display:block;contain:layout style}");
-  if(sh&&"adoptedStyleSheets" in sr){sr.adoptedStyleSheets=[sh];sr.append(node)}else{const st=document.createElement("style");st.textContent=css+"
-:host{display:block}";sr.append(st,node)}
+  const sr=host.attachShadow({mode:"open"}),sh=sheet(css+"\n:host{display:block;contain:layout style}");
+  if(sh&&"adoptedStyleSheets" in sr){sr.adoptedStyleSheets=[sh];sr.append(node)}else{const st=document.createElement("style");st.textContent=css+"\n:host{display:block}";sr.append(st,node)}
   return{host,sr,css,node,box:{x:0,y:0,s:1},meta:null,refresh:true};
 }
 function place(it,x,y,s,z){it.box={x,y,s};it.host.style.transform="translate("+x+"px,"+y+"px) scale("+s+")";it.host.style.zIndex=z}
@@ -250,14 +239,15 @@ function makeSub(words,spec,A,accSet,theme){
       if(spec.accent>=9&&typeof createAccentRays==="function"){createAccentRays(card,spec.accent);card.querySelectorAll("line,stop").forEach(x=>{["stroke","stop-color"].forEach(a=>{if(x.hasAttribute(a))x.setAttribute(a,colors.highlight||accent)});const f=x.getAttribute("filter");if(f)x.setAttribute("filter",f.replace(/#fff/g,colors.highlight||accent).replace(/rgba\(255,255,255,/g,"rgba("+rgb(colors.highlight||accent)+","))})}demo.appendChild(card);acc.push(card)}
     else{const sp=document.createElement("span");sp.className="subtitle-word";sp.textContent=up;sp.style.color=wordColor;demo.appendChild(sp)}
     const last=demo.lastChild;if(last&&last.style&&i>0)last.style.animationDelay=(i*.08)+"s"});
-  const it=makeItem(css+"
-"+"",demo);it.acc=acc;it.local=true;return it;
+  const it=makeItem(css+"\n"+"",demo);it.acc=acc;it.local=true;return it;
 }
 function makeInfo(tpl,A,plan,theme){
   const stage=document.createElement("div");stage.className="stage";stage.style.cssText="width:360px;height:225px;aspect-ratio:16/10;display:grid;place-items:center;overflow:visible;background:transparent;--e:cubic-bezier(.22,1.35,.36,1)";stage.style.setProperty("--h",String(tpl.h??210));stage.innerHTML=plan.html||tpl.html;
   const slots=extractSlots(tpl.name,tpl.html);applySlots(stage,slots,plan.vals||autoVals(tpl.name,slots,plan));
-  const infoCss=A.info.css+"
-.stage{width:360px!important;height:225px!important;min-width:360px!important;max-width:360px!important;aspect-ratio:16/10!important;overflow:hidden!important;background:transparent!important;display:grid!important;place-items:center!important}";
+  const ip=theme?.palettes?.infographic;
+   let infoBase=A.info.css;
+   if(ip){infoBase=infoBase.replace(/#2563eb/gi,ip.accent).replace(/#1d4ed8/gi,ip.data).replace(/#0f172a/gi,ip.surface).replace(/#ffffff/gi,ip.text);}
+   const infoCss=infoBase+"\n.stage{--cv-info-surface:"+(ip?.surface||"#17243a")+";--cv-info-accent:"+(ip?.accent||"#2563eb")+";--cv-info-data:"+(ip?.data||"#28c6b7")+";width:360px!important;height:225px!important;min-width:360px!important;max-width:360px!important;aspect-ratio:16/10!important;overflow:hidden!important;background:transparent!important;display:grid!important;place-items:center!important}";
   const it=makeItem(infoCss,stage);it.local=true;it.dyn=true;return it;
 }
 function makeUi(idx,A,plan){const w=document.createElement("div");w.className="grid";w.style.cssText="display:block;width:250px;perspective:1500px";w.innerHTML=A.ui.html[idx];
@@ -267,8 +257,7 @@ function makeIcon(name,redraw,theme){
   const it=makeItem(".ic{width:230px;height:230px;display:grid;place-items:center}.ic svg{width:200px;height:200px;overflow:visible}",d);it.local=true;
   const iconColor=theme?.palettes?.icons?.primary||"#2563eb";
    const put=()=>{const t=IMG["s:"+name+":"+iconColor];if(t&&!d.firstChild){d.innerHTML=t;it.refresh=true}};
-  const iconColor=theme?.palettes?.icons?.primary||"#2563eb";
-   const t0=iconSvg(name,()=>{put();redraw&&redraw()},iconColor);if(t0)put();
+  const iconColor=theme?.palettes?.icons?.primary||"#2563eb";\n   const t0=iconSvg(name,()=>{put();redraw&&redraw()},iconColor);if(t0)put();
   return it;
 }
 function makeCanvasIcon(player){
