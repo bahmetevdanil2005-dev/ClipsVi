@@ -131,7 +131,10 @@ const SOURCES=[
  {id:"vpn-security",name:"Google News · Интернет-доступ",category:"VPN",url:"https://news.google.com/rss/search?q=%D0%BE%D0%B3%D1%80%D0%B0%D0%BD%D0%B8%D1%87%D0%B5%D0%BD%D0%B8%D0%B5%20%D0%B8%D0%BD%D1%82%D0%B5%D1%80%D0%BD%D0%B5%D1%82%D0%B0%20VPN&hl=ru&gl=RU&ceid=RU:ru"},
  {id:"cyber",name:"Google News · Кибербезопасность",category:"Технологии",url:"https://news.google.com/rss/search?q=cybersecurity%20OR%20%D0%BA%D0%B8%D0%B1%D0%B5%D1%80%D0%B1%D0%B5%D0%B7%D0%BE%D0%BF%D0%B0%D1%81%D0%BD%D0%BE%D1%81%D1%82%D1%8C&hl=ru&gl=RU&ceid=RU:ru"},
  {id:"startups",name:"Google News · Стартапы",category:"Бизнес",url:"https://news.google.com/rss/search?q=startups%20OR%20%D1%81%D1%82%D0%B0%D1%80%D1%82%D0%B0%D0%BF%D1%8B&hl=ru&gl=RU&ceid=RU:ru"},
- {id:"crypto",name:"Google News · Криптовалюты",category:"Крипто",url:"https://news.google.com/rss/search?q=cryptocurrency%20OR%20bitcoin%20OR%20%D0%BA%D1%80%D0%B8%D0%BF%D1%82%D0%BE%D0%B2%D0%B0%D0%BB%D1%8E%D1%82%D0%B0&hl=ru&gl=RU&ceid=RU:ru"}
+ {id:"crypto",name:"Google News · Криптовалюты",category:"Крипто",url:"https://news.google.com/rss/search?q=cryptocurrency%20OR%20bitcoin%20OR%20%D0%BA%D1%80%D0%B8%D0%BF%D1%82%D0%BE%D0%B2%D0%B0%D0%BB%D1%8E%D1%82%D0%B0&hl=ru&gl=RU&ceid=RU:ru"},
+ {id:"games-russia",name:"Google News · Игры в России",category:"Игры",url:"https://news.google.com/rss/search?q=%D0%B2%D0%B8%D0%B4%D0%B5%D0%BE%D0%B8%D0%B3%D1%80%D1%8B%20OR%20%D0%B8%D0%B3%D1%80%D1%8B%20OR%20%D0%B8%D0%B3%D1%80%D0%BE%D0%B2%D0%B0%D1%8F%20%D0%B8%D0%BD%D0%B4%D1%83%D1%81%D1%82%D1%80%D0%B8%D1%8F&hl=ru&gl=RU&ceid=RU:ru"},
+ {id:"games-world",name:"Google News · Мировая игровая индустрия",category:"Игры",url:"https://news.google.com/rss/search?q=video%20games%20OR%20gaming%20industry%20OR%20PlayStation%20OR%20Xbox%20OR%20Nintendo&hl=ru&gl=RU&ceid=RU:ru"},
+ {id:"games-pc",name:"Google News · ПК и консоли",category:"Игры",url:"https://news.google.com/rss/search?q=PC%20gaming%20OR%20Steam%20OR%20gaming%20hardware&hl=ru&gl=RU&ceid=RU:ru"}
 ];
 const CATS=['Все','ИИ','Россия','VPN','Технологии','Бизнес','Наука','Мир','Спорт','Игры','Крипто'];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
