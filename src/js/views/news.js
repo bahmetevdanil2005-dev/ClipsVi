@@ -1,5 +1,3 @@
-import '../../styles/news.css';
-
 const WORKER='https://video-radar-api.bahmetevdanil2005.workers.dev';
 const KEY='clipsvi.news.v1';
 const SOURCES=[
