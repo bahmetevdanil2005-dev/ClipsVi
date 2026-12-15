@@ -78,38 +78,16 @@ window.addEventListener('clipsvi:navigate',event=>{const target=event.detail?.vi
 
 showInitialView();
 
-// News Radar from ClipVi v0.4: resize the embedded workspace and pass selected news into the video creator.
-window.addEventListener('message', event => {
-  if (event.origin !== window.location.origin) return;
-  const frame = document.querySelector('.news-radar-frame');
-  if (!frame || event.source !== frame.contentWindow) return;
 
-  if (event.data?.type === 'clipvi-news-height') {
-    const height = Number(event.data.height);
-    if (Number.isFinite(height)) frame.style.height = Math.max(800, Math.min(12000, height)) + 'px';
-    return;
-  }
-
-  if (event.data?.type === 'clipvi-create-video') {
-    const title = String(event.data.title || '').trim();
-    const prompt = String(event.data.prompt || '').trim();
-    navigateTo('create');
-    window.setTimeout(() => {
-      const createView = contentRoot.querySelector('.create-view');
-      const promptField = createView?.querySelector('[data-prompt]');
-      const formatField = createView?.querySelector('[data-format]');
-      if (promptField) {
-        promptField.value = [title, prompt].filter(Boolean).join('\\n\\n');
-        promptField.dispatchEvent(new Event('input', { bubbles: true }));
-      }
-      if (formatField && /горизонтальное видео|16:9/i.test(prompt)) {
-        formatField.value = '16:9';
-        formatField.dispatchEvent(new Event('change', { bubbles: true }));
-      } else if (formatField && /вертикальное видео|9:16/i.test(prompt)) {
-        formatField.value = '9:16';
-        formatField.dispatchEvent(new Event('change', { bubbles: true }));
-      }
-      promptField?.focus();
-    }, 260);
-  }
+window.addEventListener('clipsvi:news-to-video', event => {
+  const { title, url, source, description } = event.detail || {};
+  navigateTo('create');
+  window.setTimeout(() => {
+    const view = contentRoot.querySelector('.create-view');
+    const field = view?.querySelector('[data-prompt]');
+    if (!field) return;
+    field.value = [title, description, 'Источник: ' + (source || ''), 'Ссылка: ' + (url || '')].filter(Boolean).join('\\n\\n');
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    field.focus();
+  }, 280);
 });
