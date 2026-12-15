@@ -170,8 +170,14 @@ export function render() {
         bin.r+=r;bin.g+=g;bin.b+=b;bin.count++;bins.set(key,bin);
       }
       const ranked=[...bins.values()].sort((a,b)=>b.count-a.count).map(p=>'#'+[p.r,p.g,p.b].map(v=>Math.round(v/p.count).toString(16).padStart(2,'0')).join(''));
-      extracted=ranked.filter((hex,i,arr)=>arr.every((other,j)=>i===j||colorDistance(hex,other)>34)).slice(0,8);
-      if(!extracted.length)throw new Error('В изображении недостаточно непрозрачных пикселей');
+      // Greedy color separation: compare each candidate only with colors already accepted.
+      extracted=[];
+      for(const hex of ranked){
+        if(extracted.every(chosen=>colorDistance(hex,chosen)>30))extracted.push(hex);
+        if(extracted.length===8)break;
+      }
+      if(!extracted.length && ranked.length)extracted=[ranked[0]];
+      if(!extracted.length || !darkest || !lightest)throw new Error('Не удалось получить пиксели изображения для анализа');
       const seed=extracted;
       const pick=(i)=>seed[Math.min(i,seed.length-1)];
       const darkTone=rgbHex(darkest), lightTone=rgbHex(lightest);
