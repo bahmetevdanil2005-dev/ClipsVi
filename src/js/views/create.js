@@ -8,6 +8,7 @@ const choose=(n)=>Math.floor(Math.random()*n);
 function cleanNarration(text){return String(text||"").replace(/^\\s*(?:прочитай|прочтите|озвучь|озвучьте)\\s+(?:это\\s+)?(?:естественно[,.]?\\s*)?(?:выразительно[,.]?\\s*)?(?:и\\s+)?без\\s+добавлени\\w*[.!,:;—-]*\\s*/i,"").replace(/^\\s*(?:инструкция|указание|для\\s+диктора)\\s*:[^\\n]*\\n?/i,"").replace(/[—–−-]/g," ").replace(/\\s+/g," ").trim();}
 export function render(){
  const root=document.createElement("section");root.className="view create-view";
+ const themeSettings=()=>{try{return {...{accent:"#438cff",secondary:"#2563eb",highlight:"#60a5fa",font:"Montserrat"},...JSON.parse(localStorage.getItem("clipsvi-theme-settings-v1")||"{}")};}catch{return {accent:"#438cff",secondary:"#2563eb",highlight:"#60a5fa",font:"Montserrat"};}};
  root.innerHTML=`<div class="create-heading"><div></div><span class="create-status">ГОТОВ К РАБОТЕ</span></div>
  <div class="create-layout"><div class="create-controls">
  <label class="create-label">ТЕМА ВИДЕО<textarea data-prompt rows="3" placeholder="Например: как один стартап изменил рынок музыки"></textarea></label>
@@ -327,6 +328,7 @@ export function render(){
  // Animation timing and transforms mirror the eight subtitle presets in library.css.
  const subtitleGlyphCache=new Map();
  function drawLibrarySubtitleWord(word,preset,progress,x,y,fontSize){
+  const theme=themeSettings(),fontFamily=`"${String(theme.font||"Montserrat").replace(/["\\]/g,"")}",Arial,sans-serif`;
   const p=easeOut(progress);let alpha=1,sx=1,sy=1,dy=0,rx=0,ry=0;
   if(preset===1){alpha=p;dy=(1-p)*20*(fontSize/58);}
   else if(preset===2){alpha=p;sx=sy=.5+.5*p;}
@@ -336,13 +338,13 @@ export function render(){
   else if(preset===6){alpha=p;ry=(1-p)*Math.PI/2;}
   else if(preset===7){alpha=p;sx=sy=1.5-.5*p;}
   else if(preset===8){alpha=p;dy=-(1-p)*50*(fontSize/58);sy=1.5-.5*p;}
-  const key=word+"|"+fontSize,cache=subtitleGlyphCache;let glyph=cache.get(key);
+  const key=word+"|"+fontSize+"|"+fontFamily,cache=subtitleGlyphCache;let glyph=cache.get(key);
   if(!glyph){
    const ratio=Math.max(1,Math.min(2,window.devicePixelRatio||1)),measure=document.createElement("canvas"),g=measure.getContext("2d");
-   g.font="800 "+fontSize+"px Montserrat,Arial,sans-serif";
+   g.font="800 "+fontSize+"px "+fontFamily;
    const width=Math.ceil(g.measureText(word).width+fontSize*.5),height=Math.ceil(fontSize*1.8);
    measure.width=Math.max(1,Math.ceil(width*ratio));measure.height=Math.max(1,Math.ceil(height*ratio));
-   const m=measure.getContext("2d");m.scale(ratio,ratio);m.font="800 "+fontSize+"px Montserrat,Arial,sans-serif";m.textAlign="center";m.textBaseline="middle";m.fillStyle="#000";m.fillText(word,width/2,height/2);
+   const m=measure.getContext("2d");m.scale(ratio,ratio);m.font="800 "+fontSize+"px "+fontFamily;m.textAlign="center";m.textBaseline="middle";m.fillStyle="#000";m.fillText(word,width/2,height/2);
    glyph={canvas:measure,width,height};cache.set(key,glyph);
    if(cache.size>240)cache.delete(cache.keys().next().value);
   }
@@ -353,6 +355,7 @@ export function render(){
  }
  function drawSubtitle(scene,localSeconds){
   const data=scene.subtitle;if(!data?.words?.length)return;
+  const theme=themeSettings(),fontFamily=`"${String(theme.font||"Montserrat").replace(/["\\]/g,"")}",Arial,sans-serif`;
   const w=canvas.width,h=canvas.height,found=data.timings?.length?data.timings.findIndex(t=>localSeconds<t.end):-1,wordIndex=data.timings?.length?Math.min(data.words.length-1,found<0?data.words.length-1:found):Math.min(data.words.length-1,Math.floor(Math.max(0,localSeconds)/(duration/scenes.length/data.words.length)));
   const safeIndex=Math.min(data.words.length-1,wordIndex),word=data.words[safeIndex],isAccent=data.keywords?.includes(safeIndex);
   const timing=data.timings?.[safeIndex],wordStart=timing?.start??safeIndex*(duration/scenes.length/data.words.length);
@@ -362,21 +365,22 @@ export function render(){
    drawLibrarySubtitleWord(word,data.preset,Math.min(1,elapsed/animationDuration),w/2,h*.79,fontSize);return;
   }
   const fontSize=Math.max(30,Math.min(66*(w/720),w*.092,h*.052)),pad=fontSize*.18;
-  ctx.save();ctx.textAlign="center";ctx.textBaseline="middle";ctx.font="900 "+fontSize+"px Montserrat,Arial,sans-serif";
+  ctx.save();ctx.textAlign="center";ctx.textBaseline="middle";ctx.font="900 "+fontSize+"px "+fontFamily;
   const textWidth=ctx.measureText(word).width,x=w/2,y=h*.79,accent=data.accent;
-  const navy="#102b55",deep="#0a1d3b",mid="#234b7d";
+  const navy=theme.accent,deep=theme.secondary,mid=theme.highlight;
   ctx.translate(x,y);ctx.shadowColor="rgba(10,29,59,.18)";ctx.shadowBlur=fontSize*.09;ctx.shadowOffsetY=fontSize*.035;ctx.fillStyle=navy;
   if(accent===1){ctx.fillText(word,0,0);ctx.shadowBlur=0;ctx.strokeStyle=navy;ctx.lineWidth=Math.max(2,fontSize*.055);ctx.beginPath();ctx.moveTo(-textWidth/2,fontSize*.58);ctx.lineTo(textWidth/2,fontSize*.58);ctx.stroke();}
-  else if(accent===2){const grad=ctx.createLinearGradient(-textWidth/2,0,textWidth/2,0);grad.addColorStop(0,deep);grad.addColorStop(.5,"#315d91");grad.addColorStop(1,deep);ctx.fillStyle=grad;ctx.fillText(word,0,0);}
+  else if(accent===2){const grad=ctx.createLinearGradient(-textWidth/2,0,textWidth/2,0);grad.addColorStop(0,deep);grad.addColorStop(.5,theme.highlight);grad.addColorStop(1,deep);ctx.fillStyle=grad;ctx.fillText(word,0,0);}
   else if(accent===3){ctx.shadowColor="rgba(16,43,85,.42)";ctx.shadowBlur=fontSize*.25;ctx.fillText(word,0,0);}
-  else if(accent===4){ctx.shadowBlur=0;ctx.fillStyle="rgba(35,75,125,.16)";ctx.fillRect(-textWidth/2-pad,-fontSize*.52,textWidth+pad*2,fontSize*1.04);ctx.fillStyle=navy;ctx.fillText(word,0,0);}
+  else if(accent===4){ctx.shadowBlur=0;ctx.fillStyle=hexToRgba(theme.secondary,.16);ctx.fillRect(-textWidth/2-pad,-fontSize*.52,textWidth+pad*2,fontSize*1.04);ctx.fillStyle=navy;ctx.fillText(word,0,0);}
   else if(accent===5){ctx.translate(0,-fontSize*.05);ctx.scale(1.035,1.035);ctx.fillText(word,0,0);}
   else if(accent===6){ctx.fillText(word,0,0);ctx.shadowBlur=0;ctx.strokeStyle=mid;ctx.lineWidth=Math.max(2,fontSize*.045);const half=textWidth/2+pad,top=-fontSize*.53,bottom=fontSize*.53,arm=fontSize*.18;ctx.beginPath();ctx.moveTo(-half+arm,top);ctx.lineTo(-half,top);ctx.lineTo(-half,bottom);ctx.lineTo(-half+arm,bottom);ctx.moveTo(half-arm,top);ctx.lineTo(half,top);ctx.lineTo(half,bottom);ctx.lineTo(half-arm,bottom);ctx.stroke();}
-  else if(accent===7){ctx.fillText(word,0,0);ctx.shadowBlur=0;ctx.strokeStyle="#fff";ctx.lineWidth=Math.max(3,fontSize*.075);const half=textWidth/2+pad*1.1;ctx.beginPath();ctx.roundRect(-half,-fontSize*.58,textWidth+pad*2.2,fontSize*1.16,fontSize*1.16);ctx.stroke();}
-  else if(accent===8){ctx.shadowBlur=0;ctx.fillStyle="#fff";ctx.beginPath();ctx.roundRect(-textWidth/2-pad,-fontSize*.48,textWidth+pad*2,fontSize*.96,fontSize*.48);ctx.fill();ctx.fillStyle="#0a0d13";ctx.fillText(word,0,0);}
-  else{ctx.fillText(word,0,0);ctx.shadowBlur=0;const rays=12,inner=textWidth/2+pad*2,outer=inner+fontSize*.45;ctx.strokeStyle="#fff";ctx.lineWidth=Math.max(2,fontSize*.035);ctx.lineCap="round";for(let i=0;i<rays;i++){const a=Math.PI*2*i/rays+(accent===11?localSeconds*.22:0);ctx.beginPath();ctx.moveTo(Math.cos(a)*inner,Math.sin(a)*inner);ctx.lineTo(Math.cos(a)*outer,Math.sin(a)*outer);ctx.stroke();}}
+  else if(accent===7){ctx.fillText(word,0,0);ctx.shadowBlur=0;ctx.strokeStyle=theme.highlight;ctx.lineWidth=Math.max(3,fontSize*.075);const half=textWidth/2+pad*1.1;ctx.beginPath();ctx.roundRect(-half,-fontSize*.58,textWidth+pad*2.2,fontSize*1.16,fontSize*1.16);ctx.stroke();}
+  else if(accent===8){ctx.shadowBlur=0;ctx.fillStyle=theme.highlight;ctx.beginPath();ctx.roundRect(-textWidth/2-pad,-fontSize*.48,textWidth+pad*2,fontSize*.96,fontSize*.48);ctx.fill();ctx.fillStyle="#0a0d13";ctx.fillText(word,0,0);}
+  else{ctx.fillText(word,0,0);ctx.shadowBlur=0;const rays=12,inner=textWidth/2+pad*2,outer=inner+fontSize*.45;ctx.strokeStyle=theme.highlight;ctx.lineWidth=Math.max(2,fontSize*.035);ctx.lineCap="round";for(let i=0;i<rays;i++){const a=Math.PI*2*i/rays+(accent===11?localSeconds*.22:0);ctx.beginPath();ctx.moveTo(Math.cos(a)*inner,Math.sin(a)*inner);ctx.lineTo(Math.cos(a)*outer,Math.sin(a)*outer);ctx.stroke();}}
   ctx.restore();
  }
+ function hexToRgba(hex,alpha){const n=parseInt(String(hex||"#438cff").slice(1),16);return `rgba(${n>>16},${(n>>8)&255},${n&255},${alpha})`;}
  const cleanImageCache=new WeakMap();
  function drawCleanImage(source,...args){
   if(!source)return false;
