@@ -1,7 +1,7 @@
 .settings-view{padding-bottom:30px}
 .settings-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:38px}
 .settings-heading .view-description{max-width:620px}
-.settings-reset,.settings-apply-palette{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:1px solid rgba(133,159,198,.17);background:rgba(17,23,33,.72);color:#cbd5e4;border-radius:13px;padding:12px 16px;font:600 12px inherit;cursor:pointer;transition:.2s}
+.settings-reset,.settings-apply-palette{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:1px solid rgba(133,159,198,.17);background:rgba(17,23,33,.72);color:#cbd5e4;border-radius:13px;padding:12px 16px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;transition:.2s}
 .settings-reset:hover,.settings-apply-palette:not(:disabled):hover{border-color:var(--accent);color:#fff;background:var(--accent-soft)}
 .settings-reset svg{width:15px;height:15px}
 .settings-layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(270px,.75fr);gap:20px;align-items:start}
