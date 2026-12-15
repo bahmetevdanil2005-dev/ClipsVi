@@ -127,6 +127,16 @@ async function align(body,env){
  return {words,audioDuration,model:result.model};
 }
 
+async function translateNews(body,env){
+ const articles=Array.isArray(body.articles)?body.articles.filter(x=>x&&x.id&&x.title).slice(0,50):[];
+ if(!articles.length)return {translations:[]};
+ const schema={type:"OBJECT",properties:{translations:{type:"ARRAY",items:{type:"OBJECT",properties:{id:{type:"STRING"},title:{type:"STRING"},description:{type:"STRING"}},required:["id","title","description"]}}},required:["translations"]};
+ const prompt="Переведи каждую новость на естественный русский язык. Сохраняй точный смысл, имена собственные, названия компаний и числовые значения. Не добавляй фактов и не сокращай важные детали. Если текст уже на русском, оставь его без изменений. Переводи отдельно заголовок и описание. Верни все записи, сохранив исходный id без изменений.\n"+JSON.stringify(articles);
+ const result=await requestGemini([env.TRANSLATE_MODEL,...SCRIPT_MODELS],{contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:{responseMimeType:"application/json",responseSchema:schema,temperature:0,maxOutputTokens:8192}},env);
+ let out;try{out=JSON.parse(text(result.data));}catch{throw new Error("Не удалось разобрать перевод новостей");}
+ return {translations:(out.translations||[]).filter(x=>x&&x.id).map(x=>({id:String(x.id),title:String(x.title||"").slice(0,300),description:String(x.description||"").slice(0,600)}))};
+}
+
 async function newsProxy(request,env){
  const headers={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Methods":"GET,OPTIONS","Access-Control-Allow-Headers":"Content-Type","Content-Type":"application/xml; charset=utf-8","Cache-Control":"public, max-age=300"};
  const target=new URL(request.url).searchParams.get("url");
@@ -145,10 +155,10 @@ export default {async fetch(request,env){
  if(request.method==="OPTIONS")return new Response(null,{status:204,headers:cors(env)});
  const path=new URL(request.url).pathname;
  if(request.method==="GET"&&new URL(request.url).searchParams.has("url"))return newsProxy(request,env);
- if(path==="/health"&&request.method==="GET")return json({ok:true,service:"ClipsVi Worker",configured:!!env.GEMINI_API_KEY,endpoints:["/script","/tts","/align"]},200,env);
- if(!["/script","/tts","/align"].includes(path))return json({error:"Маршрут не найден"},404,env);
+ if(path==="/health"&&request.method==="GET")return json({ok:true,service:"ClipsVi Worker",configured:!!env.GEMINI_API_KEY,endpoints:["/script","/tts","/align","/translate-news"]},200,env);
+ if(!["/script","/tts","/align","/translate-news"].includes(path))return json({error:"Маршрут не найден"},404,env);
  if(request.method!=="POST")return json({error:"Нужен POST"},405,env);
  if(!env.GEMINI_API_KEY)return json({error:"В Cloudflare не задан Secret GEMINI_API_KEY"},500,env);
- try{const body=await request.json();return json(path==="/script"?await script(body,env):path==="/tts"?await tts(body,env):await align(body,env),200,env);}
+ try{const body=await request.json();return json(path==="/script"?await script(body,env):path==="/tts"?await tts(body,env):path==="/align"?await align(body,env):await translateNews(body,env),200,env);}
  catch(e){return json({error:String(e.message||e).slice(0,300)},Number(e.status)||502,env);}
 }};
