@@ -80,13 +80,13 @@ showInitialView();
 
 
 window.addEventListener('clipsvi:news-to-video', event => {
-  const { title, url, source, description } = event.detail || {};
+  const { title, description } = event.detail || {};
   navigateTo('create');
   window.setTimeout(() => {
     const view = contentRoot.querySelector('.create-view');
     const field = view?.querySelector('[data-prompt]');
     if (!field) return;
-    field.value = [title, description, 'Источник: ' + (source || ''), 'Ссылка: ' + (url || '')].filter(Boolean).join('\\n\\n');
+    field.value = [title, description].filter(Boolean).join('\n\n');
     field.dispatchEvent(new Event('input', { bubbles: true }));
     field.focus();
   }, 280);
