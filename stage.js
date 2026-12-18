@@ -65,16 +65,16 @@ function extractSlots(name,html){
     if(only){if(!only.includes(t))continue}else if(!(/\p{L}{2,}/u.test(t)||(/\d/.test(t)&&!/^\d{1,2}$/.test(t)))||NOEDIT.test(t))continue;
     seen.add("x"+t);out.push({k:"x",text:t});
   }
-  const r=out.slice(0,14);SLOTC.set(name,r);return r;
+  const r=out;SLOTC.set(name,r);return r;
 }
 function applySlots(root,slots,vals){
   const m=new Map();slots.forEach((s,i)=>{const v=vals&&vals[i];if(v!=null&&String(v).trim())m.set(s.k+s.text,String(v).trim())});
-  if(!m.size)return;const lim=(v,o)=>v.slice(0,Math.max(26,Math.round(o.length*1.7)));
+  if(!m.size)return;
   root.querySelectorAll("*").forEach(el=>{const ds=el.dataset;if(!ds)return;
     if(ds.to!==undefined){const key="n"+ds.to+(ds.suf||"");if(m.has(key)){const mm=/^(\D*?)(\d[\d\s.,]*)(.*)$/.exec(m.get(key));if(mm){ds.to=mm[2].replace(/\s/g,"").replace(",",".");ds.pre=mm[1];ds.suf=mm[3];if(ds.from!==undefined&&+ds.from>+ds.to)ds.from="0"}}}
-    if(ds.t&&m.has("t"+ds.t))ds.t=lim(m.get("t"+ds.t),ds.t)});
+    if(ds.t&&m.has("t"+ds.t))ds.t=m.get("t"+ds.t)});
   const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=[];let n;while((n=w.nextNode()))nodes.push(n);
-  nodes.forEach(n=>{const t=n.nodeValue.trim();if(t&&m.has("x"+t)&&!n.parentElement.closest("style,script")){const v=lim(m.get("x"+t),t);n.nodeValue=n.nodeValue.replace(t,()=>v)}});
+  nodes.forEach(n=>{const t=n.nodeValue.trim();if(t&&m.has("x"+t)&&!n.parentElement.closest("style,script")){const v=m.get("x"+t);n.nodeValue=n.nodeValue.replace(t,()=>v)}});
 }
 function slotsValid(name,html,vals,pd){ // числа берём только из фразы; демо-цифры и демо-имена не оставляем
   const sl=extractSlots(name,html);if(!vals||!vals.length)return false;let need=0,got=0;
